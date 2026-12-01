@@ -1,0 +1,1 @@
+"""Graph schema migrations for the retrieval vertical."""

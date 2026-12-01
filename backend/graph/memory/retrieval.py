@@ -9,8 +9,16 @@ class RetrievalMixin:
             return {}
         return {"node": node, "neighbors": self._neighbors(node_id)}
 
-    def graph_overview(self, limit: int = 200) -> dict:
-        nodes = list(self.nodes.values())[:limit]
+    def graph_overview(self, limit: int = 200, include: str | None = None) -> dict:
+        include_set = {x.strip().lower() for x in (include or "").split(",") if x.strip()}
+        allowed = {"Component", "Decision", "Commit", "Ticket", "Document", "Asset", "ServiceRecord"}
+        if "parts" in include_set:
+            allowed.add("Part")
+        if "systems" in include_set:
+            allowed.add("System")
+        if "models" in include_set:
+            allowed.add("AircraftModel")
+        nodes = [n for n in self.nodes.values() if n.get("label") in allowed][:limit]
         node_ids = {n["id"] for n in nodes}
         edges = [
             {

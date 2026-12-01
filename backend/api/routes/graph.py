@@ -10,9 +10,13 @@ router = APIRouter(prefix="/graph", tags=["graph"])
 @router.get("/overview")
 def graph_overview(
     limit: int = Query(default=200, ge=1, le=5000),
+    include: str | None = Query(
+        default=None,
+        description="Comma list: parts,systems,models (default off)",
+    ),
     graph_repo=Depends(get_graph_repo),
 ):
-    return graph_repo.graph_overview(limit)
+    return graph_repo.graph_overview(limit, include=include)
 
 
 @router.get("/component/{component_id}")

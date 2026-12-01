@@ -6,6 +6,9 @@ NODE_LABELS = (
     "Document",
     "Asset",          # maintenance: physical asset, keyed by tail_number
     "ServiceRecord",  # maintenance: a single FAA SDR filing
+    "Part",           # retrieval: normalised part name
+    "System",         # retrieval: JASC / ATA system
+    "AircraftModel",  # retrieval: make + model type
 )
 
 RELATIONSHIP_TYPES = (
@@ -22,6 +25,9 @@ RELATIONSHIP_TYPES = (
     "PRECEDED_BY",    # ServiceRecord -[PRECEDED_BY]-> earlier ServiceRecord on same asset
     "DERIVED_FROM",   # reserved for future propagation (deferred per §9)
     "FLAGGED_BY",     # Asset or ServiceRecord flagged by an alert
+    "INVOLVES",       # ServiceRecord -[INVOLVES]-> Part
+    "CONCERNS",       # ServiceRecord -[CONCERNS]-> System
+    "OF_MODEL",       # Asset -[OF_MODEL]-> AircraftModel
 )
 
 SCHEMA_INDEXES = [
@@ -39,4 +45,7 @@ SCHEMA_INDEXES = [
     "CREATE INDEX service_record_status IF NOT EXISTS FOR (sr:ServiceRecord) ON (sr.status)",
     "CREATE INDEX service_record_analysis_state IF NOT EXISTS FOR (sr:ServiceRecord) ON (sr.analysis_state)",
     "CREATE INDEX service_record_part IF NOT EXISTS FOR (sr:ServiceRecord) ON (sr.part_name)",
+    "CREATE INDEX part_name IF NOT EXISTS FOR (p:Part) ON (p.name)",
+    "CREATE INDEX system_jasc IF NOT EXISTS FOR (s:System) ON (s.jasc_code)",
+    "CREATE INDEX aircraft_model_make_model IF NOT EXISTS FOR (m:AircraftModel) ON (m.make, m.model)",
 ]

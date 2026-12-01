@@ -6,13 +6,25 @@ logger = logging.getLogger(__name__)
 class RetrievalMixin:
     """Retrieval graph operations; preserved from the pre-split implementation."""
 
-    def graph_overview(self, limit: int = 200) -> dict:
+    def graph_overview(self, limit: int = 200, include: str | None = None) -> dict:
+        include_set = {x.strip().lower() for x in (include or "").split(",") if x.strip()}
         if self.is_memory:
-            return self.store.graph_overview(limit)
+            return self.store.graph_overview(limit, include=include)
+        labels = [
+            "n:Component", "n:Decision", "n:Commit", "n:Ticket", "n:Document",
+            "n:Asset", "n:ServiceRecord",
+        ]
+        if "parts" in include_set:
+            labels.append("n:Part")
+        if "systems" in include_set:
+            labels.append("n:System")
+        if "models" in include_set:
+            labels.append("n:AircraftModel")
+        where = " OR ".join(labels)
         nodes_rows = self.store.run_query(
-            """
+            f"""
             MATCH (n)
-            WHERE n:Component OR n:Decision OR n:Commit OR n:Ticket OR n:Document OR n:Asset OR n:ServiceRecord
+            WHERE {where}
             RETURN n, labels(n)[0] as label
             LIMIT $limit
             """,

@@ -23,10 +23,10 @@ Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visibl
 | **WP-U1** B0 freeze + B1 | Must | **Done** | B0 module + B1 in product `diagnostic_retrieval`; tests + 2025 numbers |
 | **WP-U2** BM25 + harness core | Must | **Done** | Offline evaluation package; B2 on 2025 |
 | **WP-U3** Dense + B4 + B5 | Must | **Done** | B3–B5 (+ B4 ablation); 2025 committed under `docs/mid1/logs/` |
-| **WP-U4** `retrieval.service` + routes | Must | **Partial** | `RETRIEVAL_MODE`, `/summary`, rank via port; still missing full `/search` + `/rank` contract routes, health fields, latency DEC |
-| **WP-U5** Part/System/Model graph | Must | **Not started** | Idempotent migration + memory equivalents + additive overview |
-| **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Largest remaining product gap for the panel** |
-| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Partial** | B6 fit+2025 done (collapsed to BM25; no win vs B5). RQ3 / case replay / UI breakdown still open |
+| **WP-U4** `retrieval.service` + routes | Must | **Mostly done** | `/summary`, `/search`, `/rank` live; latency DEC still open |
+| **WP-U5** Part/System/Model graph | Must | **Code ready** | Migration + memory + `?include=parts,systems`; **do not apply on staging Neo4j until you back up** |
+| **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Largest remaining product gap for the panel** (API `/evaluation/runs` ready for Lab) |
+| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Partial** | B6 done; RQ3 harness running on VM; case-replay stub + UI breakdown still open |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |
 
 ---
