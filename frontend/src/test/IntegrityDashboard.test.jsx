@@ -1,4 +1,5 @@
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import IntegrityDashboard from '../features/integrity/IntegrityDashboard';
@@ -53,7 +54,7 @@ describe('IntegrityDashboard', () => {
   it('shows loading placeholders first', () => {
     integrityAPI.summary.mockReturnValue(new Promise(() => {}));
     integrityAPI.calibration.mockReturnValue(new Promise(() => {}));
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Record integrity' })).toBeInTheDocument();
     expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
   });
@@ -61,7 +62,7 @@ describe('IntegrityDashboard', () => {
   it('shows a failure as an error with retry, not as empty', async () => {
     integrityAPI.summary.mockRejectedValueOnce(new Error('boom')).mockResolvedValue({ data: summary });
     integrityAPI.calibration.mockResolvedValue({ data: calibration });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const alert = await screen.findByRole('alert');
     expect(screen.queryByText(/not computed yet/)).not.toBeInTheDocument();
     fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
@@ -72,14 +73,14 @@ describe('IntegrityDashboard', () => {
   it('shows a calibration failure as an error and keeps the counters', async () => {
     integrityAPI.summary.mockResolvedValue({ data: summary });
     integrityAPI.calibration.mockRejectedValue(new Error('boom'));
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Record integrity counts' })).toBeInTheDocument();
   });
 
   it('explains an uncomputed calibration and names the command', async () => {
     mockOk({ available: false });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     expect(await screen.findByText('Fitted confidence not computed yet')).toBeInTheDocument();
     expect(screen.getByText(/python -m integrity\.calibrate/)).toBeInTheDocument();
     expect(screen.queryByText(/Reliability/)).not.toBeInTheDocument();
@@ -87,7 +88,7 @@ describe('IntegrityDashboard', () => {
 
   it('renders the counters and method mix from the summary values', async () => {
     mockOk();
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const counters = await screen.findByRole('list', { name: 'Record integrity counts' });
     expect(within(counters).getByText('321')).toBeInTheDocument();
     expect(within(counters).getByText(summary.stats[0].hint)).toBeInTheDocument();
@@ -100,7 +101,7 @@ describe('IntegrityDashboard', () => {
 
   it('plots both reliability series and prints each metric with its interval', async () => {
     mockOk();
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const figure = (await screen.findByRole('figure', { name: /Reliability/ }));
     expect(within(figure).getAllByText('Fitted confidence').length).toBeGreaterThan(0);
     expect(within(figure).getAllByText('Hand-weighted score').length).toBeGreaterThan(0);
@@ -116,7 +117,7 @@ describe('IntegrityDashboard', () => {
 
   it('offers the top-candidate block as the headline when the response has one', async () => {
     mockOk({ ...calibration, as_staging_scores_them: { n: 20, fitted: { ...fitted, ece: interval(0.05, 0.03, 0.09) }, handweighted } });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     expect(await screen.findByRole('figure', { name: /pairs staging would score \(top candidate\)/ })).toBeInTheDocument();
     expect(screen.getByText('0.050 (95% interval 0.030 to 0.090)')).toBeInTheDocument();
     expect(screen.getByText(/n=20 pairs/)).toBeInTheDocument();
@@ -127,7 +128,7 @@ describe('IntegrityDashboard', () => {
 
   it('moves the shown counts with the threshold slider and starts at the chosen t_high', async () => {
     mockOk();
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const slider = await screen.findByRole('slider');
     expect(slider).toHaveValue('1');
     const facts = screen.getByRole('list', { hidden: true, name: 'Policy settings' });
@@ -144,7 +145,7 @@ describe('IntegrityDashboard', () => {
 
   it('marks alpha and beta as proposals and keeps live and benchmark counts apart', async () => {
     mockOk();
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const settings = await screen.findByRole('list', { name: 'Policy settings' });
     const alpha = within(settings).getByText(/alpha 0\.02/);
     expect(within(alpha).getByText('proposal')).toBeInTheDocument();
@@ -157,7 +158,7 @@ describe('IntegrityDashboard', () => {
 
   it('does not call alpha a proposal when the response does not say so', async () => {
     mockOk({ ...calibration, policy: { ...policy, alpha_is_proposal: false, beta_is_proposal: false } });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     await screen.findByRole('list', { name: 'Policy settings' });
     expect(screen.queryByText('proposal')).not.toBeInTheDocument();
   });
@@ -165,7 +166,7 @@ describe('IntegrityDashboard', () => {
   it('types no numbers of its own: a different fixture shows different numbers', async () => {
     integrityAPI.summary.mockResolvedValue({ data: { ...summary, stats: summary.stats.map((s) => ({ ...s, value: s.value + 1000 })) } });
     integrityAPI.calibration.mockResolvedValue({ data: calibration });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const counters = await screen.findByRole('list', { name: 'Record integrity counts' });
     expect(within(counters).getByText('1,321')).toBeInTheDocument();
     expect(screen.queryByText('494')).not.toBeInTheDocument();
@@ -173,8 +174,15 @@ describe('IntegrityDashboard', () => {
 
   it('labels a held-out result when the response says so', async () => {
     mockOk({ ...calibration, year: 2025, test_result: true });
-    render(<IntegrityDashboard />);
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
     const figure = await screen.findByRole('figure', { name: /Reliability/ });
     await waitFor(() => expect(within(figure).getByText(/2025 held-out test result/)).toBeInTheDocument());
+  });
+
+  it('links to the review workbench', async () => {
+    integrityAPI.summary.mockReturnValue(new Promise(() => {}));
+    integrityAPI.calibration.mockReturnValue(new Promise(() => {}));
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open review workbench' })).toHaveAttribute('href', '/app/integrity/review');
   });
 });

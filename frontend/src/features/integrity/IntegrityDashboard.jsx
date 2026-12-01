@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { EmptyState, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
 import MethodMix from './dashboard/MethodMix';
 import ReliabilitySection from './dashboard/ReliabilitySection';
@@ -36,6 +37,7 @@ export default function IntegrityDashboard() {
       <PageHeader
         title="Record integrity"
         description="How service records get linked, and how far the fitted confidence can be trusted."
+        actions={<Link to="/app/integrity/review" className="halite-btn-primary">Open review workbench</Link>}
       />
       {summary.loading && <Skeleton variant="card" lines={3} />}
       {summary.error && <ErrorCard message={summary.error.message} onRetry={summary.reload} />}
