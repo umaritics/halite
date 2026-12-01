@@ -135,6 +135,25 @@ python -m integrity.bench.errors \
   from the FAA files, and an empty `reader_notes` column.
 - The CSV holds report text, so it stays under `data/processed/` (git-ignored). It refuses the 2025 split.
 
+## 6. Fit the confidence and choose the policy (no model calls)
+
+Needs the 2023 and 2024 predictions of the same model and prompt. From `backend/`:
+
+```bash
+python -m integrity.calibrate --fit-bench data/processed/integrity_bench/bench_2023_M2.jsonl \
+  --fit-predictions data/processed/integrity_bench/predictions/bench_2023_M2__phi4-mini__v1__cascade.jsonl \
+  --select-bench data/processed/integrity_bench/bench_2024_M2.jsonl \
+  --select-predictions data/processed/integrity_bench/predictions/bench_2024_M2__phi4-mini__v1__cascade.jsonl \
+  --version integrity-logreg-v1 --out-dir integrity/bench/results
+python -m integrity.policy --model integrity/bench/results/integrity-logreg-v1.json \
+  --bench data/processed/integrity_bench/bench_2024_M2.jsonl \
+  --predictions data/processed/integrity_bench/predictions/bench_2024_M2__phi4-mini__v1__cascade.jsonl \
+  --alpha 0.02 --beta 0.05 --out integrity/bench/results/policy_2024_M2.json
+```
+
+`alpha` and `beta` are proposals; Shahmeer decides them. Both commands refuse the 2025 split. See
+[DEC-20261202-integrity-calibration](../../../knowledge/decisions/DEC-20261202-integrity-calibration.md).
+
 ## What each file holds
 
 | File | Holds |
