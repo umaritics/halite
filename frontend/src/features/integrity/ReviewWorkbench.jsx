@@ -97,7 +97,7 @@ export default function ReviewWorkbench() {
   } else if (queue.error) {
     body = <ErrorCard message={`Could not load the review queue. ${queue.error.message}`} onRetry={queue.reload} />;
   } else if (queue.items.length === 0) {
-    body = <EmptyState title="Nothing awaiting review" body="Every analysed record has been decided or needs no action." />;
+    body = <EmptyState title="Nothing awaiting review" body="No analysed record is waiting for a person. Records that were never analysed do not appear here." />;
   } else {
     body = (
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]" role="region" aria-label="Review workbench" onKeyDown={onKeyDown}>
