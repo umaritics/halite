@@ -9,6 +9,10 @@ export const integrityAPI = {
   getRecord: (id) => api.get(`/maintenance/records/${id}`, { timeout: MODEL_TIMEOUT_MS }),
   // The stored proposal for one queued record. Reads the graph only; no model is called.
   proposal: (id) => api.get(`/maintenance/review-queue/${id}/proposal`),
+  // Read-only dashboard endpoints (no model call).
+  summary: () => api.get('/integrity/summary'),
+  calibration: () => api.get('/integrity/calibration'),
+  queue: (params) => api.get('/integrity/queue', { params }),
   reviewQueue: () => api.get('/maintenance/review-queue'),
   analysisStatus: () => api.get('/maintenance/analysis/status'),
   corrections: (params) => api.get('/maintenance/corrections', { params }),

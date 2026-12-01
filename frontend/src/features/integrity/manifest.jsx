@@ -1,10 +1,15 @@
-import { InboxStackIcon } from '@heroicons/react/24/outline';
+import { ChartBarIcon, InboxStackIcon } from '@heroicons/react/24/outline';
+import IntegrityDashboard from './IntegrityDashboard';
 import ReviewQueue from './ReviewQueue';
 import useReviewBadge from './useReviewBadge';
 
-export const routes = [{ path: '/app/review-queue', element: <ReviewQueue /> }];
+export const routes = [
+  { path: '/app/integrity', element: <IntegrityDashboard /> },
+  { path: '/app/review-queue', element: <ReviewQueue /> },
+];
 
 export const nav = [
+  { to: '/app/integrity', label: 'Integrity', icon: ChartBarIcon, order: 35 },
   {
     to: '/app/review-queue',
     label: 'Review Queue',
