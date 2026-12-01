@@ -74,6 +74,8 @@ not capture `/api/*` or `/assets/*`.
 | Unscored and API-flagged legacy placeholders never show a number; no-conflict shows comparison count; relation scores are labelled heuristic/not probability; superseded shows backend `corrected_by` only | `ConfidenceBar.jsx`, `AssetHistory.jsx`, `ServiceRecords.jsx` |
 | Only backend-supplied values are displayed (no invented supersession reason, no "Invalid Date") | `AssetHistory.jsx`, `utils/format.js` |
 | No UI control may wipe the graph (Settings reset removed) | `Settings.jsx` |
+| Every account change in Team Access (role change, deactivate, reactivate, revoke invitation) asks first through `ConfirmDialog`; nothing is sent on cancel | `features/admin/TeamAccess.jsx`, `test/TeamAccessConfirm.test.jsx` |
+| A nav badge's spoken label comes from its feature manifest (`badgeLabel(count)`); the shell's default is `<count> pending in <label>` | `components/Sidebar.jsx`, `src/app/README.md` |
 | Ingest writes only after an explicit confirm; counts are the backend's own numbers; failures are inline, never `alert()` | `MaintenanceIngest.jsx`, `CsvUploader.jsx`, `IngestResult.jsx`, [DEC-20261017-ingest-csv-upload-ui](../../decisions/DEC-20261017-ingest-csv-upload-ui.md) |
 | Graph shows only stored edges for one aircraft; counts are what is drawn; `SUPERSEDES` is styled apart; no invented edges | `Graph.jsx`, `features/graph/graphScope.js`, [DEC-20261017-graph-aircraft-focus](../../decisions/DEC-20261017-graph-aircraft-focus.md) |
 

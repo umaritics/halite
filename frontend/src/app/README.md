@@ -9,7 +9,7 @@ no page lists. Both render from `registry.js`, which collects every
 A manifest exports two arrays, either may be omitted:
 
     export const routes = [{ path, element, roles? }];
-    export const nav = [{ to, label, icon, order, roles?, useBadge? }];
+    export const nav = [{ to, label, icon, order, roles?, useBadge?, badgeLabel? }];
 
 - `path` is absolute, for example `/app/assets` or `/app/asset-history/:assetId`.
 - `roles` limits a route or nav item to those user roles. Routes are wrapped in
@@ -19,6 +19,9 @@ A manifest exports two arrays, either may be omitted:
 - `useBadge` is a React hook returning a number or null. A positive number is
   shown as a count on the nav item. Each item renders in its own component, so
   the hook is called safely.
+- `badgeLabel` is a function `(count) => string` that screen readers announce for
+  the badge, for example `` (n) => `${n} records awaiting review` ``. Without it
+  the shell says `<count> pending in <label>`.
 
 ## Adding a feature
 

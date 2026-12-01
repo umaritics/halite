@@ -17,12 +17,14 @@ const ROLE_LABELS = Object.fromEntries(ROLES.map((r) => [r.value, r.label]));
 function confirmTitle(pending) {
   if (pending?.kind === 'role') return 'Change role?';
   if (pending?.kind === 'deactivate') return 'Deactivate account?';
+  if (pending?.kind === 'reactivate') return 'Reactivate account?';
   return 'Revoke invitation?';
 }
 
 function confirmLabel(pending) {
   if (pending?.kind === 'role') return 'Change role';
   if (pending?.kind === 'deactivate') return 'Deactivate';
+  if (pending?.kind === 'reactivate') return 'Reactivate';
   return 'Revoke invitation';
 }
 
@@ -34,6 +36,9 @@ function confirmBody(pending) {
   }
   if (pending.kind === 'deactivate') {
     return `${pending.member.email} will not be able to sign in until the account is reactivated.`;
+  }
+  if (pending.kind === 'reactivate') {
+    return `${pending.member.email} will be able to sign in again with their current role.`;
   }
   return `The activation link sent to ${pending.invite.email} will stop working.`;
 }
@@ -55,7 +60,7 @@ export default function TeamAccess() {
   const [createdInviteLink, setCreatedInviteLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [actionError, setActionError] = useState(null);
-  // The change waiting for confirmation: { kind: 'role' | 'deactivate' | 'revoke', ... }
+  // The change waiting for confirmation: { kind: 'role' | 'deactivate' | 'reactivate' | 'revoke', ... }
   const [pending, setPending] = useState(null);
   const [confirming, setConfirming] = useState(false);
 
@@ -152,6 +157,8 @@ export default function TeamAccess() {
         await adminAPI.updateUser(pending.member.id, { role: pending.nextRole });
       } else if (pending.kind === 'deactivate') {
         await adminAPI.updateUser(pending.member.id, { is_active: false });
+      } else if (pending.kind === 'reactivate') {
+        await adminAPI.updateUser(pending.member.id, { is_active: true });
       } else {
         await adminAPI.revokeInvite(pending.invite.id);
       }
@@ -182,14 +189,8 @@ export default function TeamAccess() {
     setPending({ kind: 'revoke', invite, failureMessage: 'Could not revoke invitation.' });
   };
 
-  const handleReactivate = async (member) => {
-    setActionError(null);
-    try {
-      await adminAPI.updateUser(member.id, { is_active: true });
-      await loadWorkspaceData();
-    } catch (err) {
-      setActionError(formatDetail(err?.response?.data?.detail) || 'Could not update account status.');
-    }
+  const askReactivate = (member) => {
+    setPending({ kind: 'reactivate', member, failureMessage: 'Could not update account status.' });
   };
 
   const pendingInvites = invites.filter((inv) => !inv.accepted_at && !inv.revoked_at);
@@ -353,7 +354,7 @@ export default function TeamAccess() {
                         variant="ghost"
                         size="sm"
                         disabled={isSelf}
-                        onClick={() => (member.is_active ? askDeactivate(member) : handleReactivate(member))}
+                        onClick={() => (member.is_active ? askDeactivate(member) : askReactivate(member))}
                       >
                         {member.is_active ? 'Deactivate' : 'Reactivate'}
                       </Button>
