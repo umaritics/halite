@@ -45,4 +45,12 @@ describe('review label mapping', () => {
     expect(screen.getByText('No action needed')).toBeInTheDocument();
     expect(screen.queryByText(/_/)).toBeNull();
   });
+
+  it('covers every status the backend writes, and the unscored override', () => {
+    ['unscored', 'no_action', 'auto_accepted', 'needs_review', 'accepted', 'rejected', 'superseded'].forEach(
+      (value) => expect(STATUS_LABELS[value]).toBeDefined(),
+    );
+    render(<StatusChip status="needs_review" analysisState="unscored" />);
+    expect(screen.getByText('Not analysed')).toBeInTheDocument();
+  });
 });

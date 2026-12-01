@@ -16,6 +16,7 @@ import math
 import sys
 from pathlib import Path
 
+from integrity.bench import run as bench_run
 from integrity import features as feature_lib
 from integrity.bench import metrics
 from integrity.bench.build import DEFAULT_SEED
@@ -260,6 +261,9 @@ def _metric_block(items: list[dict], seed: int) -> dict:
     block = {name: _interval(items, _on_items(metric), seed) for name, metric in _METRICS.items()}
     block["reliability"] = reliability_bins([i["p"] for i in items], [i["label"] for i in items])
     block["n"] = len(items)
+    # Intervals resample new reports, so a chart must say how many there were, not only how many pairs.
+    block["n_reports"] = len({_new_report(i) for i in items})
+    block["resamples"] = bench_run.N_RESAMPLES  # read at call time: the count _interval actually used
     return block
 
 

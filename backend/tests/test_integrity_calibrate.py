@@ -149,7 +149,7 @@ def test_evaluate_adds_a_block_for_the_pairs_staging_would_score():
     result = evaluate(rows, lambda r: r["handweighted_confidence"], seed=7)
     block = result["as_staging_scores_them"]
     assert result["n"] == 30 and block["n"] == sum(r["features"]["candidate_rank"] == 1 for r in rows) == 20
-    assert "as_staging_scores_them" not in block and set(block) == {"ece", "brier", "log_loss", "average_precision", "reliability", "n"}
+    assert "as_staging_scores_them" not in block and set(block) == {"ece", "brier", "log_loss", "average_precision", "reliability", "n", "n_reports", "resamples"}
     assert block["brier"]["value"] == pytest.approx(0.25)
     none_at_one = [{**r, "features": {**r["features"], "candidate_rank": 3.0}} for r in rows]
     assert evaluate(none_at_one, lambda r: 0.5, seed=7)["as_staging_scores_them"]["n"] == 0
