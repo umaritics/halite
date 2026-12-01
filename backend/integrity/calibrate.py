@@ -28,7 +28,11 @@ CONTINUOUS = (
     "llm_vote_agreement",
 )
 L2_GRID = (0.001, 0.01, 0.1, 1.0, 10.0, 100.0)
-USES = ("features", "model", "both")
+# name -> (use, include_rank). PROPOSAL: the primary fit is "both" without candidate_rank (see feature_names);
+# "both_with_rank" is the guide's full list, kept as a row so the leak's size is on record.
+ABLATION_FITS = {
+    "features": ("features", False), "model": ("model", False), "both": ("both", False), "both_with_rank": ("both", True),
+}
 N_BINS = 10
 _P_CLIP = 1e-12
 _MAX_ITERATIONS = 100
@@ -87,18 +91,19 @@ def _solve(matrix: list[list[float]], rhs: list[float]) -> list[float]:
     return x
 
 
-def fit_logistic(X: list[list[float]], y: list[int], *, l2: float) -> tuple[list[float], float]:
-    """L2-regularised logistic regression by Newton's method (IRLS); returns (coef, intercept).
+def fit_logistic(X: list[list[float]], y: list[int], *, l2: float) -> tuple[list[float], float, bool, int]:
+    """L2-regularised logistic regression by Newton's method (IRLS); returns (coef, intercept, converged, iterations).
 
     Minimises  (1/n) * sum_i logloss_i  +  (l2 / (2n)) * sum_j coef_j^2,  which is the sum of log losses plus
     (l2 / 2) * ||coef||^2 divided by n. The intercept is not penalised. Stops when the largest Newton step is
-    below a tolerance or after 100 iterations. Deterministic: no randomness, rows used in the order given.
+    below a tolerance (converged) or after 100 iterations. Deterministic: no randomness, rows used in the order given.
     """
     n, k = len(X), len(X[0])
     if len(set(y)) < 2:
         raise ValueError("a logistic fit needs both classes in the fit split")
     w = [0.0] * (k + 1)  # w[0] is the intercept
-    for _ in range(_MAX_ITERATIONS):
+    converged = False
+    for iterations in range(1, _MAX_ITERATIONS + 1):
         grad = [0.0] * (k + 1)
         hess = [[0.0] * (k + 1) for _ in range(k + 1)]
         for xi, yi in zip(X, y):
@@ -120,8 +125,9 @@ def fit_logistic(X: list[list[float]], y: list[int], *, l2: float) -> tuple[list
         step = _solve(hess, grad)
         w = [wj - sj for wj, sj in zip(w, step)]
         if max(abs(s) for s in step) < _TOLERANCE:
+            converged = True
             break
-    return w[1:], w[0]
+    return w[1:], w[0], converged, iterations
 
 
 def _standardised(rows: list[dict], names: list[str], mean: list[float], scale: list[float]) -> list[list[float]]:
@@ -133,10 +139,12 @@ def _standardised(rows: list[dict], names: list[str], mean: list[float], scale: 
 def fit_model(fit_rows: list[dict], names: list[str], *, l2: float) -> dict:
     """The serving dict for one fit; every statistic comes from the fit rows."""
     mean, scale = standardisation(fit_rows, names)
-    coef, intercept = fit_logistic(_standardised(fit_rows, names, mean, scale), [r["label"] for r in fit_rows], l2=l2)
+    coef, intercept, converged, iterations = fit_logistic(
+        _standardised(fit_rows, names, mean, scale), [r["label"] for r in fit_rows], l2=l2,
+    )
     return {
         "feature_names": list(names), "mean": mean, "scale": scale, "coef": coef, "intercept": intercept,
-        "l2": l2, "isotonic": None,
+        "l2": l2, "isotonic": None, "converged": converged, "iterations": iterations,
     }
 
 
@@ -160,7 +168,8 @@ def fit_isotonic(scores: list[float], labels: list[int]) -> dict:
     """Pool-adjacent-violators on (score, label): the best non-decreasing step function of the score.
 
     Equal scores are pooled first, so one score never gets two values. Breakpoint x is the lowest score of
-    a block; y is the block's observed positive rate.
+    a block; y is the block's observed positive rate. It is fitted on the same rows as the logistic model, so it is
+    an in-sample correction, not a held-out one.
     """
     by_score: dict[float, list[int]] = {}
     for score, label in zip(scores, labels):
@@ -247,12 +256,25 @@ def _on_items(metric, key="p"):
     return lambda items: metric([i[key] for i in items], [i["label"] for i in items])
 
 
+def _metric_block(items: list[dict], seed: int) -> dict:
+    block = {name: _interval(items, _on_items(metric), seed) for name, metric in _METRICS.items()}
+    block["reliability"] = reliability_bins([i["p"] for i in items], [i["label"] for i in items])
+    block["n"] = len(items)
+    return block
+
+
 def evaluate(rows: list[dict], score_fn, seed: int) -> dict:
-    """Every metric with a cluster-bootstrap interval, for one scoring function on one set of rows."""
-    items = [{"pair_id": r["pair_id"], "label": r["label"], "p": score_fn(r)} for r in rows]
-    result = {name: _interval(items, _on_items(metric), seed) for name, metric in _METRICS.items()}
-    result["reliability"] = reliability_bins([i["p"] for i in items], [i["label"] for i in items])
-    result["n"] = len(items)
+    """Every metric with a cluster-bootstrap interval, for one scoring function on one set of rows.
+
+    PROPOSAL: a second block, as_staging_scores_them, repeats it on the rank-1 pairs alone, because staging
+    scores only the top candidate; the benchmark's other pairs are never seen there.
+    """
+    items = [
+        {"pair_id": r["pair_id"], "label": r["label"], "p": score_fn(r), "candidate_rank": r["features"]["candidate_rank"]}
+        for r in rows
+    ]
+    result = _metric_block(items, seed)
+    result["as_staging_scores_them"] = _metric_block([i for i in items if i["candidate_rank"] == 1], seed)
     return result
 
 
@@ -265,7 +287,7 @@ def select_l2(fit_rows: list[dict], select_rows: list[dict], names: list[str]) -
     for l2 in L2_GRID:
         model = fit_model(fit_rows, names, l2=l2)
         loss = log_loss([predict(model, r["features"]) for r in select_rows], y)
-        grid.append({"l2": l2, "select_log_loss": loss})
+        grid.append({"l2": l2, "select_log_loss": loss, "converged": model["converged"], "iterations": model["iterations"]})
         if best_loss is None or loss <= best_loss:
             best, best_loss = model, loss
     return best, grid
@@ -281,33 +303,46 @@ def _paired_difference(items: list[dict], metric, seed: int) -> dict:
     return {"value": statistic(items), "low": low, "high": high}
 
 
+def _paired(select_rows: list[dict], scores: dict, a: str, b: str) -> list[dict]:
+    return [
+        {"pair_id": r["pair_id"], "label": r["label"], "p_a": pa, "p_b": pb}
+        for r, pa, pb in zip(select_rows, scores[a], scores[b])
+    ]
+
+
 def ablation(fit_rows: list[dict], select_rows: list[dict], masking: str, seed: int) -> dict:
-    """Does the model's label add anything to the features alone? Numbers only; whether it stays is Shahmeer's call."""
+    """Does the model's label add anything to the features alone? Numbers only; whether it stays is Shahmeer's call.
+
+    Also does the rank feature add anything, which would show how much of the fit is the benchmark's construction.
+    """
     fitted, scores = {}, {}
-    for use in USES:
-        model, grid = select_l2(fit_rows, select_rows, feature_lib.feature_names(masking, use))
-        scores[use] = [predict(model, r["features"]) for r in select_rows]
-        items = [{"pair_id": r["pair_id"], "label": r["label"], "p": p} for r, p in zip(select_rows, scores[use])]
-        fitted[use] = {
+    for name, (use, include_rank) in ABLATION_FITS.items():
+        model, grid = select_l2(fit_rows, select_rows, feature_lib.feature_names(masking, use, include_rank=include_rank))
+        scores[name] = [predict(model, r["features"]) for r in select_rows]
+        items = [{"pair_id": r["pair_id"], "label": r["label"], "p": p} for r, p in zip(select_rows, scores[name])]
+        fitted[name] = {
             "l2": model["l2"], "n_features": len(model["feature_names"]),
             "log_loss": _interval(items, _on_items(log_loss), seed),
             "brier": _interval(items, _on_items(brier_score), seed),
         }
-    pairs = [
-        {"pair_id": r["pair_id"], "label": r["label"], "p_a": a, "p_b": b}
-        for r, a, b in zip(select_rows, scores["features"], scores["both"])
-    ]
-    difference = {"log_loss": _paired_difference(pairs, log_loss, seed), "brier": _paired_difference(pairs, brier_score, seed)}
-    high = difference["log_loss"]["high"]
+
+    def difference(a: str, b: str) -> dict:
+        pairs = _paired(select_rows, scores, a, b)
+        return {"log_loss": _paired_difference(pairs, log_loss, seed), "brier": _paired_difference(pairs, brier_score, seed)}
+
+    both_minus_features = difference("features", "both")
+    high = both_minus_features["log_loss"]["high"]
     return {
-        "uses": fitted, "both_minus_features": difference,
-        "both_beats_features_beyond_noise": high is not None and high < 0, "n": len(select_rows),
+        "uses": fitted, "both_minus_features": both_minus_features,
+        "both_beats_features_beyond_noise": high is not None and high < 0,
+        "both_with_rank_minus_both": difference("both", "both_with_rank"), "n": len(select_rows),
     }
 
 
 # ---- model <-> table row ---------------------------------------------------------------------
 
 _JSON_COLUMNS = ("feature_names", "mean", "scale", "coef", "trained_on", "selected_on", "metrics")
+_PROVENANCE = ("git_commit", "git_dirty", "seed", "converged", "iterations")  # no column of their own: kept in metrics
 
 
 def model_to_row(model: dict):
@@ -317,6 +352,8 @@ def model_to_row(model: dict):
     if model.get("isotonic"):
         raise ValueError("the table stores the logistic model only; keep the isotonic block in the calibration file")
     values = {name: json.dumps(model[name], sort_keys=True) for name in _JSON_COLUMNS}
+    provenance = {name: model[name] for name in _PROVENANCE}
+    values["metrics"] = json.dumps({**model["metrics"], "provenance": provenance}, sort_keys=True)
     return CalibrationModel(
         version=model["version"], intercept=model["intercept"], l2=model["l2"], masking=model["masking"],
         prompt_version=model["prompt_version"], **values,
@@ -325,6 +362,7 @@ def model_to_row(model: dict):
 
 def row_to_model(row) -> dict:
     model = {name: json.loads(getattr(row, name)) for name in _JSON_COLUMNS}
+    model.update(model["metrics"].pop("provenance"))
     for name in ("version", "intercept", "l2", "masking", "prompt_version"):
         model[name] = getattr(row, name)
     model["isotonic"] = None
@@ -365,8 +403,9 @@ def run_calibration(fit_bench, fit_predictions, select_bench, select_predictions
         raise CalibrationRefusedError("the fit and select predictions come from different models or prompts")
     fit_rows, select_rows = fit["rows"], select["rows"]
 
-    # PROPOSAL: the logistic fit on features and the model's label is "the" model; Shahmeer decides which variant ships.
-    model, grid = select_l2(fit_rows, select_rows, feature_lib.feature_names(masking, "both"))
+    # PROPOSAL: the logistic fit on features and the model's label, without candidate_rank, is "the" model;
+    # Shahmeer decides which variant ships.
+    model, grid = select_l2(fit_rows, select_rows, feature_lib.feature_names(masking, "both", include_rank=False))
     scores = [predict(model, r["features"]) for r in fit_rows]
     isotonic_model = {**model, "isotonic": fit_isotonic(scores, [r["label"] for r in fit_rows])}
 
@@ -381,11 +420,12 @@ def run_calibration(fit_bench, fit_predictions, select_bench, select_predictions
     })
     calibration = {
         "meta": meta, "handweighted": handweighted, "logistic": logistic, "isotonic": isotonic,
-        "isotonic_block": isotonic_model["isotonic"], "grid": grid, "selected_l2": model["l2"],
+        "isotonic_block": isotonic_model["isotonic"], "isotonic_fitted_in_sample": True, "grid": grid,
+        "selected_l2": model["l2"],
     }
     study = {"meta": meta, **ablation(fit_rows, select_rows, masking, seed)}
     served = {
-        "version": version, **model,
+        "version": version, **model, "git_commit": meta["git_commit"], "git_dirty": meta["git_dirty"], "seed": seed,
         "trained_on": _provenance(fit), "selected_on": _provenance(select), "masking": masking,
         "prompt_version": select["config"]["prompt"],
         "metrics": {"select_logistic": logistic, "select_handweighted": handweighted},

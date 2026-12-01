@@ -3,17 +3,17 @@ import math
 
 import pytest
 
-from integrity.bench.run import TestSplitLockedError
+from integrity.bench.run import TestSplitLockedError, containment_rank
 from integrity.features import feature_names
 from integrity.policy import (
     ALPHA_PROPOSAL, BETA_PROPOSAL, choose_thresholds, clopper_pearson_upper, decide, main, policy_report,
     risk_coverage_curve, run_policy,
 )
-from tests.test_integrity_calibrate import write_split
+from tests.integrity_fixtures import write_split
 
 
-def item(p, label, forced=False, report=None, old=None):
-    result = {"p": p, "label": label, "new_record_id": report or f"R{p}", "forced_review": forced}
+def item(p, label, forced=False, report=None, old=None, rank=1.0):
+    result = {"p": p, "label": label, "new_record_id": report or f"R{p}", "forced_review": forced, "candidate_rank": rank}
     if old:
         result["handweighted_outcome"] = old
     return result
@@ -121,6 +121,25 @@ def test_curve_counts_are_integers_that_add_up():
     assert [p["auto_accepted"] for p in curve] == sorted((p["auto_accepted"] for p in curve), reverse=True)
 
 
+def test_curve_marks_rows_whose_t_high_is_not_above_t_low_and_keeps_their_counts():
+    curve = risk_coverage_curve(SCORED, t_low=0.4)
+    marked = [p["t_high"] for p in curve if p["below_t_low"]]
+    assert marked == [p["t_high"] for p in curve if p["t_high"] <= 0.4] and marked[-1] == 0.4 and 0.41 not in marked
+    row = next(p for p in curve if p["t_high"] == 0.3)
+    assert row["auto_accepted"] + row["needs_review"] + row["no_action"] == len(SCORED) and row["auto_accepted"] > 0
+    assert not any(p["below_t_low"] for p in risk_coverage_curve(SCORED, t_low=None))
+
+
+def test_report_counts_the_pairs_staging_would_send_to_the_model_separately():
+    items = [item(round(0.05 + 0.03 * i, 2), int(i % 3 != 0 and i > 12), report=f"R{i // 3}", rank=1.0 if i % 2 else 2.0) for i in range(30)]
+    report = policy_report(items, alpha=0.1, beta=0.2, seed=5)
+    block = report["as_staging_scores_them"]
+    assert report["at_thresholds"]["n"] == 30 and block["n"] == 15
+    assert sum(block["outcome_counts"].values()) == 15
+    assert set(block["wrong_link_share"]) == {"value", "low", "high"}
+    assert policy_report([item(0.9, 0, rank=3.0)], alpha=0.5, beta=0.5, seed=1)["as_staging_scores_them"]["n"] == 0
+
+
 def test_report_has_intervals_and_the_old_routing_beside_it():
     items = [
         item(round(0.05 + 0.03 * i, 2), int(i % 3 != 0 and i > 12), report=f"R{i // 3}", old="auto_accepted" if i % 4 == 0 else "needs_review")
@@ -176,6 +195,8 @@ def test_cli_writes_the_report_with_meta(tmp_path):
     assert {"git_commit", "git_dirty", "bench_sha256", "seed"} <= set(meta) and meta["n_rows"] == 36
     assert set(report) >= {"thresholds", "curve", "at_thresholds", "handweighted"}
     assert report["at_thresholds"]["n"] == 36 and report["handweighted"]["n"] == 36
+    bench = [json.loads(line) for line in split[0].read_text().splitlines()]
+    assert report["as_staging_scores_them"]["n"] == sum(containment_rank(pair) == 1 for pair in bench) > 0
 
 
 def test_cli_refuses_the_test_split_with_no_override(tmp_path, capsys):

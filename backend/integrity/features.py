@@ -42,17 +42,24 @@ _LABEL_FEATURE = {
 }
 
 
-def feature_names(masking: str, use: str) -> list[str]:
+def feature_names(masking: str, use: str, *, include_rank: bool = False) -> list[str]:
     """Names for one fit: 'features' (no model), 'model' (model only) or 'both'.
 
     prior_open_marker is dropped under M2, where masking removed the marker it reads.
+
+    PROPOSAL (Shahmeer decides): candidate_rank is left out unless include_rank. In the benchmark hard negatives
+    sit below rank 1 and presumed negatives always at rank 1, so a fit learns "rank above 1 means no", which
+    staging (it scores the top candidate only) never sees.
     """
     if masking not in MASKINGS:
         raise ValueError(f"unknown masking {masking!r}; expected one of {MASKINGS}")
     if use not in ("features", "model", "both"):
         raise ValueError(f"unknown use {use!r}; expected features, model or both")
     names = [n for n in FEATURES if (n in MODEL_FEATURES) == (use == "model") or use == "both"]
-    return [n for n in names if not (n == "prior_open_marker" and masking == "M2")]
+    return [
+        n for n in names
+        if not (n == "prior_open_marker" and masking == "M2") and not (n == "candidate_rank" and not include_rank)
+    ]
 
 
 def _unknown_part(record: dict) -> bool:

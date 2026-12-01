@@ -172,6 +172,7 @@ def _counts(items: list[dict], t_high, t_low) -> dict:
     wrong = accepted.count(0)
     return {
         "t_high": t_high,
+        "below_t_low": t_low is not None and t_high <= t_low,  # such a row would accept and dismiss the same pairs
         "auto_accepted": len(accepted),
         "needs_review": sum(o == "needs_review" for o, _ in outcomes),
         "no_action": sum(o == "no_action" for o, _ in outcomes),
@@ -183,7 +184,10 @@ def _counts(items: list[dict], t_high, t_low) -> dict:
 
 
 def risk_coverage_curve(scored: list[dict], *, t_low, grid: int = CURVE_POINTS) -> list[dict]:
-    """One row per t_high on an even grid from 0 to 1: how much is decided automatically, and at what risk."""
+    """One row per t_high on an even grid from 0 to 1: how much is decided automatically, and at what risk.
+
+    Rows at or below t_low are marked below_t_low and keep their counts as computed.
+    """
     return [_counts(scored, step / (grid - 1), t_low) for step in range(grid)]
 
 
@@ -237,6 +241,9 @@ def policy_report(scored: list[dict], *, alpha: float, beta: float, seed: int) -
 
     Intervals resample whole new reports, since a report's positive and negatives share its text. When items
     carry a handweighted_outcome the same numbers are given for the old routing on the same pairs.
+
+    PROPOSAL: as_staging_scores_them repeats the outcomes at the chosen thresholds for rank-1 pairs alone, the
+    only pairs staging scores. The thresholds and the curve still come from all pairs.
     """
     thresholds = choose_thresholds(scored, alpha=alpha, beta=beta)
     t_high, t_low = thresholds["t_high"], thresholds["t_low"]
@@ -246,6 +253,7 @@ def policy_report(scored: list[dict], *, alpha: float, beta: float, seed: int) -
         "thresholds": thresholds,
         "curve": risk_coverage_curve(scored, t_low=t_low),
         "at_thresholds": _outcome_report(chosen, seed),
+        "as_staging_scores_them": _outcome_report([i for i in chosen if i["candidate_rank"] == 1], seed),
         "handweighted": {"threshold": HANDWEIGHTED_THRESHOLD, **_outcome_report(old, seed)} if old else None,
     }
 
@@ -257,6 +265,7 @@ def scored_items(model: dict, rows: list[dict]) -> list[dict]:
     return [
         {
             "p": predict(model, row["features"]), "label": row["label"], "new_record_id": row["new_record_id"],
+            "candidate_rank": row["features"]["candidate_rank"],
             "forced_review": bool(row["features"]["llm_contradicts"] or row["features"]["llm_parse_failed"]),
             "handweighted_outcome": handweighted_outcome(row),
         }

@@ -6,11 +6,15 @@ import pytest
 
 from graph.memory_store import MemoryGraphStore
 from graph.repo import GraphRepository
+from integrity import features as feature_lib
 from integrity.retriage import main, retriage
 
 TEXT = "SEAL LEAKING AT HYDRAULIC PUMP FLANGE REPLACED SEAL"
 # p = sigmoid(20 * containment - 10): identical text is near 1, unrelated text near 0.
-MODEL = {"feature_names": ["containment"], "mean": [0.0], "scale": [1.0], "coef": [20.0], "intercept": -10.0, "isotonic": None}
+MODEL = {
+    "feature_names": ["containment"], "mean": [0.0], "scale": [1.0], "coef": [20.0], "intercept": -10.0, "isotonic": None,
+    "masking": "M1",
+}
 THRESHOLDS = {"t_high": 0.9, "t_low": 0.1}
 SCORED = {"analysis_state": "scored", "analysis_method": "llm", "analysis_vote_agreement": 1.0, "analysis_votes_json": "[]"}
 
@@ -118,6 +122,67 @@ def test_a_citation_phrase_without_an_id_is_skipped_not_scored():
     }
 
 
+@pytest.mark.parametrize("masking", ["M3", "", None])
+def test_a_model_with_an_unknown_masking_is_refused(masking, tmp_path, capsys):
+    model = {**MODEL, "masking": masking}
+    with pytest.raises(ValueError, match="masking"):
+        retriage(corpus(), model, THRESHOLDS)
+    (tmp_path / "model.json").write_text(json.dumps(model), encoding="utf-8")
+    (tmp_path / "policy.json").write_text(json.dumps({"thresholds": THRESHOLDS}), encoding="utf-8")
+    argv = ["--dry-run", "--model", str(tmp_path / "model.json"), "--policy", str(tmp_path / "policy.json")]
+    assert main(argv, graph_repo=corpus()) == 2
+    assert "masking" in capsys.readouterr().err
+
+
+def test_an_m2_model_places_records_like_an_m1_one_because_it_ignores_the_open_marker():
+    assert retriage(corpus(), {**MODEL, "masking": "M2"}, THRESHOLDS)["after"] == retriage(corpus(), MODEL, THRESHOLDS)["after"]
+
+
+def test_the_open_marker_sentence_does_not_move_any_feature_an_m2_model_reads():
+    new = {
+        "record_id": "N1", "occurred_at": "2025-01-20", "submitted_at": "2025-01-20T10:00:00+00:00",
+        "part_name": "PUMP", "jasc_code": "2913", "text": TEXT,
+    }
+    with_marker = {**PRIOR, "occurred_at": "2025-01-10", "submitted_at": "2025-01-10T10:00:00+00:00", "part_name": "PUMP", "jasc_code": "2913"}
+    without = {**with_marker, "text": "PUMP SEAL WEEPING."}
+    assert "WILL BE SUBMITTED" in with_marker["text"]
+    names = feature_lib.feature_names("M2", "both")
+
+    def row(prior):
+        return feature_lib.pair_features(new, prior, candidate_rank=1, n_candidates=3, classification={}, masking="M1")
+
+    assert feature_lib.vector(row(with_marker), names) == feature_lib.vector(row(without), names)
+
+
+@pytest.mark.parametrize("which,field,blank", [
+    ("new", "submitted_at", None), ("prior", "submitted_at", None), ("new", "occurred_at", ""), ("prior", "occurred_at", ""),
+])
+def test_a_record_or_prior_without_a_time_is_skipped_not_scored_as_same_day(which, field, blank):
+    record = scored("N0000001", "needs_review", **({field: blank} if which == "new" else {}))
+    prior = {**PRIOR, **({field: blank} if which == "prior" else {})}
+    result = retriage(repo_with([prior, record]), MODEL, THRESHOLDS)
+    assert result["skipped"] == {"not_analysed": 1, "time_missing": 1} and sum(result["after"].values()) == 0
+
+
+def test_the_candidate_count_is_not_capped_at_the_number_staging_sends_on():
+    priors = [
+        {"record_id": f"OLD{i:05d}", "occurred_at": f"2024-02-{1 + i % 28:02d}", "submitted_at": f"2024-02-{1 + i % 28:02d}T10:00:00+00:00"}
+        for i in range(30)
+    ]
+    record = scored("N0000001", "needs_review", prior="OLD00000", occurred_at="2025-01-05", submitted_at="2025-01-05T10:00:00+00:00")
+    seen = []
+    real = feature_lib.pair_features
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["n_candidates"])
+        return real(*args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(feature_lib, "pair_features", spy)
+        retriage(repo_with([*priors, record]), MODEL, THRESHOLDS)
+    assert seen == [30]
+
+
 def test_nothing_is_written_to_the_graph():
     repo = corpus()
     before = copy.deepcopy((repo.store.nodes, repo.store.edges))
@@ -155,3 +220,33 @@ def test_cli_names_the_graph_before_printing_the_table(tmp_path, capsys):
     out = capsys.readouterr().out
     assert out.index("in-memory graph") < out.index("before") and "explicit_links" in out and "needs_review" in out
     assert (repo.store.nodes, repo.store.edges) == snapshot
+
+
+def test_cli_without_allow_neo4j_refuses_when_neo4j_is_configured_and_never_connects(tmp_path, capsys, monkeypatch):
+    def opened(_use_neo4j):
+        raise AssertionError("the graph must not be opened")
+
+    monkeypatch.setattr("integrity.retriage._neo4j_configured", lambda: True)
+    monkeypatch.setattr("integrity.retriage._open_graph", opened)
+    assert main(["--dry-run", *write_inputs(tmp_path)]) == 2
+    captured = capsys.readouterr()
+    assert "Neo4j" in captured.err and "--allow-neo4j" in captured.err and "before" not in captured.out
+
+
+def test_cli_with_allow_neo4j_says_which_graph_before_it_connects(tmp_path, capsys, monkeypatch):
+    events = []
+
+    def opened(use_neo4j):
+        events.append(("open", use_neo4j, capsys.readouterr().out))
+        return corpus()
+
+    monkeypatch.setattr("integrity.retriage._neo4j_configured", lambda: True)
+    monkeypatch.setattr("integrity.retriage._open_graph", opened)
+    assert main(["--dry-run", "--allow-neo4j", *write_inputs(tmp_path)]) == 0
+    assert events[0][1] is True and "Neo4j graph" in events[0][2]
+
+
+def test_cli_uses_the_in_memory_graph_when_neo4j_is_not_configured(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("integrity.retriage._neo4j_configured", lambda: False)
+    assert main(["--dry-run", *write_inputs(tmp_path)]) == 0
+    assert "in-memory graph" in capsys.readouterr().out

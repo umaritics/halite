@@ -18,9 +18,11 @@ from pathlib import Path
 from integrity import apply, features as feature_lib
 from integrity.bench.run import LeakageError
 from integrity.calibrate import predict
+from integrity.bench.masking import MASKINGS
 from integrity.citations import parse_citations
 from integrity.policy import decide
-from integrity.proposal import resolve_prior
+from integrity.proposal import _stored_mode, resolve_prior
+from integrity.timeutil import occurrence_gap_days, submission_gap_days
 from services.conflict_engine import find_candidate_pairs
 
 PAGE_SIZE = 100
@@ -62,6 +64,12 @@ def _stored_classification(record: dict) -> dict:
     }
 
 
+def _require_masking(model: dict) -> None:
+    masking = model.get("masking")
+    if masking not in MASKINGS:
+        raise ValueError(f"the model's masking is {masking!r}; expected one of {MASKINGS}")
+
+
 def _after(graph_repo, record: dict, model: dict, thresholds: dict):
     """(outcome, skip reason): R1 first, then the policy on the stored proposal."""
     if parse_citations(record.get("text")):
@@ -77,9 +85,12 @@ def _after(graph_repo, record: dict, model: dict, thresholds: dict):
     prior = graph_repo.get_service_record(prior_id)
     if prior is None:
         return None, "proposed_prior_not_in_graph"
+    if submission_gap_days(record, prior) is None or occurrence_gap_days(record, prior) is None:
+        return None, "time_missing"  # features would score a missing time as same-day, which it is not
     classification = _stored_classification(record)
-    # find_candidate_pairs only reads the graph, so the real candidate count is used.
-    n_candidates = len(find_candidate_pairs(graph_repo, record["record_id"], analysis_mode="cascade"))
+    # Uncapped, like the benchmark's count (staging's cap of MAINT_MAX_CANDIDATES only limits what it sends on);
+    # find_candidate_pairs reads the graph and ranks with candidates.rank_candidates, so nothing is written.
+    n_candidates = len(find_candidate_pairs(graph_repo, record["record_id"], max_candidates=None, analysis_mode=_stored_mode(record)))
     try:
         row = feature_lib.pair_features(
             record, prior, candidate_rank=1, n_candidates=n_candidates, classification=classification, masking="M1",
@@ -94,10 +105,16 @@ def retriage(graph_repo, model: dict, thresholds: dict, *, now=None) -> dict:
     """Before and after counts of {explicit_links, auto_accepted, no_action, needs_review}, reading only.
 
     A record that cannot be placed on both sides (no readable stored outcome, a citation that cannot be
-    linked, a missing prior) is left out of both and listed under skipped with its reason, so the two tables
-    always cover the same records. Staging text is not masked: R1 settles every record that cites before
-    features are read, so the features see text without a citation.
+    linked, a missing prior, a missing time) is left out of both and listed under skipped with its reason, so
+    the two tables always cover the same records. Staging text is not masked: R1 settles every record that cites
+    before features are read, so the features see text without a citation.
+
+    Features are read with masking "M1" whatever the model's masking, because "M2" makes the leak check reject
+    every staging report that carries an open marker. That is safe for an M2 model: meaningful_tokens already
+    strips the open and closed markers and the "will be submitted" sentence, and an M2 model has no
+    prior_open_marker feature. A model whose masking is neither is refused.
     """
+    _require_masking(model)
     before, after, skipped = Counter(), Counter(), Counter()
     unchanged_reviewed = 0
     for record in _all_records(graph_repo):
@@ -134,14 +151,21 @@ def format_table(result: dict) -> str:
     return "\n".join(lines)
 
 
-def _open_graph():
+def _neo4j_configured() -> bool:
+    """Whether the settings (an env file included) point at a Neo4j the application would open."""
+    from config import settings
+
+    return not settings.DEMO_MODE and settings.neo4j_configured
+
+
+def _open_graph(use_neo4j: bool):
     """The graph the settings point at, the way the application opens it."""
     from config import settings
     from graph.memory_store import MemoryGraphStore
     from graph.neo4j_client import Neo4jClient
     from graph.repo import GraphRepository
 
-    if settings.DEMO_MODE or not settings.neo4j_configured:
+    if not use_neo4j:
         return GraphRepository(MemoryGraphStore())
     return GraphRepository(Neo4jClient(settings.NEO4J_URI, settings.NEO4J_USERNAME, settings.NEO4J_PASSWORD, database=settings.NEO4J_DATABASE))
 
@@ -151,14 +175,27 @@ def main(argv=None, *, graph_repo=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="the only mode: read the graph, write nothing")
     parser.add_argument("--model", required=True)
     parser.add_argument("--policy", required=True)
+    parser.add_argument("--allow-neo4j", action="store_true", help="read the Neo4j the settings point at; without it only the in-memory graph is opened")
     args = parser.parse_args(argv)
     if not args.dry_run:
         print("refused: a write mode is Shahmeer's decision; run with --dry-run", file=sys.stderr)
         return 2
     model = json.loads(Path(args.model).read_text(encoding="utf-8"))
     thresholds = json.loads(Path(args.policy).read_text(encoding="utf-8"))["thresholds"]
-    graph_repo = graph_repo or _open_graph()
-    print(f"reading from the {'in-memory' if graph_repo.is_memory else 'Neo4j'} graph (dry run, nothing is written)")
+    try:
+        _require_masking(model)
+    except ValueError as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
+    if graph_repo is None:
+        use_neo4j = _neo4j_configured()
+        if use_neo4j and not args.allow_neo4j:
+            print("refused: the settings point at a Neo4j graph; pass --allow-neo4j to read it (nothing is written)", file=sys.stderr)
+            return 2
+        print(f"reading from the {'Neo4j' if use_neo4j else 'in-memory'} graph (dry run, nothing is written)")
+        graph_repo = _open_graph(use_neo4j)
+    else:
+        print(f"reading from the {'in-memory' if graph_repo.is_memory else 'Neo4j'} graph (dry run, nothing is written)")
     print(format_table(retriage(graph_repo, model, thresholds)))
     return 0
 

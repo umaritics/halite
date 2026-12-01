@@ -83,10 +83,21 @@ def test_prior_open_marker_under_m1_only():
     assert "prior_open_marker" not in feats(prior=clean, masking="M2")
 
 
+def test_candidate_rank_is_left_out_unless_asked_for():
+    # PROPOSAL: it leaks the benchmark's construction (hard negatives are never rank 1), so it is opt-in.
+    for use in ("features", "both"):
+        assert "candidate_rank" not in feature_names("M1", use)
+        assert "candidate_rank" in feature_names("M1", use, include_rank=True)
+    assert feature_names("M1", "both") == [n for n in FEATURES if n != "candidate_rank"]
+    assert feature_names("M2", "both", include_rank=True).count("candidate_rank") == 1
+    assert "candidate_rank" not in feature_names("M1", "model", include_rank=True)
+    assert feats()["candidate_rank"] == 2.0  # the row still carries it for the ablation
+
+
 def test_feature_names():
     assert "prior_open_marker" not in feature_names("M2", "both")
     assert "prior_open_marker" in feature_names("M1", "both")
-    assert feature_names("M1", "both") == list(FEATURES)
+    assert feature_names("M1", "both", include_rank=True) == list(FEATURES)
     assert feature_names("M1", "model") == list(MODEL_FEATURES)
     assert not set(feature_names("M2", "features")) & set(MODEL_FEATURES)
     for bad in (("M3", "both"), ("M1", "all")):

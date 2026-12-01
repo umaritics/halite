@@ -12,9 +12,7 @@ from integrity.calibrate import (
     reliability_bins, row_to_model, select_l2, standardisation,
 )
 from integrity.features import feature_names
-
-SIGNALS = {"classification_supersedes": True, "classification_vote_agreement": 1.0}
-
+from tests.integrity_fixtures import write_split
 
 def toy_rows(n=40, flip=()):
     """Rows with one continuous and one binary feature; label follows `containment` unless the index is in flip."""
@@ -24,7 +22,10 @@ def toy_rows(n=40, flip=()):
         label = 1 - label if i in flip else label
         rows.append({
             "pair_id": f"N{i // 2}|P{i}", "label": label, "handweighted_confidence": 0.5,
-            "features": {"containment": 0.9 - 0.8 * (i % 2) + 0.01 * (i % 5), "same_part": float(i % 3 == 0)},
+            "features": {
+                "containment": 0.9 - 0.8 * (i % 2) + 0.01 * (i % 5), "same_part": float(i % 3 == 0),
+                "candidate_rank": 2.0 if i % 3 == 0 else 1.0,
+            },
         })
     return rows
 
@@ -40,7 +41,7 @@ def test_fit_matches_hand_checked_one_feature_case():
     # Unpenalised maximum likelihood on a 2x2 table is the log odds of each cell.
     X = [[0.0]] * 4 + [[1.0]] * 4
     y = [1, 0, 0, 0, 1, 1, 1, 0]
-    coef, intercept = fit_logistic(X, y, l2=0.0)
+    coef, intercept, _, _ = fit_logistic(X, y, l2=0.0)
     assert intercept == pytest.approx(math.log(0.25 / 0.75), abs=1e-6)
     assert coef[0] == pytest.approx(math.log(0.75 / 0.25) - math.log(0.25 / 0.75), abs=1e-6)
 
@@ -56,9 +57,22 @@ def test_fit_needs_both_classes_and_is_deterministic():
 def test_penalty_shrinks_the_coefficient_but_not_the_intercept_term():
     X = [[-1.0], [-0.5], [0.5], [1.0], [-0.2], [0.3]]
     y = [0, 0, 1, 1, 1, 0]
-    weak, _ = fit_logistic(X, y, l2=0.001)
-    strong, _ = fit_logistic(X, y, l2=100.0)
+    weak, *_ = fit_logistic(X, y, l2=0.001)
+    strong, *_ = fit_logistic(X, y, l2=100.0)
     assert abs(strong[0]) < abs(weak[0])
+
+
+def test_fit_reports_whether_newton_converged_and_in_how_many_steps(monkeypatch):
+    X, y = [[-1.0], [-0.5], [0.5], [1.0], [-0.2], [0.3]], [0, 0, 1, 1, 1, 0]
+    _, _, converged, iterations = fit_logistic(X, y, l2=1.0)
+    assert converged is True and 1 <= iterations < 100
+    monkeypatch.setattr(calibrate, "_MAX_ITERATIONS", 1)
+    _, _, converged, iterations = fit_logistic(X, y, l2=1.0)
+    assert converged is False and iterations == 1
+    model = fit_model(toy_rows(), ["containment", "same_part"], l2=1.0)
+    assert model["converged"] is False and model["iterations"] == 1
+    _, grid = select_l2(toy_rows(), toy_rows(30), ["containment", "same_part"])
+    assert all(g["converged"] is False and g["iterations"] == 1 for g in grid)
 
 
 def test_predict_equals_the_formula_by_hand():
@@ -130,6 +144,45 @@ def test_evaluate_reports_intervals_and_is_reproducible():
     assert evaluate(rows, lambda r: r["handweighted_confidence"], seed=7)["brier"]["value"] == pytest.approx(0.25)
 
 
+def test_evaluate_adds_a_block_for_the_pairs_staging_would_score():
+    rows = toy_rows(30)
+    result = evaluate(rows, lambda r: r["handweighted_confidence"], seed=7)
+    block = result["as_staging_scores_them"]
+    assert result["n"] == 30 and block["n"] == sum(r["features"]["candidate_rank"] == 1 for r in rows) == 20
+    assert "as_staging_scores_them" not in block and set(block) == {"ece", "brier", "log_loss", "average_precision", "reliability", "n"}
+    assert block["brier"]["value"] == pytest.approx(0.25)
+    none_at_one = [{**r, "features": {**r["features"], "candidate_rank": 3.0}} for r in rows]
+    assert evaluate(none_at_one, lambda r: 0.5, seed=7)["as_staging_scores_them"]["n"] == 0
+
+
+def rank_leaks_rows(n, masking="M2"):
+    """Every feature at zero, except that candidate_rank alone says the label: rank 1 is a positive, rank 2 is not."""
+    from integrity.features import FEATURES
+
+    rows = []
+    for i in range(n):
+        label = i % 2
+        rows.append({
+            "pair_id": f"N{i // 2}|P{i}", "label": label, "handweighted_confidence": 0.5,
+            "features": {**{name: 0.0 for name in FEATURES}, "candidate_rank": 1.0 if label else 2.0},
+        })
+    return rows
+
+
+def test_the_rank_feature_is_out_of_the_fit_unless_asked_for_and_the_ablation_shows_what_it_does():
+    fit, select = rank_leaks_rows(60), rank_leaks_rows(40)
+    result = ablation(fit, select, "M2", seed=3)
+    assert set(result["uses"]) == {"features", "model", "both", "both_with_rank"}
+    plain, ranked = result["uses"]["both"], result["uses"]["both_with_rank"]
+    assert ranked["n_features"] == plain["n_features"] + 1
+    assert ranked["n_features"] == len(feature_names("M2", "both", include_rank=True))
+    assert ranked["log_loss"]["value"] < plain["log_loss"]["value"] / 10  # rank alone separates the classes
+    difference = result["both_with_rank_minus_both"]
+    assert set(difference) == {"log_loss", "brier"}
+    assert difference["log_loss"]["value"] == pytest.approx(ranked["log_loss"]["value"] - plain["log_loss"]["value"])
+    assert difference["brier"]["value"] == pytest.approx(ranked["brier"]["value"] - plain["brier"]["value"])
+
+
 def test_grid_picks_the_lowest_select_log_loss_with_ties_to_larger_l2():
     fit, select = toy_rows(40, flip=(3, 8, 12)), toy_rows(30, flip=(5, 10))
     names = ["containment", "same_part"]
@@ -139,7 +192,7 @@ def test_grid_picks_the_lowest_select_log_loss_with_ties_to_larger_l2():
     assert best["l2"] == max(g["l2"] for g in grid if g["select_log_loss"] == lowest)
 
 
-def test_ablation_has_the_three_uses_and_the_paired_difference(monkeypatch):
+def test_ablation_has_the_four_uses_and_the_paired_difference(monkeypatch):
     def rows(n, flip):
         out = toy_rows(n, flip)
         for r in out:
@@ -148,9 +201,12 @@ def test_ablation_has_the_three_uses_and_the_paired_difference(monkeypatch):
 
     fit, select = rows(40, (3, 8)), rows(30, (5,))
     names = {"features": ["containment"], "model": ["llm_supersedes"], "both": ["containment", "llm_supersedes"]}
-    monkeypatch.setattr(calibrate.feature_lib, "feature_names", lambda masking, use: names[use])
+    monkeypatch.setattr(
+        calibrate.feature_lib, "feature_names",
+        lambda masking, use, include_rank=False: names[use] + (["candidate_rank"] if include_rank else []),
+    )
     result = ablation(fit, select, "M2", seed=3)
-    assert set(result["uses"]) == {"features", "model", "both"}
+    assert set(result["uses"]) == {"features", "model", "both", "both_with_rank"}
     for use in result["uses"].values():
         assert set(use["log_loss"]) == {"value", "low", "high"} and set(use["brier"]) == {"value", "low", "high"}
     diff = result["both_minus_features"]["log_loss"]
@@ -160,45 +216,6 @@ def test_ablation_has_the_three_uses_and_the_paired_difference(monkeypatch):
 
 
 # ---- the command ----------------------------------------------------------------------------
-
-def write_split(tmp_path, year, split, masking="M2", n_reports=12, model="m", prompt="v1"):
-    directory = tmp_path / str(year)
-    directory.mkdir()
-    pairs, predictions = [], []
-    for report in range(n_reports):
-        for k, label in enumerate((1, 0, 0)):
-            pid = f"R{year}{report}|P{k}"
-            pairs.append({
-                "pair_id": pid, "kind": "positive" if label else "hard_negative", "label": label, "masking": masking,
-                "n_candidates": 3 + k, "ranks": {"containment": 1 + (k * 2 + report) % 4 * (1 - label) + label},
-                "rank": 1 + k,
-                "new": {
-                    "record_id": f"R{year}{report}", "text": f"SEAL LEAKING AT PUMP FLANGE {report}", "part_name": "PUMP",
-                    "jasc_code": "2910", "part_location": "LH", "occurred_at": "2024-03-01",
-                    "submitted_at": "2024-03-05T10:00:00+00:00",
-                },
-                "prior": {
-                    "record_id": f"P{k}", "text": "SEAL LEAKING AT PUMP FLANGE" + " X" * k, "part_name": "PUMP" if label else "VALVE",
-                    "jasc_code": "2910", "part_location": "LH", "occurred_at": "2024-03-01",
-                    "submitted_at": f"2024-03-0{2 + k}T10:00:00+00:00",
-                },
-            })
-            predictions.append({
-                "pair_id": pid, "predicted_label": "supersedes" if (label or report % 5 == 0) else "no_conflict",
-                "vote_agreement": 1.0 if label else 0.6, "parse_failed": False, "handweighted_signals": SIGNALS,
-            })
-    bench = directory / f"bench_{year}_{masking}.jsonl"
-    bench.write_text("".join(json.dumps(p) + "\n" for p in pairs), encoding="utf-8")
-    bench.with_suffix(".manifest.json").write_text(json.dumps({
-        "year": year, "split": split, "masking": masking, "counts": {}, "positives_hidden_by_history_cap": 0,
-    }), encoding="utf-8")
-    preds = directory / f"bench_{year}_{masking}__{model}__{prompt}__cascade.jsonl"
-    preds.write_text("".join(json.dumps(p) + "\n" for p in predictions), encoding="utf-8")
-    (directory / (preds.name + ".config.json")).write_text(json.dumps({
-        "bench_sha256": hashlib.sha256(bench.read_bytes()).hexdigest(), "model": model, "prompt": prompt,
-    }), encoding="utf-8")
-    return bench, preds
-
 
 def run_cli(tmp_path, fit, select, out="out"):
     return main([
@@ -235,10 +252,17 @@ def test_cli_writes_the_three_files(tmp_path):
     assert calibration["meta"]["split"] == "select" and calibration["meta"]["fit"]["split"] == "fit"
     assert calibration["meta"]["seed"] and "git_commit" in calibration["meta"] and "bench_sha256" in calibration["meta"]
     study = json.loads((out / "ablation_2024_M2.json").read_text())
-    assert set(study["uses"]) == {"features", "model", "both"} and "both_beats_features_beyond_noise" in study
+    assert set(study["uses"]) == {"features", "model", "both", "both_with_rank"}
+    assert "both_beats_features_beyond_noise" in study and "both_with_rank_minus_both" in study
+    assert "as_staging_scores_them" in calibration["logistic"] and "as_staging_scores_them" in calibration["handweighted"]
+    assert calibration["isotonic_fitted_in_sample"] is True
     model = json.loads((out / "integrity-logreg-test.json").read_text())
     assert model["feature_names"] == feature_names("M2", "both") and model["isotonic"] is None
+    assert "candidate_rank" not in model["feature_names"]
     assert model["masking"] == "M2" and model["prompt_version"] == "v1" and model["trained_on"]["split"] == "fit"
+    assert model["seed"] == calibration["meta"]["seed"] and model["git_commit"] == calibration["meta"]["git_commit"]
+    assert model["git_dirty"] == calibration["meta"]["git_dirty"] and isinstance(model["converged"], bool)
+    assert model["iterations"] >= 1 and all("converged" in g and "iterations" in g for g in calibration["grid"])
     assert model["selected_on"]["bench_sha256"] == hashlib.sha256(select[0].read_bytes()).hexdigest()
 
 
