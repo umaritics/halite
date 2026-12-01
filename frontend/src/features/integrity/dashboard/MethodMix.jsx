@@ -14,11 +14,11 @@ export default function MethodMix({ summary }) {
     .filter((row) => typeof row.value === 'number');
   const total = rows.reduce((sum, row) => sum + row.value, 0);
   if (!rows.length || total === 0) {
-    return <EmptyState title="How records get linked" body="No records have been linked yet, so there is no mix to show." />;
+    return <EmptyState title="How records were decided" body="No record has been linked or decided yet, so there is no mix to show." />;
   }
   const datum = Object.fromEntries([['name', 'Records'], ...rows.map((row) => [row.key, row.value])]);
   return (
-    <Card title="How records get linked">
+    <Card title="How records were decided (links by citation or engine, and reviewer accepts and rejects)">
       <p className="text-sm text-secondary">
         Live counts from the record graph (not a benchmark) · n={count(total)} records
       </p>

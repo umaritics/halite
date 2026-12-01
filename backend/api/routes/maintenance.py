@@ -379,7 +379,7 @@ def register_asset(
     rel_store=Depends(get_rel_store),
 ):
     """Register an aircraft. 409 when the tail number is already registered. Requires supervisor or admin role."""
-    if any(str(a.get("tail_number", "")).upper() == body.tail_number for a in graph_repo.list_assets_with_counts()):
+    if any(str(a.get("tail_number", "")).strip().upper() == body.tail_number for a in graph_repo.list_assets_with_counts()):
         raise HTTPException(status_code=409, detail=f"Aircraft {body.tail_number!r} is already registered")
     asset = graph_repo.find_or_create_asset(
         body.tail_number,

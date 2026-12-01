@@ -93,6 +93,41 @@ Shahmeer's decision ([DEC-20261202-integrity-calibration](../../decisions/DEC-20
 - `integrity/retriage.py`: `--dry-run` only. It applies R1 then the policy, reads only, and opens the in-memory graph
   unless `--allow-neo4j` is passed.
 
+## Integrity endpoints and pages (WP-A4)
+
+- `backend/integrity/dashboard.py` holds the read logic; `api/routes/integrity.py` stays thin.
+- `GET /api/integrity/summary` (contract 4.6) returns four live counts from the graph:
+  - Awaiting review;
+  - Linked by citation;
+  - Linked automatically;
+  - Decided by reviewers.
+
+  A hint appears only when a policy result file gives one.
+- **Awaiting review** means all three of:
+  - `analysis_state == needs_review`;
+  - `status` in (`needs_review`, `auto_accepted`), the statuses the accept and reject routes act on;
+  - not decided by a human.
+
+  A queued prior that another accept has superseded is therefore left out, because the routes would refuse it.
+- `GET /api/integrity/calibration` reads the newest `calibration_models` row, or else the committed `calibration_*`,
+  `policy_*` and `ablation_*` files. It prefers 2024 and M2, and labels a 2025 file as a held-out test result. It
+  returns `{available: false}` when nothing exists, and carries the rank-1 block `as_staging_scores_them`.
+- `GET /api/integrity/queue` returns the records awaiting review in a fixed order: closest to p = 0.5 first, then
+  newest, then by id.
+  - The cursor holds the sort key of the last item shown. Records decided between pages therefore never make the
+    next page skip any.
+  - Each item carries its stored prior and the changed fields. It makes no model call, and it never searches again
+    for a prior.
+- `POST /api/maintenance/assets` lets supervisors and admins register an aircraft. It returns 409 when the tail
+  number exists, comparing trimmed and upper-cased values.
+- Pages (`frontend/src/features/integrity/`):
+  - `IntegrityDashboard` at `/app/integrity`: counters, method mix, reliability diagram against the hand-weighted
+    score, and the risk-coverage curve with a threshold slider.
+  - `ReviewWorkbench` at `/app/integrity/review`: paginated, priority-ordered, the two reports side by side, and
+    decisions applied only after the server confirms. Shortcuts are j/k and the arrow keys; accept and reject use
+    Alt+A and Alt+R.
+  - `features/assets/RegisterAircraft`.
+
 ## Design constraints
 
 - Do not raise threshold only to beautify demos.

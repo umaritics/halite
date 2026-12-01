@@ -6,6 +6,7 @@ nothing is written, so a page load can never change what staging decides.
 from __future__ import annotations
 
 import base64
+import bisect
 import binascii
 import json
 import logging
@@ -205,9 +206,21 @@ def latest_policy() -> dict | None:
 
 # ---- summary -----------------------------------------------------------------------------------
 
+# The statuses the accept and reject routes act on; a record in any other status would be refused (409).
+DECIDABLE_STATUSES = ("needs_review", "auto_accepted")
+
+
 def _awaiting(record: dict) -> bool:
-    """Waiting for a person: the stored analysis outcome is needs_review and no reviewer has decided it."""
-    return record.get("analysis_state") == "needs_review" and not apply.is_human_decided(record)
+    """Waiting for a person: stored outcome needs_review, not decided by a reviewer, and still decidable.
+
+    A queued prior that another accept has since superseded keeps analysis_state needs_review but
+    status superseded; the review routes refuse it, so it must not sit in the queue or the count.
+    """
+    return (
+        record.get("analysis_state") == "needs_review"
+        and record.get("status") in DECIDABLE_STATUSES
+        and not apply.is_human_decided(record)
+    )
 
 
 def _hint(policy: dict | None) -> str | None:
@@ -252,20 +265,23 @@ class BadCursor(ValueError):
     """The cursor is not one this endpoint issued."""
 
 
-def encode_cursor(offset: int) -> str:
-    return base64.urlsafe_b64encode(str(offset).encode("ascii")).decode("ascii")
+def encode_cursor(key: tuple) -> str:
+    """The sort key of the last item shown. The next page starts after it, so records decided meanwhile
+    shift nothing: an offset would skip as many records as were decided on the page before."""
+    return base64.urlsafe_b64encode(json.dumps(list(key)).encode("utf-8")).decode("ascii")
 
 
-def decode_cursor(cursor: str | None) -> int:
+def decode_cursor(cursor: str | None) -> tuple | None:
     if not cursor:
-        return 0
+        return None
     try:
-        offset = int(base64.urlsafe_b64decode(cursor.encode("ascii")).decode("ascii"))
+        key = json.loads(base64.urlsafe_b64decode(cursor.encode("ascii")).decode("utf-8"))
     except (ValueError, binascii.Error, UnicodeError):
         raise BadCursor("cursor is not valid") from None
-    if offset < 0:
+    if not (isinstance(key, list) and len(key) == 4 and isinstance(key[0], bool) and isinstance(key[3], str)
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in key[1:3])):
         raise BadCursor("cursor is not valid")
-    return offset
+    return tuple(key)
 
 
 def _score(record: dict) -> tuple[float | None, str]:
@@ -313,10 +329,11 @@ def _stored_prior_id(graph_repo, record: dict) -> str:
 
 def queue_page(graph_repo, *, cursor: str | None, limit: int) -> dict:
     """One page of the records awaiting review, most uncertain first."""
-    offset = decode_cursor(cursor)
+    after = decode_cursor(cursor)
     waiting = sorted((r for r in _all_records(graph_repo) if _awaiting(r)), key=_priority)
     total = len(waiting)
-    page = waiting[offset:offset + limit]
+    start = 0 if after is None else bisect.bisect_right([_priority(r) for r in waiting], after)
+    page = waiting[start:start + limit]
     prior_ids = {record["record_id"]: _stored_prior_id(graph_repo, record) for record in page}
     wanted = sorted({prior_id for prior_id in prior_ids.values() if prior_id})
     priors = {p["record_id"]: p for p in graph_repo.get_service_records_by_ids(wanted)} if wanted else {}
@@ -336,5 +353,5 @@ def queue_page(graph_repo, *, cursor: str | None, limit: int) -> dict:
             "prior_source": "stored" if prior else "none",
             "changed_fields": changed_fields(record, prior) if prior else [],
         })
-    end = offset + len(items)
-    return {"items": items, "next_cursor": encode_cursor(end) if end < total else None, "total": total}
+    more = start + len(page) < total
+    return {"items": items, "next_cursor": encode_cursor(_priority(page[-1])) if more else None, "total": total}

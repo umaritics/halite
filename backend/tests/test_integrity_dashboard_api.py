@@ -342,6 +342,26 @@ def test_queue_pages_with_an_opaque_cursor_and_ends_with_null(queue_env):
     assert second["next_cursor"] is None and second["total"] == 6
 
 
+def test_queue_does_not_skip_records_after_decisions_on_the_page_before(queue_env):
+    first = _queue(queue_env, limit=4)
+    # A reviewer decides two items from the first page before asking for the next one.
+    for record_id in ("Q_CONF", "Q_MID_NEW"):
+        queue_env["repo"].update_service_record(record_id, {"status": "accepted", "analysis_state": "reviewed"})
+    second = _queue(queue_env, limit=4, cursor=first["next_cursor"])
+    assert [i["record_id"] for i in second["items"]] == ["Q_FAR", "Q_NONE"]
+    assert second["total"] == 4
+
+
+def test_queue_and_count_leave_out_a_superseded_prior_the_routes_would_refuse(queue_env):
+    # Accepting another record superseded this one: analysis_state still says needs_review,
+    # but the accept and reject routes refuse status superseded, so it cannot be decided.
+    queue_env["repo"].update_service_record("Q_HAND", {"status": "superseded"})
+    ids = [i["record_id"] for i in _queue(queue_env, limit=25)["items"]]
+    assert "Q_HAND" not in ids and len(ids) == 5
+    stats = queue_env["tc"].get("/api/integrity/summary", headers=queue_env["tech"]).json()["stats"]
+    assert next(s["value"] for s in stats if s["label"] == "Awaiting review") == 5
+
+
 def test_queue_limit_defaults_and_is_capped(queue_env):
     assert queue_env["tc"].get("/api/integrity/queue?limit=101", headers=queue_env["tech"]).status_code == 422
     assert queue_env["tc"].get("/api/integrity/queue?limit=0", headers=queue_env["tech"]).status_code == 422
