@@ -50,7 +50,12 @@ Commands and file formats: [bench README](../../backend/integrity/bench/README.m
    say how good the classifier is; the third says what the deployed pipeline would have linked.
 9. **Intervals resample new reports.** A positive and its hard negatives share the new report's text, so they are drawn
    together in the bootstrap. Resampling single pairs would give intervals that are too narrow.
-10. **Prompt v1 is pinned; v2-unannounced is a draft.** `v1` is the staging prompt, pinned by a hash test. `v2-unannounced`
+10. **Two baselines are scored on the same pairs (2 December).** `handweighted_v0` routes each pair as staging does today,
+   using the engine's own `confidence_signals`, `score_confidence` and `route`, so the old system is measured on unannounced
+   corrections rather than quoted from the circular 0.762. `baselines` scores fixed rules with no model; their thresholds were
+   chosen on 2023 and 2024 and are frozen in `BASELINE_RULES` before any 2025 run. Results:
+   `bench/results/baselines_*.json`; the evidence log is `docs/work/shahmeer/RECORD_INTEGRITY_EVIDENCE.md`.
+11. **Prompt v1 is pinned; v2-unannounced is a draft.** `v1` is the staging prompt, pinned by a hash test. `v2-unannounced`
    drops the word "explicit" from the definition of `supersedes`, for unannounced corrections. It is used only by the benchmark.
    Staging keeps `v1` until Shahmeer decides.
 

@@ -1,0 +1,248 @@
+# Record Integrity: evidence log for the FYP-I final
+
+Owner: Shahmeer Atif (Record Integrity). Last updated: 2 December 2026.
+
+This file collects, in one place, what the old system claimed, what we found wrong with it, what we changed,
+what we have measured since, and what is still to be measured. It is the source for the report chapter and the
+final presentation. It is not the report chapter: Shahmeer writes that.
+
+Rules for this file:
+
+- Every number is copied from a committed file, and the file is named next to it. Nothing is typed from memory.
+- 2023 is the fit year, 2024 the select year, 2025 the test year. No 2025 number exists yet. A 2023 or 2024 number is
+  never presented as a test result.
+- Each 95% interval is a bootstrap over new reports (1,000 resamples, seed 20261124).
+
+---
+
+## 1. The question
+
+> With a 3.8B local model, how much of the correction workload can be decided automatically at a stated false-link rate,
+> and does a fitted confidence beat the hand-weighted score?
+
+Source: `docs/plan/AGENT_GUIDE_SHAHMEER.md` section 1.
+
+A correction is a later report that makes an earlier one out of date. Some announce it
+("SUPPLEMENTAL REPORT FOR (id)"). Some do not. Linking the announced ones needs no model. The unannounced ones are the
+research problem.
+
+---
+
+## 2. Timeline
+
+| Date | Event | Evidence |
+| --- | --- | --- |
+| 8 to 10 Sep 2026 | Mid-I evaluation of the conflict engine: F1 0.762 | `docs/evaluation_results.md`, commits `56eccb1`, `50cd34d` |
+| 17 Oct 2026 | Cost cascade added (text screen before the model, threshold 0.79) | `docs/mid1/21_analysis_cascade_evidence.md`, `knowledge/decisions/DEC-20261017-analysis-cost-cascade.md` |
+| 16 Nov 2026 | Staging backfill with `phi4-mini`: 494 reports left needing review, 0 reviewed | `docs/plan/AGENT_GUIDE_SHAHMEER.md` section 2.3, `knowledge/decisions/DEC-20261116-staging-corpus-analysis-complete.md` |
+| 20 Nov 2026 | Code audit: defects D1 to D10 recorded | `docs/plan/AGENT_GUIDE_SHAHMEER.md` section 3 |
+| 24 Nov 2026 | Frontend preparation merged (pull request 57); announced corrections linked by rule and review decisions made real (pull request 58) | `knowledge/decisions/DEC-20261124-integrity-foundation.md` |
+| 25 Nov 2026 | Citation-masked benchmark merged, stage 1 run on 2023 and 2024 (pull request 59) | `knowledge/decisions/DEC-20261124-integrity-masked-benchmark.md` |
+| 2 Dec 2026 | Both baselines added to the benchmark: the old hand-weighted system and no-model rules | this file, section 6 |
+
+---
+
+## 3. The old baseline
+
+### 3.1 What it claimed
+
+From `docs/evaluation_results.md` (threshold 0.50, model `openai/gpt-oss-120b` on Groq, 141 known pairs and 209 sampled negatives):
+
+| System | Precision | Recall | F1 | False-conflict rate |
+| --- | --- | --- | --- | --- |
+| Most-recent-prior baseline | 0.380 | 0.908 | 0.536 | 1.000 |
+| Engine | 0.903 | 0.660 | 0.762 | 0.048 |
+
+The same file's threshold sweep shows F1 falling to 0.000 at thresholds of 0.70 and above.
+
+### 3.2 Why it cannot be the baseline we report against
+
+1. **The model could read the answer.** The prompt sends the first 800 characters of each report
+   (`backend/integrity/classify.py` lines 52 to 55, unchanged from the engine). Each of the 141 positives was defined by
+   the phrase "SUPPLEMENTAL REPORT FOR (id)" in the newer report. In the 2023 and 2024 FAA files that phrase starts inside
+   the first 800 characters in 431 of 432 and 400 of 401 citing reports, so the model was almost always shown it.
+   The engine also set the action to `supersedes` and added 0.40 to the confidence whenever the phrase appeared
+   (`adjudicate` and `WEIGHTS_WITH_CITATION` in `backend/services/conflict_engine.py`). The evaluation measured whether the system can read a citation, not whether
+   it can find an unannounced correction.
+2. **A different model.** It used `openai/gpt-oss-120b`. Staging runs `phi4-mini` (3.8B) on a CPU.
+3. **Tuned on its own test set.** The cascade screen threshold (0.79) was set as the largest value that kept all 141 pairs
+   (`docs/mid1/21_analysis_cascade_evidence.md`).
+4. **Not reproducible as written.** The pair-level figures are hard-coded in the report script
+   (`backend/scripts/evaluate_conflict_detection.py` line 106). The harness that produced `backend/gt_results.csv` is not in the repository.
+   `docs/evaluation_results.md` itself now carries a "historical evaluation only" banner.
+5. **Its pairs are from 2025**, which is now the held-out test year.
+
+### 3.3 What the old engine actually linked, even with the answer visible
+
+From `backend/gt_results.csv` (141 rows): the engine's chosen prior was the true prior in 94 of 141 cases. The
+most-recent-prior baseline picked the true prior in 128 of 141. The engine linked to its top candidate even when the
+report named a different one (defect D1).
+
+### 3.4 Defects found in the code (20 November audit)
+
+| ID | Defect | Status |
+| --- | --- | --- |
+| D1 | The cited ID was never read; the engine linked to its top candidate | Fixed, pull request 58 (rule R1) |
+| D2 | Two confidence signals use occurrence dates, which are equal on every true correction, so they never fire on one | Open; measured by the hand-weighted baseline in stage 2 |
+| D3 | One signal (source authority) is always true | Open |
+| D4 | Without a citation, a `supersedes` label alone reaches the 0.50 threshold, so the threshold filters nothing in legacy mode | Open; a test now shows it (`test_without_a_vote_agreement_a_supersedes_label_alone_reaches_the_threshold`) |
+| D5 | Accept and reject did not change the graph | Fixed, pull request 58 |
+| D6 | Re-processing overwrote human decisions | Fixed, pull request 58 |
+| D7 | The review screen re-ran the model on every click and could show a different pair | Fixed, pull request 58 |
+| D8 | Only the first candidate is classified | Open; its cost is measured (section 5.1) |
+| D9 | The old evaluation was circular | Replaced by the masked benchmark (pull request 59) |
+| D10 | Smaller items (stored history size capped at 50, unpaginated queue, cache without a lock) | Open. Related: the engine reads at most 200 reports per aircraft, and that limit hid no true prior in 2023 or 2024 |
+
+D2, D3, D4 and D8 are left in the deployed code on purpose until stage 2 has measured the current system. Fixing them
+first would leave nothing to compare against.
+
+---
+
+## 4. What changed in the product
+
+| Before | Now | Where |
+| --- | --- | --- |
+| A report that cites an earlier one was linked to whatever ranked first | It is linked to the report it names, with no model call, confidence 1.0, method `explicit_citation` | Pull request 58, `backend/integrity/apply.py` |
+| Accept and reject only changed a status | Accept creates the link with the reviewer's name; reject removes it and the pair is never proposed again; both are audited | Pull request 58 |
+| Re-running analysis could overwrite a reviewer | A reviewed report is skipped unless an admin forces it | Pull request 58 |
+| The review screen called the model on each click | It reads the stored proposal | Pull request 58 |
+| Reports compared by submission time as raw strings | Compared as time-zone-aware instants | Pull request 58, `backend/integrity/timeutil.py` |
+| The Single Record Submission form never worked (date format) | Fixed, found by using it | Pull request 58 |
+
+---
+
+## 5. New measurements so far (no model)
+
+Source files: `backend/integrity/bench/results/candidates_{2023,2024}_{M1,M2}.json` and
+`backend/integrity/bench/results/baselines_{2023,2024}_{M1,M2}.json`. Masking M2 (the stricter one) is shown; M1 is in
+the same folder. Benchmark sizes: 2023 has 428 positives, 444 hard negatives and 428 presumed negatives; 2024 has 396,
+499 and 396.
+
+### 5.1 Stage 1: is the right earlier report found?
+
+| Year | Old order (legacy), first | Staging order (text overlap), first | Staging order, in the top 3 |
+| --- | --- | --- | --- |
+| 2023 (fit) | 74.5% [70.8, 78.5] | 91.4% [88.8, 93.7] | 98.6% [97.4, 99.5] |
+| 2024 (select) | 64.9% [60.1, 69.2] | 91.9% [89.4, 94.4] | 97.5% [95.7, 99.0] |
+
+- The true prior was a candidate in every case in both years, and the 200-report history cap hid none.
+- So the candidate step does not lose corrections; the order does. Classifying only the first candidate (D8) loses about
+  8% of corrections before the model sees them.
+- Classifying the top 3 would recover most of them at about 2.4 model calls per report instead of 1 (2024: `mean_classified_per_report`).
+
+### 5.2 How far do rules with no model get?
+
+Every pair scored (`every_pair` in the baseline files):
+
+| Rule | Year | Precision | Recall | False-link rate |
+| --- | --- | --- | --- | --- |
+| Screen passes (what staging sends to the model) | 2024 (select) | 53.6% [50.3, 56.7] | 99.5% [98.7, 100.0] | 38.1% [34.5, 41.7] |
+| Same occurrence date | 2024 (select) | 68.6% [64.6, 72.0] | 100.0% [100.0, 100.0] | 20.2% [17.5, 23.1] |
+| Same date, new text repeats 95% of the old, and is 20 or more characters longer | 2023 (fit) | 97.4% [95.5, 99.0] | 95.8% [93.9, 97.7] | 1.3% [0.5, 2.2] |
+| The same rule | 2024 (select) | 95.9% [93.8, 97.7] | 94.9% [92.6, 96.9] | 1.8% [1.0, 2.8] |
+
+The same rule applied as staging would (top candidate only): 2024 precision 96.2% [93.9, 97.9], recall 88.9% [85.8, 92.0],
+false-link rate 1.6% [0.8, 2.5].
+
+How to read it, with its limits:
+
+- The screen lets almost every correction through but also 38% of the negatives, so the model receives many look-alikes.
+- The best rule's thresholds were chosen by reading the 2023 and 2024 files on 25 November. They are frozen in
+  `BASELINE_RULES` (`backend/integrity/bench/run.py`) so 2025 sees them unchanged. Until 2025 is run, this is a fit and
+  select result, not a test result.
+- Presumed negatives are presumed. The 50-row hand check (section 8) estimates how many are real corrections.
+- This rule is the bar the model must clear. If the model does not beat it, that is an answer to the research question,
+  not a failure: dropping the model would remove about 1,000 model calls from a staging run (guide section 4.6).
+
+### 5.3 Scope found in the data
+
+- Every report with "SUPPLEMENTAL REPORT FOR" in 2023 and 2024 comes from one operator (ids starting `AALA`):
+  432 of 432 in 2023 and 401 of 401 in 2024. The old 141 pairs are also all `AALA` (`backend/gt_results.csv`).
+  Results describe that operator's reports.
+- Some corrections are announced in wordings the shared citation pattern does not read. 77 such reports in 2023 and 221
+  in 2024 were left out of the benchmark (`presumed_pool_left_out_unparsed_correction` in each manifest).
+- Source of these counts: `knowledge/decisions/DEC-20261124-integrity-masked-benchmark.md`, "Scope found in the data".
+
+---
+
+## 6. Old against new on the same pairs (stage 2, pending)
+
+The stage 2 runner now scores four systems from one set of model answers, so the comparison is on identical pairs:
+
+| System in the result file | What it is |
+| --- | --- |
+| `handweighted_v0.as_deployed` | **The old baseline**: each pair routed exactly as staging routes it today (top candidate, screen, hand-weighted score, threshold 0.50, review queue). A test checks it gives the same score and outcome as `process_record` (`test_handweighted_baseline_routes_a_pair_exactly_as_process_record_does`). |
+| `handweighted_v0.every_pair` | The same score if every pair reached the model |
+| `systems.model` | The model's label alone |
+| `systems.deployed_end_to_end` | Top candidate and screen, then the model's label |
+
+Rule baselines (section 5.2) need no model and are already measured.
+
+What is still missing, and the file each will produce:
+
+| Comparison | Needs | File |
+| --- | --- | --- |
+| Old system on unannounced corrections: links, review load, false-link rate | `phi4-mini` on 2024 | `classify_2024_M2_phi4-mini_v1.json` |
+| Model against the best rule | the same run | the same file and `baselines_2024_M2.json` |
+| Prompt v1 against the draft for unannounced corrections | a second run with `--prompt v2-unannounced` | `classify_2024_M2_phi4-mini_v2-unannounced.json` |
+| Fitted confidence against the hand-weighted score (calibration error, Brier score) | WP-A3 | `calibration_models` row and results file |
+| Features only, model only, both (ablation) | WP-A3 | results file |
+| Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
+| All of the above on 2025, once | Shahmeer's protocol note, then `--unlock-test` | `test_split_log.jsonl` entry and the 2025 files |
+
+---
+
+## 7. How each conclusion was reached
+
+1. **Announced corrections need no model.** The old engine linked the cited report in 94 of 141 cases even though the ID
+   was written in the text. Reading the ID makes it exact. *Evidence:* `backend/gt_results.csv`; tests in
+   `backend/tests/test_integrity_engine.py`.
+2. **The 0.762 F1 says nothing about unannounced corrections.** The model and the confidence score both saw the phrase
+   that defined the label. *Evidence:* section 3.2.
+3. **A fair test needs the announcement hidden.** Hiding it turns the announced pairs into labelled unannounced ones.
+   Reviewers found that leftover bold marks and resubmitted copies still gave the label away; both were removed and each
+   has a test. *Evidence:* `backend/tests/test_integrity_bench_review_fixes.py`,
+   `test_citation_never_reaches_the_model`.
+4. **The candidate step is not the weak point; the order and the top-1 limit are.** *Evidence:* section 5.1.
+5. **A simple rule sets a high bar.** *Evidence:* section 5.2. Whether the model clears it is the next measurement.
+6. **The result describes one operator.** *Evidence:* section 5.3.
+
+---
+
+## 8. Work only Shahmeer does
+
+- Decide the primary masking. Proposed: M2, the stricter one.
+- Decide `alpha` (the false-link limit) and `beta`. Proposed: `alpha = 0.02`.
+- Write the one-page protocol note before any 2025 run.
+- Mark the 50 presumed negatives by hand: `backend/data/processed/integrity_bench/presumed_negatives_check_2024_M2.csv`
+  (git-ignored; rebuilt by the builder), last column `is_really_a_correction`.
+- Read 30 model errors after stage 2 and say what a 3.8B model gets wrong.
+- Write the report chapter and present.
+
+---
+
+## 9. Suggested order of evidence for the presentation
+
+1. The old claim and why it was circular (section 3).
+2. What the product does differently now: exact citation links, review that changes the graph (section 4, live demo).
+3. The masked benchmark and why it is fair (section 7, points 2 and 3).
+4. Stage 1: the order matters and the top-1 limit costs about 8% (section 5.1).
+5. The bar: the best rule against the old system and the model on the same pairs (sections 5.2 and 6), then the fitted
+   confidence and the queue cut from 494 (pending).
+
+Questions to expect: why a masked announced correction stands in for an unannounced one; why one operator; how noisy the
+presumed negatives are; why the rule thresholds were chosen on 2023 and 2024 and not 2025.
+
+---
+
+## 10. Reproduce
+
+From `backend/`, with the FAA files in a folder (see `backend/integrity/bench/README.md`):
+
+```bash
+python -m integrity.bench.build --raw-dir <faa dir> --year 2024 --masking M2 --out data/processed/integrity_bench
+python -m integrity.bench.run candidates --bench data/processed/integrity_bench/bench_2024_M2.jsonl --out integrity/bench/results/candidates_2024_M2.json
+python -m integrity.bench.run baselines --bench data/processed/integrity_bench/bench_2024_M2.jsonl --out integrity/bench/results/baselines_2024_M2.json
+```
+
+Each result file records the bench file's SHA-256, the git commit and the seed.

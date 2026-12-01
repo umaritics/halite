@@ -44,6 +44,9 @@ The engine no longer holds its own candidate ranking, prompt text or vote logic.
 - `backend/integrity/classify.py` — `parse_classification`, the user prompt and `classify_pair`, the majority vote, without the
   engine's file cache.
 
+`confidence_signals` (in the engine) builds the evidence `score_confidence` adds up. It is a function of its own so the
+benchmark's hand-weighted baseline uses the exact signals staging computes.
+
 This was a refactor with no behaviour change. The point is that the benchmark calls the same code staging runs.
 `conflict_engine.py` imports these names, so existing callers still work.
 

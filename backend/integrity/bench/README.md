@@ -72,6 +72,18 @@ python -m integrity.bench.run candidates \
 
 It prints hit rates per ordering and writes the result file. It needs no model and takes seconds.
 
+## 3b. Run the no-model baselines
+
+```bash
+python -m integrity.bench.run baselines \
+  --bench data/processed/integrity_bench/bench_2024_M2.jsonl \
+  --out integrity/bench/results/baselines_2024_M2.json
+```
+
+It scores the fixed rules in `BASELINE_RULES` (text overlap, same occurrence date, length) on every pair and as staging
+would apply them (top candidate only). These are the bar the model must clear. The thresholds were chosen on 2023 and
+2024 and are frozen in the code.
+
 ## 4. Run stage 2 (the model)
 
 Stage 2 needs a running OpenAI-compatible endpoint. Staging uses `phi4-mini` through Ollama
@@ -113,7 +125,8 @@ python -m integrity.bench.run classify \
 | `bench_<year>_<masking>.manifest.json` | Counts, source file hashes, rejected citations, operator mix, the options used, positives hidden by the history cap, the unlock reason. |
 | `presumed_negatives_check_<year>_<masking>.csv` | 50 of the presumed negatives that are in that bench file, unmasked, with an empty `is_really_a_correction` column for a human to fill in. The share marked as real corrections estimates the label noise of the pairs the benchmark scores. |
 | `candidates_<year>_<masking>.json` | Stage 1. Hit rates at 1, 3, 5 and anywhere with 95% bootstrap intervals, for three orderings (`legacy`, `containment`, `submission_gap`) and three rank sets (`ranks`, `ranks_ignoring_chain`, `ranks_capped`); share of true priors that are not candidates; candidate counts; metadata (file hashes, git commit, dirty flag, seed). |
-| `classify_<year>_<masking>_<model>_<prompt>.json` | Stage 2. Three systems (below): precision, recall, F1, false-link rate (also split by hard and presumed negatives), confusion, parse-failure rate, seconds and model calls per pair. Intervals are 95% bootstrap. |
+| `baselines_<year>_<masking>.json` | No-model rules: precision, recall, F1, false-link rate (also by kind of negative), each on every pair and top candidate only. |
+| `classify_<year>_<masking>_<model>_<prompt>.json` | Stage 2. Three systems and the old hand-weighted baseline (below): precision, recall, F1, false-link rate (also split by hard and presumed negatives), confusion, parse-failure rate, seconds and model calls per pair. Intervals are 95% bootstrap. |
 | `<bench stem>__<model>__<prompt>__<mode>.jsonl` and `.config.json` | Resumable predictions: ids, labels, every vote, the pair's place in the candidate order, timings and tokens, never report text; and the configuration that made them. |
 | `test_split_log.jsonl` | One line per opening of the 2025 split: file, model, prompt, reason, git commit, time. |
 
@@ -124,6 +137,11 @@ The three systems in a stage 2 result, all computed from the same stored model a
 | `model` | How good is the model's label on every pair, if every pair were shown to it? |
 | `cascade_as_deployed` | The same, but a pair below the screen threshold is a "no" with no model call, as staging does. |
 | `deployed_end_to_end` | What staging would really have done: only the first candidate in its order reaches the model (defect D8), then the screen. A true prior that is not first is a miss. |
+
+The result also holds `handweighted_v0`, the old baseline: each pair routed into link, review or no action exactly as
+`process_record` routes it today, with the hand-weighted score and the 0.50 threshold. `as_deployed` uses the top
+candidate only and the screen; `every_pair` does not. It reports corrections linked, sent to review and dropped, the
+false-link rate and the share of links that are wrong. A test checks it against `process_record` itself.
 
 The first two assume every pair reaches the model (`assumes_every_pair_reaches_the_model: true`), so they do not count
 stage 1 misses against recall. `deployed_end_to_end` does. When the first candidate is a sibling in the same citation
