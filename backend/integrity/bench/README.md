@@ -117,6 +117,24 @@ python -m integrity.bench.run classify \
 - A predictions file is tied to its bench, model, endpoint, prompt, mode and pass count. Changing any of them needs a new `--predictions` directory.
 - A model failure on one pair is listed under `errors` and retried on the next run.
 
+## 5. Draw model errors for reading (no model)
+
+Shahmeer reads 30 model errors himself. This writes them, with the reports as they were filed:
+
+```bash
+python -m integrity.bench.errors \
+  --bench data/processed/integrity_bench/bench_2024_M2.jsonl \
+  --predictions data/processed/integrity_bench/predictions/bench_2024_M2__phi4-mini__v1__cascade.jsonl \
+  --raw-dir data/raw/faa --out data/processed/integrity_bench/model_errors_2024_M2_v1.csv
+```
+
+- The errors are those of the system as staging runs it (`deployed_end_to_end`): true corrections it misses and
+  links it makes to a wrong report.
+- 30 are drawn by seeded draw, half of each kind where both have enough. The CSV says how many of each exist.
+- Each row holds the ids, the true label, the model's label and votes, the screen score, the rank, the unmasked texts
+  from the FAA files, and an empty `reader_notes` column.
+- The CSV holds report text, so it stays under `data/processed/` (git-ignored). It refuses the 2025 split.
+
 ## What each file holds
 
 | File | Holds |
@@ -128,6 +146,7 @@ python -m integrity.bench.run classify \
 | `baselines_<year>_<masking>.json` | No-model rules: precision, recall, F1, false-link rate (also by kind of negative), each on every pair and top candidate only. |
 | `classify_<year>_<masking>_<model>_<prompt>.json` | Stage 2. Three systems and the old hand-weighted baseline (below): precision, recall, F1, false-link rate (also split by hard and presumed negatives), confusion, parse-failure rate, seconds and model calls per pair. Intervals are 95% bootstrap. |
 | `<bench stem>__<model>__<prompt>__<mode>.jsonl` and `.config.json` | Resumable predictions: ids, labels, every vote, the pair's place in the candidate order, timings and tokens, never report text; and the configuration that made them. |
+| `model_errors_<year>_<masking>_<prompt>.csv` | 30 drawn errors of the deployed system with unmasked texts, for a person to read (git-ignored). |
 | `test_split_log.jsonl` | One line per opening of the 2025 split: file, model, prompt, reason, git commit, time. |
 
 The three systems in a stage 2 result, all computed from the same stored model answers:
