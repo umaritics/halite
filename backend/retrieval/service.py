@@ -20,7 +20,9 @@ _MODE_ALIASES = {
     "b1": "mid_heuristic",
     "b2": "bm25",
     "b3": "dense",
+    "b4": "graph",
     "b5": "hybrid_rrf",
+    "b6": "hybrid_fitted",
 }
 
 _RANKER_VERSION = {
@@ -29,11 +31,11 @@ _RANKER_VERSION = {
     "bm25": "bm25-v1",
     "dense": "dense-v1-fastembed",
     "hybrid_rrf": "hybrid_rrf-v1",
-    "graph": "graph-v0-stub",
-    "hybrid_fitted": "hybrid_fitted-v0-stub",
+    "graph": "graph-v1-b4",
+    "hybrid_fitted": "hybrid_fitted-v1-b6",
 }
 
-_OFFLINE_MODES = frozenset({"bm25", "dense", "hybrid_rrf"})
+_OFFLINE_MODES = frozenset({"bm25", "dense", "hybrid_rrf", "graph", "hybrid_fitted"})
 
 
 def normalize_mode(mode: str | None) -> str:
@@ -137,7 +139,9 @@ def _rank_offline_parts(
     from evaluation.embeddings import EmbeddingBackend, load_or_build_corpus_matrix
     from evaluation.rank_b2 import rank_parts_bm25
     from evaluation.rank_b3 import rank_parts_embed
+    from evaluation.rank_b4 import rank_parts_graph
     from evaluation.rank_b5 import rank_parts_hybrid
+    from evaluation.rank_b6 import FittedWeights, DEFAULT_WEIGHTS, rank_parts_fitted
 
     raw_dir = _resolve_raw_dir()
     if not raw_dir:
@@ -148,6 +152,8 @@ def _rank_offline_parts(
     nm = normalize_mode(mode)
     if nm == "bm25":
         return rank_parts_bm25(corpus, tail, symptom_text, query_time)
+    if nm == "graph":
+        return rank_parts_graph(corpus, tail, query_time)
     backend = EmbeddingBackend(kind="fastembed")
     vectors = load_or_build_corpus_matrix(corpus, _embedding_cache_dir(), backend)
     if nm == "dense":
@@ -157,6 +163,18 @@ def _rank_offline_parts(
     if nm == "hybrid_rrf":
         return rank_parts_hybrid(
             corpus, vectors, backend, tail, symptom_text, query_time
+        )
+    if nm == "hybrid_fitted":
+        weights_path = _embedding_cache_dir() / "b6_weights.json"
+        weights = DEFAULT_WEIGHTS
+        if weights_path.is_file():
+            import json
+
+            weights = FittedWeights(
+                **json.loads(weights_path.read_text(encoding="utf-8"))["weights"]
+            )
+        return rank_parts_fitted(
+            corpus, vectors, backend, tail, symptom_text, query_time, weights
         )
     raise ValueError(f"Unsupported offline ranker mode: {mode}")
 
@@ -251,11 +269,5 @@ def rank(
             "context": context,
             "warnings": warnings,
         }
-
-    if nm in ("graph", "hybrid_fitted"):
-        warnings.append(f"Ranker {nm} is not implemented; using mid_heuristic.")
-        result = _rank_mid_graph(graph_repo, asset_id, state, "mid_heuristic", k, as_of)
-        result["warnings"] = warnings
-        return result
 
     return _rank_mid_graph(graph_repo, asset_id, state, nm, k, as_of)

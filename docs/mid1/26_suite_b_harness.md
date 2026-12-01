@@ -50,6 +50,8 @@ Committed snapshots (VM 2026-11-20):
 
 **B5** (`--ranker b5` or `hybrid`): reciprocal rank fusion of B2+B3+B4 part lists (`evaluation/rrf.py`). Adding B4 did **not** improve 2025 top-1 vs B2+B3-only RRF (0.192 vs 0.206); graph signal is retained for ablation. Re-run on VM reuses `embeddings_fastembed_*.npy` (minutes, not hours).
 
+**B6** (Should): fit weights on **2024 only** with `python evaluation/fit.py --out data/evaluation/b6_weights.json`, then evaluate once with `--ranker fitted` / `b6` on 2025.
+
 ## CI
 
 `backend/tests/test_suite_b_smoke.py` — toy corpus, no FAA download.

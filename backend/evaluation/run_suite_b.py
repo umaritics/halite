@@ -36,9 +36,18 @@ def main() -> None:
     )
     parser.add_argument(
         "--ranker",
-        choices=("b0", "b1", "b2", "b3", "b4", "b5", "all", "both", "lexical", "hybrid", "graph"),
+        choices=(
+            "b0", "b1", "b2", "b3", "b4", "b5", "b6",
+            "all", "both", "lexical", "hybrid", "graph", "fitted",
+        ),
         default="both",
-        help="all=b0–b4+b5, hybrid=b5, lexical=b2+b3, graph=b4, both=b0+b1",
+        help="all=b0–b6, hybrid=b5, fitted=b6, lexical=b2+b3, graph=b4, both=b0+b1",
+    )
+    parser.add_argument(
+        "--b6-weights",
+        type=Path,
+        default=Path("data/evaluation/b6_weights.json"),
+        help="Fitted weights JSON from evaluation/fit.py (2024 only)",
     )
     parser.add_argument(
         "--embedding-backend",
@@ -68,6 +77,7 @@ def main() -> None:
         max_pairs=args.max_pairs,
         embedding_backend=args.embedding_backend,
         embedding_cache_dir=args.embedding_cache_dir,
+        b6_weights_path=args.b6_weights if args.b6_weights.is_file() else None,
     )
 
     results = {
@@ -83,9 +93,11 @@ def main() -> None:
     if args.ranker == "both":
         rankers = ("b0", "b1")
     elif args.ranker == "all":
-        rankers = ("b0", "b1", "b2", "b3", "b4", "b5")
+        rankers = ("b0", "b1", "b2", "b3", "b4", "b5", "b6")
     elif args.ranker == "hybrid":
         rankers = ("b5",)
+    elif args.ranker == "fitted":
+        rankers = ("b6",)
     elif args.ranker == "lexical":
         rankers = ("b2", "b3")
     elif args.ranker == "graph":
