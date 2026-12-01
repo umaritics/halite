@@ -28,3 +28,27 @@ class ReviewDecision(Base):
     model_p: Mapped[float | None] = mapped_column(Float, nullable=True)
     model_version: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class CalibrationModel(Base):
+    """One fitted confidence model, kept whole so a stored decision can name the exact model that scored it.
+
+    The list and dict columns hold JSON text, as the session tables do.
+    """
+
+    __tablename__ = "calibration_models"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    version: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    feature_names: Mapped[str] = mapped_column(Text, nullable=False)
+    mean: Mapped[str] = mapped_column(Text, nullable=False)
+    scale: Mapped[str] = mapped_column(Text, nullable=False)
+    coef: Mapped[str] = mapped_column(Text, nullable=False)
+    intercept: Mapped[float] = mapped_column(Float, nullable=False)
+    l2: Mapped[float] = mapped_column(Float, nullable=False)
+    trained_on: Mapped[str] = mapped_column(Text, nullable=False)
+    selected_on: Mapped[str] = mapped_column(Text, nullable=False)
+    metrics: Mapped[str] = mapped_column(Text, nullable=False)
+    masking: Mapped[str] = mapped_column(String(8), nullable=False)
+    prompt_version: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
