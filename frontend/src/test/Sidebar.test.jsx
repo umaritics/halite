@@ -55,4 +55,10 @@ describe('Sidebar', () => {
     renderSidebar();
     expect(await screen.findByLabelText('9 records awaiting review')).toBeInTheDocument();
   });
+
+  it('takes the badge wording from the feature manifest', async () => {
+    const { featureNav } = await import('../app/registry');
+    const review = featureNav.find((item) => item.to === '/app/review-queue');
+    expect(review.badgeLabel(3)).toBe('3 records awaiting review');
+  });
 });

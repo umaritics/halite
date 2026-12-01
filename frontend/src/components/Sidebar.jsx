@@ -7,12 +7,13 @@ import { useAuth } from '../context/AuthContext';
 import { featureNav } from '../app/registry';
 
 // Navigation comes from the feature manifests (see src/app/README.md).
-function NavBadge({ useBadge }) {
+// The manifest names what its badge counts; the shell only knows it is a count.
+function NavBadge({ useBadge, badgeLabel, label }) {
   const count = useBadge();
   if (!count || count <= 0) return null;
   return (
     <span
-      aria-label={`${count} records awaiting review`}
+      aria-label={badgeLabel ? badgeLabel(count) : `${count} pending in ${label}`}
       className="absolute right-0 top-0 flex h-5 min-w-5 md:static items-center justify-center rounded-full bg-accent/20 px-1.5 text-xs font-semibold text-accent ring-1 ring-accent/40"
     >
       {count}
@@ -21,7 +22,7 @@ function NavBadge({ useBadge }) {
 }
 
 function NavItem({ item, isDark }) {
-  const { to, label, icon: Icon, useBadge } = item;
+  const { to, label, icon: Icon, useBadge, badgeLabel } = item;
   return (
     <NavLink
       to={to}
@@ -36,7 +37,7 @@ function NavItem({ item, isDark }) {
     >
       <Icon className="h-5 w-5 shrink-0" />
       <span className="sr-only md:not-sr-only md:flex-1">{label}</span>
-      {useBadge && <NavBadge useBadge={useBadge} label={label} />}
+      {useBadge && <NavBadge useBadge={useBadge} badgeLabel={badgeLabel} label={label} />}
     </NavLink>
   );
 }

@@ -11,5 +11,6 @@ export const nav = [
     icon: InboxStackIcon,
     order: 40,
     useBadge: useReviewBadge,
+    badgeLabel: (count) => `${count} records awaiting review`,
   },
 ];
