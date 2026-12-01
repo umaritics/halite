@@ -215,7 +215,7 @@ def test_classify_writes_predictions_without_text_and_a_full_report(benches, tmp
     assert len(stored) == report["n_pairs_scored"] == len(rows_of(bench_file(benches)))
     assert set(stored[0]) == {
         "pair_id", "kind", "label", "predicted_label", "parse_failed", "passes", "vote_agreement", "vote_split",
-        "seconds", "tokens", "screen", "ranks", "vote_labels", "containment_rank",
+        "seconds", "tokens", "screen", "ranks", "vote_labels", "containment_rank", "handweighted_signals",
     }
     assert stored[0]["vote_labels"] == ["supersedes"] * 3
     by_kind = {r["kind"]: r for r in stored}
@@ -228,6 +228,7 @@ def test_classify_writes_predictions_without_text_and_a_full_report(benches, tmp
     assert report["meta"]["model"] == "fake-model" and report["meta"]["mode"] == "legacy"
     assert set(report["systems"]) == {"model", "cascade_as_deployed", "deployed_end_to_end"}
     assert report["meta"]["year"] == 2024 and report["meta"]["run"]["passes"] == 3
+    assert set(report["handweighted_v0"]) == {"as_deployed", "every_pair"}
     assert report["systems"]["model"]["recall"]["value"] == 1.0  # the fake always says supersedes
     assert json.loads((tmp_path / "out.json").read_text())["n_pairs_selected"] == report["n_pairs_selected"]
 

@@ -27,8 +27,11 @@ from integrity.bench.build import DEFAULT_SEED
 from integrity.bench.masking import leaks
 from integrity.candidates import ORDERINGS
 from integrity.classify import classify_pair
+from domains.maintenance import MaintenanceDomainAdapter
 from integrity.prompts import CLASSIFICATION_PROMPTS
-from services.conflict_engine import CASCADE_SCREEN_THRESHOLD
+from services.conflict_engine import (
+    CASCADE_SCREEN_THRESHOLD, MAINT_CONFIDENCE_THRESHOLD, adjudicate, confidence_signals, route, score_confidence,
+)
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 TEST_LOG_PATH = RESULTS_DIR / "test_split_log.jsonl"
@@ -38,6 +41,7 @@ RANK_KEYS = ("ranks", "ranks_ignoring_chain", "ranks_capped")
 HIT_CUTOFFS = (("at_1", 1), ("at_3", 3), ("at_5", 5), ("anywhere", None))
 POSITIVE_LABELS = ("supersedes", "partial_supersedes")
 TOKEN_KEYS = ("prompt_tokens", "completion_tokens", "reasoning_tokens", "total_tokens")
+_ADAPTER = MaintenanceDomainAdapter()
 
 
 class TestSplitLockedError(RuntimeError):
@@ -235,10 +239,20 @@ def read_predictions(path: Path) -> dict[str, dict]:
     return {record["pair_id"]: record for record in records}
 
 
+def containment_rank(row: dict):
+    """Place of this pair's prior in the order staging uses (cascade); staging sends only place 1 to the model."""
+    return row["ranks"]["containment"] if row["ranks"] else row["rank"]
+
+
 def classify_one(llm, row: dict, *, mode: str, prompt: str, passes: int) -> dict:
-    """One prediction record. It holds ids, labels and timings, never report text."""
+    """One prediction record. It holds ids, labels and timings, never report text.
+
+    It also keeps the signals the deployed hand-weighted score adds up for this pair, computed by the
+    engine's own functions, so the old baseline can be scored from the same model answers.
+    """
     started = time.perf_counter()
     result = classify_pair(llm, row["new"], row["prior"], analysis_mode=mode, passes=passes, prompt_version=prompt)
+    days_between = adjudicate(row["new"], row["prior"], result, _ADAPTER)["days_between"]
     return {
         "pair_id": row["pair_id"],
         "kind": row["kind"],
@@ -253,8 +267,8 @@ def classify_one(llm, row: dict, *, mode: str, prompt: str, passes: int) -> dict
         "tokens": {key: result[key] for key in TOKEN_KEYS},
         "screen": row["screen"],
         "ranks": row["ranks"],
-        # Place of this prior in the order staging uses; staging sends only place 1 to the model.
-        "containment_rank": row["ranks"]["containment"] if row["ranks"] else row["rank"],
+        "containment_rank": containment_rank(row),
+        "handweighted_signals": confidence_signals(row["new"], row["prior"], result, days_between, _ADAPTER, mode),
     }
 
 
@@ -328,8 +342,75 @@ def system_report(records: list[dict], *, cascaded: bool, seed: int, top_candida
     return report
 
 
-def classify_report(selected, records, errors, *, seed) -> dict:
+def handweighted_outcome(record: dict, *, mode: str, threshold: float, top_candidate_only: bool) -> str:
+    """What staging does with this pair today: "auto_accepted" (a link), "needs_review" or "no_action".
+
+    The steps of process_record in order: only the top candidate is classified, the cascade screen
+    answers below its threshold, then the hand-weighted score and route decide, and a split vote
+    goes to review. A pair that never reaches the model gets no action.
+    """
+    if top_candidate_only and record["containment_rank"] != 1:
+        return "no_action"
+    if mode == "cascade" and record["screen"]["screen_score"] < CASCADE_SCREEN_THRESHOLD:
+        return "no_action"
+    classification = {"label": record["predicted_label"], "parse_failed": record["parse_failed"]}
+    outcome = route(None, score_confidence(record["handweighted_signals"]), threshold, classification)
+    if mode == "cascade" and record["vote_split"]:
+        return "needs_review"
+    return outcome
+
+
+def _share(items, outcome, labels=(0, 1), kinds=None):
+    """Statistic: share of the matching items that got `outcome`; None when nothing matches."""
+    def statistic(sample):
+        pool = [i for i in sample if i["label"] in labels and (kinds is None or i["kind"] in kinds)]
+        return sum(i["outcome"] == outcome for i in pool) / len(pool) if pool else None
+    return statistic
+
+
+def _wrong_among_links(sample):
+    links = [i for i in sample if i["outcome"] == "auto_accepted"]
+    return sum(i["label"] == 0 for i in links) / len(links) if links else None
+
+
+def handweighted_report(records: list[dict], *, mode: str, threshold: float, top_candidate_only: bool, seed: int) -> dict:
+    """The old baseline: three outcomes per pair, as staging routes them with the hand-weighted score."""
+    items = [
+        {"pair_id": r["pair_id"], "label": r["label"], "kind": r["kind"],
+         "outcome": handweighted_outcome(r, mode=mode, threshold=threshold, top_candidate_only=top_candidate_only)}
+        for r in records
+    ]
+    counts = {
+        kind: dict(sorted(Counter(i["outcome"] for i in items if i["kind"] == kind).items()))
+        for kind in sorted({i["kind"] for i in items})
+    }
+    return {
+        "threshold": threshold,
+        "top_candidate_only": top_candidate_only,
+        "n_pairs": len(items),
+        "outcome_counts_by_kind": counts,
+        # Corrections the system links with no person involved, and those it silently drops.
+        "positives_auto_linked": _interval(items, _share(items, "auto_accepted", labels=(1,)), seed),
+        "positives_sent_to_review": _interval(items, _share(items, "needs_review", labels=(1,)), seed),
+        "positives_dismissed": _interval(items, _share(items, "no_action", labels=(1,)), seed),
+        # A false link hides a valid report; this is the number alpha will bound.
+        "false_link_rate": _interval(items, _share(items, "auto_accepted", labels=(0,)), seed),
+        "false_link_rate_hard_negatives": _interval(items, _share(items, "auto_accepted", labels=(0,), kinds=("hard_negative",)), seed),
+        "false_link_rate_presumed_negatives": _interval(items, _share(items, "auto_accepted", labels=(0,), kinds=("presumed_negative",)), seed),
+        "negatives_sent_to_review": _interval(items, _share(items, "needs_review", labels=(0,)), seed),
+        "wrong_among_auto_links": _interval(items, _wrong_among_links, seed),
+        "review_share": _interval(items, _share(items, "needs_review"), seed),
+    }
+
+
+def classify_report(selected, records, errors, *, seed, mode="cascade", threshold=MAINT_CONFIDENCE_THRESHOLD) -> dict:
     scored = [records[row["pair_id"]] for row in selected if row["pair_id"] in records]
+    handweighted = None
+    if scored and all("handweighted_signals" in r for r in scored):
+        handweighted = {
+            "as_deployed": handweighted_report(scored, mode=mode, threshold=threshold, top_candidate_only=True, seed=seed),
+            "every_pair": handweighted_report(scored, mode=mode, threshold=threshold, top_candidate_only=False, seed=seed),
+        }
     return {
         "n_pairs_selected": len(selected),
         "n_pairs_scored": len(scored),
@@ -342,6 +423,8 @@ def classify_report(selected, records, errors, *, seed) -> dict:
             # outcome is unknown and the true prior behind it counts as missed.
             "deployed_end_to_end": system_report(scored, cascaded=True, seed=seed, top_candidate_only=True),
         },
+        # The old baseline routed as staging routes it: hand-weighted score, threshold, review queue.
+        "handweighted_v0": handweighted,
     }
 
 
@@ -360,6 +443,12 @@ def classify_summary(report: dict) -> str:
                 f"  parse failures {_pct(system['parse_failure_rate'])}, {seconds['mean']:.2f} s and "
                 f"{calls['mean']:.2f} calls per pair (mean)"
             )
+    for variant, hw in (report.get("handweighted_v0") or {}).items():
+        cells = [
+            f"{name} {_pct(hw[name]['value'])}"
+            for name in ("positives_auto_linked", "positives_sent_to_review", "positives_dismissed", "false_link_rate", "review_share")
+        ]
+        lines.append(f"handweighted_v0 {variant} (threshold {hw['threshold']}): " + "  ".join(cells))
     return "\n".join(lines)
 
 
@@ -431,10 +520,83 @@ def run_classify(bench_path, llm, *, model, prompt, mode, passes, predictions_di
         "meta": make_meta(
             bench_path, manifest_path, manifest, seed=seed, model=model, prompt=prompt, mode=mode,
             run={"base_url": base_url, "passes": passes if mode == "legacy" else None, "limit": limit,
-                 "unlock_test_reason": (unlock_test or "").strip() or None},
+                 "unlock_test_reason": (unlock_test or "").strip() or None,
+                 "handweighted_threshold": MAINT_CONFIDENCE_THRESHOLD},
         ),
-        **classify_report(selected, records, errors, seed=seed),
+        **classify_report(selected, records, errors, seed=seed, mode=mode),
     }
+    write_json(out_path, report)
+    return report
+
+
+# ---- no-model baselines --------------------------------------------------------------------
+
+def _same_date(row: dict) -> bool:
+    return row["new"]["occurred_at"] == row["prior"]["occurred_at"]
+
+
+def _containment(row: dict) -> float:
+    return row["screen"]["containment"]
+
+
+# Rules that use no model, so the model has a bar to clear. The thresholds were chosen by reading the
+# 2023 (fit) and 2024 (select) bench files on 25 November 2026 and are frozen here, so a 2025 run sees
+# them unchanged. "New text longer" means at least 20 characters longer once masked: a correction
+# usually repeats the original and adds the finding.
+BASELINE_RULES = {
+    "screen_passes": lambda r: r["screen"]["screen_score"] >= CASCADE_SCREEN_THRESHOLD,
+    "containment_0.80": lambda r: _containment(r) >= 0.80,
+    "containment_0.95": lambda r: _containment(r) >= 0.95,
+    "same_occurrence_date": _same_date,
+    "same_date_and_containment_0.80": lambda r: _same_date(r) and _containment(r) >= 0.80,
+    "same_date_and_containment_0.95": lambda r: _same_date(r) and _containment(r) >= 0.95,
+    "same_date_containment_0.95_new_longer": lambda r: (
+        _same_date(r) and _containment(r) >= 0.95 and len(r["new"]["text"]) >= len(r["prior"]["text"]) + 20
+    ),
+}
+
+
+def _rule_scores(pairs: list[dict], seed: int) -> dict:
+    def of_kind(*kinds):
+        return [p for p in pairs if p["kind"] in kinds]
+
+    scores = {name: _interval(pairs, fn, seed) for name, fn in (
+        ("precision", metrics.precision), ("recall", metrics.recall), ("f1", metrics.f1),
+        ("false_link_rate", metrics.false_link_rate),
+    )}
+    scores["false_link_rate_hard_negatives"] = _interval(of_kind("hard_negative"), metrics.false_link_rate, seed)
+    scores["false_link_rate_presumed_negatives"] = _interval(of_kind("presumed_negative"), metrics.false_link_rate, seed)
+    scores["confusion"] = metrics.confusion(pairs)
+    return scores
+
+
+def baseline_report(rows: list[dict], *, seed: int) -> dict:
+    """Each rule scored on every pair, and as staging would apply it (top candidate only)."""
+    report = {}
+    for name, rule in BASELINE_RULES.items():
+        every = [{"pair_id": r["pair_id"], "label": r["label"], "kind": r["kind"], "predicted": bool(rule(r))} for r in rows]
+        top = [{**p, "predicted": p["predicted"] and containment_rank(r) == 1} for p, r in zip(every, rows)]
+        report[name] = {"every_pair": _rule_scores(every, seed), "top_candidate_only": _rule_scores(top, seed)}
+    return {"n_pairs": len(rows), "rules": report}
+
+
+def baseline_summary(report: dict) -> str:
+    lines = [f"pairs: {report['n_pairs']}"]
+    for name, variants in report["rules"].items():
+        cell = variants["every_pair"]
+        parts = [f"{m} {_pct(cell[m]['value'])} [{_pct(cell[m]['low'])}, {_pct(cell[m]['high'])}]"
+                 for m in ("precision", "recall", "false_link_rate")]
+        lines.append(f"{name:<40}" + "  ".join(parts))
+    return "\n".join(lines)
+
+
+def run_baselines(bench_path, out_path, *, seed: int, unlock_test=None, test_log_path=None) -> dict:
+    rows, manifest, manifest_path = load_bench(bench_path)
+    refuse_test_split(
+        manifest, bench_name=Path(bench_path).name, model=None, prompt=None, reason=unlock_test,
+        log_path=test_log_path or TEST_LOG_PATH, details={"stage": "baselines", "seed": seed},
+    )
+    report = {"meta": make_meta(bench_path, manifest_path, manifest, seed=seed), **baseline_report(rows, seed=seed)}
     write_json(out_path, report)
     return report
 
@@ -451,6 +613,10 @@ def build_parser() -> argparse.ArgumentParser:
     candidates = commands.add_parser("candidates", parents=[shared], help="stage 1, no model")
     candidates.add_argument("--out", required=True)
     candidates.add_argument("--unlock-test", metavar="REASON", help="required to run on the held-out test split")
+
+    baselines = commands.add_parser("baselines", parents=[shared], help="rules with no model, the bar the model must clear")
+    baselines.add_argument("--out", required=True)
+    baselines.add_argument("--unlock-test", metavar="REASON", help="required to run on the held-out test split")
 
     classify = commands.add_parser("classify", parents=[shared], help="stage 2, the model")
     classify.add_argument("--model", required=True)
@@ -477,6 +643,14 @@ def main(argv=None) -> int:
             print(f"refused: {error}", file=sys.stderr)
             return 2
         print(candidate_summary(report))
+        return 0
+    if args.command == "baselines":
+        try:
+            report = run_baselines(args.bench, args.out, seed=args.seed, unlock_test=args.unlock_test)
+        except TestSplitLockedError as error:
+            print(f"refused: {error}", file=sys.stderr)
+            return 2
+        print(baseline_summary(report))
         return 0
     if args.out is None and args.time_first is None:
         parser.error("--out is required unless --time-first is given")
