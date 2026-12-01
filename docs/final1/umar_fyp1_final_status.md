@@ -26,7 +26,7 @@ Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visibl
 | **WP-U4** `retrieval.service` + routes | Must | **Partial** | `RETRIEVAL_MODE`, `/summary`, rank via port; still missing full `/search` + `/rank` contract routes, health fields, latency DEC |
 | **WP-U5** Part/System/Model graph | Must | **Not started** | Idempotent migration + memory equivalents + additive overview |
 | **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Largest remaining product gap for the panel** |
-| **WP-U7** B6 + RQ3 + replay + ablation | Should | **In progress** | B6 fit/ranker shipping now; RQ3 / case replay / UI breakdown still open |
+| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Partial** | B6 fit+2025 done (collapsed to BM25; no win vs B5). RQ3 / case replay / UI breakdown still open |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |
 
 ---
@@ -61,4 +61,4 @@ Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visibl
 | B4 | 0.057 | 0.106 | 0.135 |
 | B5 (B2+B3) | **0.206** | **0.362** | **0.404** |
 | B5 (B2+B3+B4) | 0.192 | 0.348 | 0.397 |
-| B6 | *pending fit + one 2025 run* | | |
+| B6 (2024-fit → BM25) | 0.192 | 0.326 | 0.397 |

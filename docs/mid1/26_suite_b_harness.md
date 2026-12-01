@@ -45,12 +45,13 @@ Committed snapshots (VM 2026-11-20):
 | B4 (graph only) | 0.057 | 0.106 | 0.135 | 0.021 – 0.099 |
 | B5 (RRF B2+B3) | **0.206** | **0.362** | **0.404** | 0.142 – 0.277 |
 | B5 (RRF B2+B3+B4) | 0.192 | 0.348 | 0.397 | 0.128 – 0.262 |
+| B6 (fitted 2024) | 0.192 | 0.326 | 0.397 | 0.128 – 0.262 |
 
 **B4** (`--ranker graph`): same-aircraft recency, then same make/model — no symptom text (RQ1 ablation).
 
 **B5** (`--ranker b5` or `hybrid`): reciprocal rank fusion of B2+B3+B4 part lists (`evaluation/rrf.py`). Adding B4 did **not** improve 2025 top-1 vs B2+B3-only RRF (0.192 vs 0.206); graph signal is retained for ablation. Re-run on VM reuses `embeddings_fastembed_*.npy` (minutes, not hours).
 
-**B6** (Should): fit weights on **2024 only** with `python evaluation/fit.py --out data/evaluation/b6_weights.json`, then evaluate once with `--ranker fitted` / `b6` on 2025.
+**B6** (Should): `python evaluation/fit.py` on **2024 only** (n=345, mean MRR 0.341) chose **pure BM25** (`a_bm25=1`); one 2025 eval in [`logs/suite_b_test_2025_b6.json`](logs/suite_b_test_2025_b6.json) / [`logs/b6_weights_2024.json`](logs/b6_weights_2024.json). Does **not** beat B5 RRF (0.206). Negative/neutral result is reportable.
 
 ## CI
 
