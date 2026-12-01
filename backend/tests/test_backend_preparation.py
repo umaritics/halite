@@ -12,6 +12,14 @@ SUMMARIES = [
     ("integrity", "Record integrity", "/app/integrity"),
     ("sessions", "Investigation sessions", "/app/investigations"),
 ]
+# The integrity summary carries live counts (WP-A4); the other verticals still return no stats.
+INTEGRITY_STATS = ["Awaiting review", "Linked by citation", "Linked automatically", "Decided by reviewers"]
+
+
+def _expected_stats(vertical, stats):
+    if vertical == "integrity":
+        return [stat["label"] for stat in stats] == INTEGRITY_STATS and all(isinstance(s["value"], int) for s in stats)
+    return stats == []
 
 
 @pytest.mark.parametrize("vertical,title,link", SUMMARIES)
@@ -20,7 +28,7 @@ def test_summary_contract_and_single_registration(client, vertical, title, link)
     response = client.get(path)
     assert response.status_code == 200
     body = response.json()
-    assert body["title"] == title and body["link"] == link and body["stats"] == []
+    assert body["title"] == title and body["link"] == link and _expected_stats(vertical, body["stats"])
     if vertical == "retrieval":
         assert body["mode"] == "mid_heuristic"
         assert body["ranker_version"] == "mid_heuristic-v1-b1"
@@ -28,7 +36,7 @@ def test_summary_contract_and_single_registration(client, vertical, title, link)
     elif vertical == "evaluation":
         assert isinstance(body.get("committed_runs"), int)
     else:
-        assert body == {"title": title, "link": link, "stats": []}
+        assert set(body) == {"title", "link", "stats"}
     routes = [r for r in client.app.routes if getattr(r, "path", None) == path]
     assert len(routes) == 1
     assert routes[0].methods == {"GET"}
@@ -45,7 +53,7 @@ def test_summary_inherits_production_authentication(vertical, title, link):
         assert client.get(path).status_code == 401
         response = client.get(path, headers={"X-Halite-Api-Key": settings.HALITE_API_KEY})
         assert response.status_code == 200
-        assert response.json()["stats"] == []
+        assert _expected_stats(vertical, response.json()["stats"])
 
 
 def test_compatibility_imports_keep_the_same_classes():
