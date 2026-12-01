@@ -3,6 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { maintenanceAPI } from '../../api/client';
 import { describeLoadError } from '../../utils/loadError';
 import { EmptyState, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
+import RegisterAircraft from './RegisterAircraft';
 
 function visibleAssets(assets, search, sort) {
   const needle = search.toLowerCase();
@@ -66,6 +68,7 @@ export default function Assets() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const { hasRole } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -138,6 +141,12 @@ export default function Assets() {
           <option value="tail">Sort by Tail Number</option>
         </select>
       </div>
+
+      {hasRole('supervisor', 'admin') && (
+        <div className="px-6 pt-4">
+          <RegisterAircraft onRegistered={() => setAttempt((n) => n + 1)} />
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-6">{body}</div>
     </div>
