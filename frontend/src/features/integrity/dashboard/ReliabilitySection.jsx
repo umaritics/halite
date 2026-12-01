@@ -49,8 +49,8 @@ export default function ReliabilitySection({ calibration }) {
         year={calibration.year}
         stage={stageFor(calibration)}
         n={n}
-        originals={UNKNOWN_COUNT}
-        resamples={UNKNOWN_COUNT}
+        originals={block.fitted?.n_reports ?? UNKNOWN_COUNT}
+        resamples={block.fitted?.resamples ?? UNKNOWN_COUNT}
         xLabel="Mean predicted"
         yLabel="Observed rate"
         series={series}

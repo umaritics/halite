@@ -26,7 +26,8 @@ HELD_OUT_YEAR = 2025
 HANDWEIGHTED_VERSION = "handweighted-v0"
 QUEUE_DEFAULT_LIMIT = 25
 QUEUE_MAX_LIMIT = 100
-FIT_METRICS = ("ece", "brier", "log_loss", "average_precision", "reliability")
+FIT_METRICS = ("ece", "brier", "log_loss", "average_precision", "reliability", "n_reports", "resamples")
+STAGING_BLOCK = "as_staging_scores_them"
 
 
 # ---- result files ------------------------------------------------------------------------------
@@ -87,6 +88,14 @@ def _fit_block(block: dict | None) -> dict | None:
     if not isinstance(block, dict):
         return None
     return {name: block.get(name) for name in FIT_METRICS}
+
+
+def _staging_block(fitted: dict | None, handweighted: dict | None) -> dict | None:
+    """The rank-1 pairs (the only pairs staging scores), lifted out of both blocks into one, or None if absent."""
+    fit, hand = (fitted or {}).get(STAGING_BLOCK), (handweighted or {}).get(STAGING_BLOCK)
+    if not isinstance(fit, dict):
+        return None
+    return {"n": fit.get("n"), "fitted": _fit_block(fit), "handweighted": _fit_block(hand)}
 
 
 def _prompt_version(meta: dict) -> str | None:
@@ -152,6 +161,7 @@ def _from_table(rel_store) -> dict | None:
         "year": year, "masking": masking, "prompt_version": prompt or None,
         "n": (metrics.get("select_logistic") or {}).get("n"),
         "fitted": fitted, "handweighted": _fit_block(metrics.get("select_handweighted")),
+        STAGING_BLOCK: _staging_block(metrics.get("select_logistic"), metrics.get("select_handweighted")),
     }
     if isinstance(year, int):
         _extras(year, masking, result)
@@ -170,6 +180,7 @@ def _from_files() -> dict | None:
         "year": year, "masking": masking, "prompt_version": _prompt_version(meta),
         "n": (fitted or {}).get("n"), "fitted": _fit_block(fitted),
         "handweighted": _fit_block(payload.get("handweighted")),
+        STAGING_BLOCK: _staging_block(fitted, payload.get("handweighted")),
     }
     if year == HELD_OUT_YEAR:
         result["test_result"] = True

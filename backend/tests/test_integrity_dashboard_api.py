@@ -186,6 +186,18 @@ def test_calibration_copies_the_file_values_intervals_included(env, results_dir)
     assert pol["curve"] == report["curve"]
 
 
+def test_calibration_carries_the_rank_one_block_and_its_counts(env, results_dir):
+    logistic, handweighted = _write_calibration(results_dir)
+    body = env["tc"].get("/api/integrity/calibration", headers=env["tech"]).json()
+    staging = body["as_staging_scores_them"]
+    assert staging["n"] == logistic["as_staging_scores_them"]["n"]
+    assert staging["fitted"]["ece"] == logistic["as_staging_scores_them"]["ece"]
+    assert staging["handweighted"]["brier"] == handweighted["as_staging_scores_them"]["brier"]
+    # Charts state how many reports the intervals resampled, and how many resamples were drawn.
+    assert body["fitted"]["n_reports"] == len({r["pair_id"].split("|")[0] for r in _rows()})
+    assert body["fitted"]["resamples"] == bench_run.N_RESAMPLES == 20
+
+
 def test_calibration_prefers_2024_m2_then_newest_and_skips_2025(env, results_dir):
     _write_calibration(results_dir, 2023, "M2")
     _write_calibration(results_dir, 2025, "M2")

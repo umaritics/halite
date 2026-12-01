@@ -61,8 +61,8 @@ export default function RiskCoverageSection({ calibration, summary }) {
         year={year}
         stage={stageFor(calibration)}
         n={policy.n}
-        originals={UNKNOWN_COUNT}
-        resamples={UNKNOWN_COUNT}
+        originals={calibration.fitted?.n_reports ?? UNKNOWN_COUNT}
+        resamples={calibration.fitted?.resamples ?? UNKNOWN_COUNT}
         xLabel="Coverage"
         yLabel="Wrong-link share"
         yDomain={[0, yMax]}
