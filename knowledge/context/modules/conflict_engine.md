@@ -77,6 +77,22 @@ WP-A3 replaces it.
   `proposed_prior_id` absent gets its prior recomputed from candidates; the mode it was scored in is inferred from
   `analysis_method` and `analysis_passes`. `python -m integrity.backfill [--dry-run]` stores the missing priors.
 
+## Fitted confidence and policy (WP-A3, code only)
+
+Not used by the engine yet: staging still routes with `score_confidence` and the 0.50 threshold. Switching is
+Shahmeer's decision ([DEC-20261202-integrity-calibration](../../decisions/DEC-20261202-integrity-calibration.md)).
+
+- `integrity/features.py`: one row of floats per (new, prior) pair, from masked text only (guide 4.5).
+  `candidate_rank` is left out of the primary fit, as a proposal, because the benchmark builds hard negatives below
+  rank 1.
+- `integrity/calibrate.py`: logistic regression fitted offline in pure Python, chosen on 2024 by log loss.
+  Metrics are reported against the hand-weighted score on the same pairs. Writes `calibration_*`, `ablation_*` and
+  the model JSON. The `calibration_models` table holds the model.
+- `integrity/policy.py`: `t_high` and `t_low` from `alpha` and `beta` (proposals 0.02 and 0.05), a Clopper-Pearson
+  bound, and the risk-coverage curve.
+- `integrity/retriage.py`: `--dry-run` only. It applies R1 then the policy, reads only, and opens the in-memory graph
+  unless `--allow-neo4j` is passed.
+
 ## Design constraints
 
 - Do not raise threshold only to beautify demos.
