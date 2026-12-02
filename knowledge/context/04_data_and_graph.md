@@ -3,7 +3,7 @@ id: ctx-data-graph
 title: Data model and graph
 status: active
 owners: [Umar, Usman]
-updated: 2026-10-16
+updated: 2026-12-02
 ---
 
 # Data and graph
@@ -18,6 +18,7 @@ updated: 2026-10-16
   unique IDs and no blank asset keys. Do not mutate staging without a backup
   and approved repair; retrying ingest now idempotently repairs missing links.
 - Licence notes: `docs/DATA_LICENCE.md`.
+- **WP-U5 (2026-12-02):** Aura logical backup at VM `backups/wp_u5_neo4j/neo4j-aura-pre-wp-u5/`; Part/System/AircraftModel layer applied on staging Aura (300/159/13 nodes).
 
 ## Node types (maintenance)
 
@@ -25,6 +26,9 @@ updated: 2026-10-16
 | --- | --- |
 | `Asset` | Aircraft; `tail_number` / Registry N-number |
 | `ServiceRecord` | One SDR filing; `record_id`, `occurred_at`, part/JASC/text, `status`, `analysis_state`, nullable confidence, classification/rationale/candidate/model metadata |
+| `Part` | Normalised part name; `id = part:<NAME>` |
+| `System` | JASC/ATA system; `jasc_code`, `ata_chapter` |
+| `AircraftModel` | Fleet model key from Asset make/model |
 
 ## Relationship types
 
@@ -34,6 +38,9 @@ updated: 2026-10-16
 | `PRECEDED_BY` | Chronological prior on same asset | From ingest ordering |
 | `SUPERSEDES` | Newer record supersedes older; properties `scope`, `confidence`, `rationale`, `created_at`, `method`, `model_version`, `decided_by`, `decided_at`; one per ordered pair | Written only by `integrity/apply.py` (rule R1, model, or a reviewer's accept) |
 | `NOT_SUPERSEDES` | A reviewer rejected this pair; properties `decided_by`, `decided_at` | Written by reject; the pair is not proposed again |
+| `INVOLVES` | ServiceRecord → Part | WP-U5 migration (`001_retrieval_part_system_model`) |
+| `CONCERNS` | ServiceRecord → System | WP-U5 migration |
+| `OF_MODEL` | Asset → AircraftModel | WP-U5 migration |
 
 Do **not** invent causal “causes/fixes” edges without data justification (Mid-I deferred).
 
