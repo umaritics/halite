@@ -58,6 +58,20 @@ be shown.
   labelled exploratory.
 - **Staging is unchanged.** Switching the engine to the policy remains a separate change.
 
+## Results (2025, run once on 3 December 2026)
+
+The full tables are in evidence log section 6.6. The files are `heldout_2025_M2.json`, `classify_2025_M2_phi4-mini_v1.json`,
+`baselines_2025_M2.json` and `label_audit_2025_M2.json`.
+
+- **H1, confirmed.** The rule (top candidate) has precision 96.6%, recall 91.7% and false-link rate 1.4%, against
+  62.9%, 80.9% and 20.7% for the deployed pipeline. The intervals do not overlap.
+- **H2, confirmed.** On rank-1 pairs, the fitted confidence has calibration error 4.6% [3.8, 6.9] against 33.5%
+  [28.8, 39.2] for the hand-weighted score, and Brier 0.032 against 0.359.
+- **H3, marginal fail by the letter of section 7.** 75 pairs were auto-accepted with 3 wrong (4.0%); the upper bound is
+  10.01%. The false-link rate is 0.8% and the review load 14.8%.
+- **Pre-registered audit:** 52 items, kappa 1.0. All 3 wrong links are real unannounced corrections, so the audited
+  result is 0 of 75 (upper bound 3.9%). 2 of the 50 random presumed negatives are real corrections.
+
 ## Related
 
 - [DEC-20261124-integrity-masked-benchmark](DEC-20261124-integrity-masked-benchmark.md)
