@@ -245,7 +245,7 @@ Limits:
 - 2023 and 2024 only;
 - one prompt (v1).
 
-The v2 prompt run on 2024 follows. 30 errors of the deployed pipeline (15 missed corrections, 15 false links, by
+The v2 prompt run on 2024 is in section 6.3. 30 errors of the deployed pipeline (15 missed corrections, 15 false links, by
 seeded draw) are in `backend/data/processed/integrity_bench/model_errors_2024_M2_v1.csv` (git-ignored) for
 Shahmeer to read.
 
@@ -317,13 +317,75 @@ Limits: one operator; presumed negatives are presumed; the policy and the rank-1
 2025 test is still needed before any of this is claimed. Results were written from commit `caac820`; the policy file
 records a dirty flag because the calibration files were untracked when it ran.
 
-### 6.3 What is still missing
+### 6.3 Prompt v1 against the draft `v2-unannounced` (2024, M2, cascade)
+
+`v2-unannounced` drops the word "explicit" from the definition of `supersedes`, to let the model link corrections that
+do not say they are corrections (DEC-20261124, decision 11). **It is a benchmark draft; staging keeps `v1`.** Changing
+the staging prompt is Shahmeer's decision.
+
+Source files in `backend/integrity/bench/results/`: `classify_2024_M2_phi4-mini_v1.json` and
+`classify_2024_M2_phi4-mini_v2-unannounced.json`. Both runs used:
+- the same clean commit `e382fca`;
+- the same bench file (SHA-256 `312d290f…`) and seed;
+- the same 1,291 pairs;
+- no errors and no parse failures.
+
+The intervals are 95% bootstrap intervals clustered by new report, each computed for one run on its own. They are not
+intervals of the difference, so the text below claims a change only where the two intervals do not overlap. That test
+is conservative. **2024 is the select year, not a test result.** 2023 is fit data and gets no headline.
+
+| System and measure | v1 | v2-unannounced |
+| --- | --- | --- |
+| `systems.model` precision | 33.8% [31.6, 35.8] | 35.0% [33.0, 36.8] |
+| `systems.model` recall | 83.3% [79.6, 86.8] | 94.2% [91.7, 96.4] |
+| `systems.model` false-link rate | 72.3% [69.1, 75.5] | 77.4% [74.6, 80.3] |
+| `systems.deployed_end_to_end` precision | 65.4% [61.0, 69.5] | 67.3% [63.0, 71.2] |
+| `systems.deployed_end_to_end` recall | 75.8% [71.6, 80.0] | 86.4% [82.8, 89.8] |
+| `systems.deployed_end_to_end` false-link rate | 17.8% [15.1, 20.3] | 18.5% [16.1, 21.3] |
+| `systems.deployed_end_to_end` F1 | 70.2% [66.6, 73.5] | 75.7% [72.3, 78.6] |
+| Old system as deployed: true corrections linked automatically | 56.6% [51.9, 61.2] | 56.8% [52.0, 61.4] |
+| Old system as deployed: true corrections sent to review | 19.7% [15.9, 23.8] | 29.8% [25.3, 34.6] |
+| Old system as deployed: true corrections dismissed | 23.7% [19.7, 27.9] | 13.4% [9.9, 16.8] |
+| Old system as deployed: false-link rate | 6.6% [5.0, 8.3] | 9.6% [7.8, 11.7] |
+| Old system as deployed: wrong among its automatic links | 20.8% [16.3, 25.6] | 27.7% [23.1, 33.2] |
+| Old system as deployed: share of pairs sent to review | 14.6% [12.8, 16.7] | 17.1% [15.1, 19.2] |
+
+The old system appears in both columns because its hand-weighted score reads the model's label, so the prompt changes
+its routing too.
+
+Label counts for `systems.model`, from the same files:
+- `supersedes` 485 under v1 against 646 under v2;
+- `no_conflict` 212 against 130;
+- `scope_disjoint` 90 against 44;
+- `contradicts` 12 against 51. `contradicts` always goes to review.
+
+**What it says, in plain words:**
+
+1. **v2 finds more of the true corrections.** As staging would run it, recall rises from 75.8% to 86.4%. The intervals
+   do not overlap. Under the old system as deployed, true corrections dismissed fall from 23.7% to 13.4%, also without
+   overlap.
+2. **It does not make the model more careful.** The label alone links 77.4% of negatives under v2, against 72.3% under
+   v1, with overlapping intervals. As deployed, the false-link rate is 18.5% against 17.8%, again overlapping. v2 says
+   "yes" more often, and the added yeses are mostly true corrections because staging's top-candidate restriction filters
+   the rest.
+3. **In the old system the cost is more review and probably more wrong links.**
+   - True corrections sent to review rise from 19.7% to 29.8% (no overlap).
+   - The false-link rate is 9.6% against 6.6%, and wrong automatic links are 27.7% against 20.8%. Both intervals
+     overlap, so a rise is likely but not shown.
+4. **The no-model rule still wins on precision and false links.** Top candidate only, the rule from section 6.1 has
+   precision 96.2% [93.9, 97.9], against 67.3% [63.0, 71.2] for v2 as deployed. Its false-link rate is 1.6% [0.8, 2.5],
+   against 18.5% [16.1, 21.3]. Recall no longer separates them: 88.9% [85.8, 92.0] against 86.4% [82.8, 89.8].
+5. **Proposal (not applied):** if the model stays in the pipeline (reserved, section 6.2 ablation), v2 is the better
+   prompt for recall at no measurable precision cost on 2024. Adopting it on staging changes what staging decides, so it
+   waits for Shahmeer and for 2025.
+
+### 6.4 What is still missing
 
 The file each will produce:
 
 | Comparison | Needs | File |
 | --- | --- | --- |
-| Prompt v1 against the draft for unannounced corrections | a second run with `--prompt v2-unannounced` | `classify_2024_M2_phi4-mini_v2-unannounced.json` |
+| Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
 | All of the above on 2025, once | Shahmeer's protocol note, then `--unlock-test` | `test_split_log.jsonl` entry and the 2025 files |
 

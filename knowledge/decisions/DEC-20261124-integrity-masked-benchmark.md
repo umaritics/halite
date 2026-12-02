@@ -139,11 +139,25 @@ no errors. Intervals are 95% bootstrap intervals clustered by new report. This i
   ([DEC-20261202-integrity-calibration](DEC-20261202-integrity-calibration.md)). 2025 decides both.
 - The evidence log section 6 has the full tables.
 
+### Prompt v1 against v2-unannounced (2024, M2, cascade)
+
+File: `backend/integrity/bench/results/classify_2024_M2_phi4-mini_v2-unannounced.json`, same commit `e382fca`, bench
+hash, seed and 1,291 pairs as v1, no errors. Select year, not a test result. A change is claimed only where the two
+runs' intervals do not overlap.
+
+- **Recall as staging runs it rises:** 86.4% [82.8, 89.8] against 75.8% [71.6, 80.0].
+- **No measurable change in false links:** 18.5% [16.1, 21.3] against 17.8% [15.1, 20.3].
+- **Old system as deployed:** true corrections dismissed fall to 13.4% [9.9, 16.8] from 23.7% [19.7, 27.9], and more go
+  to review (29.8% against 19.7%).
+- **The rule still beats it** on precision (96.2% against 67.3%) and false links (1.6% against 18.5%). Recall overlaps.
+- **Proposal, not applied:** v2 is the better prompt if the model stays. Staging keeps `v1` (reserved for Shahmeer).
+  Evidence log section 6.3 has the full table.
+
 ## What has NOT been done
 
-- **Stage 2 has run on 2024 only, for one prompt.** `phi4-mini` was installed on 2 December 2026, and 2024 M2 v1 is
-  committed (see "Stage 2 results" below). 2023 M2 v1 (fit-year answers for the calibration) and 2024 M2
-  v2-unannounced are running or queued. M1 has not been run with the model.
+- **Stage 2 has run on 2023 and 2024 under M2 only.** 2024 M2 v1 and 2024 M2 v2-unannounced are committed (above).
+  2023 M2 v1 was run as fit-year answers for the calibration ([DEC-20261202](DEC-20261202-integrity-calibration.md)) and
+  has no headline. 2024 M1 v1, for the masking comparison, was started on 3 December 2026.
 - **No 2025 run.** No 2025 bench has been built. `test_split_log.jsonl` has no lines. No 2025 number exists.
   The 2025 FAA file was downloaded on 24 November 2026 with Shahmeer's approval and is kept unopened outside the build folder.
   Its SHA-256 is `1b2ca9bc234fb978a2e3494386621897d5bd0ecb4e5fff62da494e015adba7e7`. A 2025 run must use a file with this hash.
@@ -152,7 +166,6 @@ no errors. Intervals are 95% bootstrap intervals clustered by new report. This i
 - **The protocol note is not written.** The one-page protocol note is written only by Shahmeer, and it is still to be written
   before any 2025 number is produced. Until then nothing may be run on 2025.
 - **The 50-row hand check is not done.** The label noise of presumed negatives is therefore not estimated.
-- **v1 against v2-unannounced on 2024 has not been compared yet.** The v2 run is queued after the 2023 run.
 - No prompt on staging has changed. The engine's behaviour is unchanged.
 
 ## Consequences
