@@ -1,0 +1,49 @@
+{
+  "version": "protocol-2025-v1",
+  "written": "2026-12-03",
+  "note": "docs/work/shahmeer/PROTOCOL_2025.md",
+  "test_year": 2025,
+  "heldout_file": "SDR-2025.csv",
+  "heldout_source_sha256": "1b2ca9bc234fb978a2e3494386621897d5bd0ecb4e5fff62da494e015adba7e7",
+  "masking": "M2",
+  "model": "phi4-mini",
+  "model_fingerprint": "ollama phi4-mini:latest 78fad5d182a7",
+  "prompt": "v1",
+  "mode": "cascade",
+  "seed": 20261124,
+  "confidence_model": {
+    "file": "integrity/bench/results/integrity-logreg-v1.json",
+    "sha256": "da830289ccfc98af3d6c3fde02cb7820de4d6f36b59b873ae4d791a0a47d4a07",
+    "variant": "logistic, features and model label, candidate_rank left out"
+  },
+  "operating_points": [
+    {
+      "name": "alpha_0.03", "role": "primary", "alpha": 0.03, "beta": 0.05,
+      "t_high": 0.9584257778991927, "t_low": 0.6715325903353558,
+      "chosen_on": "2024 M2 v1, integrity.policy, lowest threshold with observed wrong-link share <= alpha"
+    },
+    {
+      "name": "alpha_0.05", "role": "secondary", "alpha": 0.05, "beta": 0.05,
+      "t_high": 0.5403111911462188, "t_low": 0.5332636709955342,
+      "chosen_on": "2024 M2 v1, integrity.policy, lowest threshold with observed wrong-link share <= alpha"
+    }
+  ],
+  "rule_baseline": {"name": "same_date_containment_0.95_new_longer", "variant": "top_candidate_only"},
+  "primary_comparisons": [
+    "H1: deployed pipeline (systems.deployed_end_to_end) against the rule baseline and the old hand-weighted system as deployed: precision, recall, false-link rate",
+    "H2: fitted confidence against the hand-weighted score on rank-1 pairs: expected calibration error, Brier score, log loss",
+    "H3: the primary operating point: coverage, review load, wrong-link share with its one-sided 95% Clopper-Pearson upper bound, false-link rate"
+  ],
+  "secondary": [
+    "the alpha_0.05 operating point",
+    "prompt v2-unannounced, deployed pipeline only",
+    "the label audit (wrong-link share after blind relabelling)"
+  ],
+  "audit": {
+    "random_sample_size": 50,
+    "who": "two independent blind raters, same rubric as the 2024 check; a third reader settles disagreements",
+    "what": "every auto-accepted presumed negative at each operating point, plus a seeded random sample of presumed negatives"
+  },
+  "intervals": "95% bootstrap, 1000 resamples (N_RESAMPLES), clustered by new report",
+  "runs": "each method version opens 2025 once; every opening is logged in test_split_log.jsonl; nothing is re-tuned after"
+}

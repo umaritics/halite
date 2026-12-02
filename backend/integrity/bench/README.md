@@ -154,6 +154,42 @@ python -m integrity.policy --model integrity/bench/results/integrity-logreg-v1.j
 `alpha` and `beta` are proposals; Shahmeer decides them. Both commands refuse the 2025 split. See
 [DEC-20261202-integrity-calibration](../../../knowledge/decisions/DEC-20261202-integrity-calibration.md).
 
+## 7. The 2025 held-out test (once, after the protocol)
+
+The protocol is fixed in advance: [`docs/work/shahmeer/PROTOCOL_2025.md`](../../../docs/work/shahmeer/PROTOCOL_2025.md)
+and `protocol_2025.json` beside this README. `integrity.heldout` refuses unless that file is committed, unchanged and on
+`origin/main`, and unless the model file, masking, prompt and the 2025 file's hash all match it. Run from a clean
+checkout of `origin/main` so every result names a clean commit. From `backend/`:
+
+```bash
+REASON="protocol-2025-v1: the one pre-registered run"
+RAW=$(mktemp -d)   # the 2025 file joins the earlier years only for this run
+ln -s /path/to/SDR-2023.csv /path/to/SDR-2024.csv /path/to/heldout/SDR-2025.csv "$RAW"/
+shasum -a 256 "$RAW"/SDR-2025.csv   # must equal heldout_source_sha256 in protocol_2025.json
+python -m integrity.bench.build --raw-dir "$RAW" --year 2025 --masking M2 --out data/processed/integrity_bench --unlock-test "$REASON"
+python -m integrity.bench.run candidates --bench data/processed/integrity_bench/bench_2025_M2.jsonl \
+  --out integrity/bench/results/candidates_2025_M2.json --unlock-test "$REASON"
+python -m integrity.bench.run baselines --bench data/processed/integrity_bench/bench_2025_M2.jsonl \
+  --out integrity/bench/results/baselines_2025_M2.json --unlock-test "$REASON"
+python -m integrity.bench.run classify --bench data/processed/integrity_bench/bench_2025_M2.jsonl --model phi4-mini \
+  --base-url http://localhost:11434/v1 --prompt v1 --mode cascade --predictions data/processed/integrity_bench/predictions \
+  --out integrity/bench/results/classify_2025_M2_phi4-mini_v1.json --unlock-test "$REASON"
+python -m integrity.heldout --protocol integrity/bench/protocol_2025.json \
+  --bench data/processed/integrity_bench/bench_2025_M2.jsonl \
+  --predictions data/processed/integrity_bench/predictions/bench_2025_M2__phi4-mini__v1__cascade.jsonl \
+  --out integrity/bench/results/heldout_2025_M2.json --unlock-test "$REASON"
+# secondary: the draft prompt, deployed pipeline only
+python -m integrity.bench.run classify --bench data/processed/integrity_bench/bench_2025_M2.jsonl --model phi4-mini \
+  --base-url http://localhost:11434/v1 --prompt v2-unannounced --mode cascade \
+  --predictions data/processed/integrity_bench/predictions \
+  --out integrity/bench/results/classify_2025_M2_phi4-mini_v2-unannounced.json --unlock-test "$REASON-v2"
+```
+
+Each classify run takes about 2 to 4 hours on a quiet laptop and resumes if stopped. A technical failure is resumed
+with the same command; nothing is re-run because of a result. The label audit then labels, blind, the pair ids listed
+in `heldout_2025_M2.json` (`auto_accepted_presumed_negatives` per operating point, and `audit_random_sample`) with
+[`LABEL_RUBRIC.md`](../../../docs/work/shahmeer/LABEL_RUBRIC.md).
+
 ## What each file holds
 
 | File | Holds |

@@ -188,6 +188,18 @@ The cascade’s offline evidence is in
 `docs/mid1/21_analysis_cascade_evidence.md`; live quality remains for the
 next round.
 
+## The 2025 held-out test (pre-registered)
+
+`integrity/heldout.py` applies what was frozen on 2023 and 2024 (`integrity/bench/protocol_2025.json`) to the 2025
+pairs:
+- the fitted confidence;
+- the two operating points;
+- the label-audit sample.
+
+It refuses to run unless the protocol is committed, unchanged and on `origin/main`, and unless the model hash,
+masking, prompt and source hash match. It chooses nothing. See
+[DEC-20261203-integrity-protocol-2025](../../decisions/DEC-20261203-integrity-protocol-2025.md).
+
 ## Fleet insights
 
 `GET /integrity/insights` (`backend/integrity/insights.py`, page `/app/integrity/insights`) describes past records:

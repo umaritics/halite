@@ -1,0 +1,589 @@
+{
+  "agreement": {
+    "agreed": 55,
+    "cohens_kappa": 0.8695652173913043,
+    "n": 57,
+    "share": 0.9649122807017544
+  },
+  "high_score_set": {
+    "n": 7,
+    "note": "picked because the fitted confidence scored them >= 0.95 while labelled negative; not a random sample",
+    "really_corrections": 7
+  },
+  "items": [
+    {
+      "final": "no",
+      "item": "P01",
+      "pair_id": "AALA202401261423|AALA202401181551",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P02",
+      "pair_id": "AALA202403016210|AALA202403019472",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P03",
+      "pair_id": "AALA202404161230|AALA202404163457",
+      "rater_A": "no",
+      "rater_B": "unsure",
+      "set": "random50",
+      "settled_by_third_reader": true
+    },
+    {
+      "final": "no",
+      "item": "P04",
+      "pair_id": "AALA202406130650|AALA202406106410",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P05",
+      "pair_id": "AALA202412199921|AALA202411277223",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P06",
+      "pair_id": "AALA202410095014|AALA202402190049",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P07",
+      "pair_id": "AALA202405290284|AALA202405200396",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P08",
+      "pair_id": "AALA202404182451|AALA202404166803",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P09",
+      "pair_id": "AALA202411156201|AALA202411146201",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P10",
+      "pair_id": "AALA202408156437|AALA202404297942",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P11",
+      "pair_id": "AALA202409261944|AALA202304177893",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P12",
+      "pair_id": "AALA202409035911|AALA202409032514",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P13",
+      "pair_id": "AALA202402065422|AALA202401086974",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P14",
+      "pair_id": "AALA202402018982|AALA202401122913",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P15",
+      "pair_id": "AALA202406039505|AALA202405167453",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P16",
+      "pair_id": "AALA202403146631|AALA202403145835",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P17",
+      "pair_id": "AALA202409237364|AALA202409230304",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P18",
+      "pair_id": "AALA202409128930|AALA202409120509",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P19",
+      "pair_id": "AALA202409303348|AALA202406287185",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P20",
+      "pair_id": "AALA202411251038|AALA202411200286",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P21",
+      "pair_id": "AALA202412025581|AALA202404013189",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P22",
+      "pair_id": "AALA202411121186|AALA202410160180",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P23",
+      "pair_id": "AALA202404260808|AALA202404225477",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P24",
+      "pair_id": "AALA202401036368|AALA202312279358",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P25",
+      "pair_id": "AALA202407316860|AALA202407310754",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P26",
+      "pair_id": "AALA202408205655|AALA202408092987",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P27",
+      "pair_id": "AALA202404166754|AALA202404013503",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P28",
+      "pair_id": "AALA202404196716|AALA202404165473",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P29",
+      "pair_id": "AALA202407237365|AALA202407096117",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P30",
+      "pair_id": "AALA202404080460|AALA202305239096",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P31",
+      "pair_id": "AALA202401036747|AALA202310271451",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P32",
+      "pair_id": "AALA202407260735|AALA202407251048",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P33",
+      "pair_id": "AALA202412161314|AALA202412162811",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P34",
+      "pair_id": "AALA202409162013|AALA202409161918",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P35",
+      "pair_id": "AALA202410257730|AALA202408026433",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P36",
+      "pair_id": "AALA202404037910|AALA202403257910",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P37",
+      "pair_id": "AALA202409203666|AALA202405150484",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P38",
+      "pair_id": "AALA202407311540|AALA202407261540",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P39",
+      "pair_id": "AALA202407019688|AALA202406199688",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P40",
+      "pair_id": "AALA202411119719|AALA202404044664",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P41",
+      "pair_id": "AALA202403040156|AALA202402286626",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P42",
+      "pair_id": "AALA202408054610|AALA202408056853",
+      "rater_A": "no",
+      "rater_B": "yes",
+      "set": "random50",
+      "settled_by_third_reader": true
+    },
+    {
+      "final": "no",
+      "item": "P43",
+      "pair_id": "AALA202408018395|AALA202408016579",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P44",
+      "pair_id": "AALA202412306906|AALA202412304734",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P45",
+      "pair_id": "AALA202410237735|AALA202410017758",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P46",
+      "pair_id": "AALA202501149396|AALA202501106591",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P47",
+      "pair_id": "AALA202408195035|AALA202408165035",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P48",
+      "pair_id": "AALA202406214328|AALA202406212295",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P49",
+      "pair_id": "AALA202409173988|AALA202409167233",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P50",
+      "pair_id": "AALA202402061883|AALA202307078397",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P51",
+      "pair_id": "AALA202408264878|AALA202408224878",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P52",
+      "pair_id": "AALA202404248324|AALA202404245448",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P53",
+      "pair_id": "AALA202405060177|AALA202405063319",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P54",
+      "pair_id": "AALA202403210519|AALA202403216448",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P55",
+      "pair_id": "AALA202401176529|AALA202401027325",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "no",
+      "item": "P56",
+      "pair_id": "AALA202403016988|AALA202401301258",
+      "rater_A": "no",
+      "rater_B": "no",
+      "set": "random50",
+      "settled_by_third_reader": false
+    },
+    {
+      "final": "yes",
+      "item": "P57",
+      "pair_id": "AALA202406182899|AALA202406112899",
+      "rater_A": "yes",
+      "rater_B": "yes",
+      "set": "highscore7",
+      "settled_by_third_reader": false
+    }
+  ],
+  "meta": {
+    "created_at_utc": "2026-12-02T20:41:28.001571+00:00",
+    "git_commit": "e951eecbfb157a678dda8a9808e9d9842fe28e6c",
+    "git_dirty": true,
+    "masking": "M2",
+    "raters": "rater_A Claude Opus, rater_B Claude Sonnet, each blind to model scores and to which set a pair came from; disagreements settled by a third reader (Claude, lead session)",
+    "raters_are_ai_models": true,
+    "rubric": "docs/work/shahmeer/LABEL_RUBRIC.md",
+    "shuffle_seed": 20261203,
+    "split": "select",
+    "year": 2024
+  },
+  "random_sample": {
+    "if_disputed_P42_counted": {
+      "really_corrections": 2,
+      "share": 0.04
+    },
+    "n": 50,
+    "really_corrections": 1,
+    "share": 0.02,
+    "upper_95_one_sided": 0.09139813071969805
+  },
+  "sensitivity_2024_relabelling_confirmed_pairs": {
+    "points": [
+      {
+        "after_audit": {
+          "auto_accepted": 201,
+          "relabelled_by_audit": 6,
+          "wrong_link_share_audited": 0.0,
+          "wrong_link_upper_95_audited": 0.014793623694714915,
+          "wrong_links_as_built": 6,
+          "wrong_links_audited": 0
+        },
+        "as_built": {
+          "auto_accepted": 201,
+          "upper_95": 0.05806371861310614,
+          "wrong_link_share": 0.029850746268656716,
+          "wrong_links": 6
+        },
+        "operating_point": "alpha_0.03"
+      },
+      {
+        "after_audit": {
+          "auto_accepted": 390,
+          "relabelled_by_audit": 7,
+          "wrong_link_share_audited": 0.03076923076923077,
+          "wrong_link_upper_95_audited": 0.049376727895130146,
+          "wrong_links_as_built": 19,
+          "wrong_links_audited": 12
+        },
+        "as_built": {
+          "auto_accepted": 390,
+          "upper_95": 0.07066834742615764,
+          "wrong_link_share": 0.04871794871794872,
+          "wrong_links": 19
+        },
+        "operating_point": "alpha_0.05"
+      }
+    ],
+    "status": "secondary, biased toward the model because only model-flagged pairs were checked"
+  }
+}
