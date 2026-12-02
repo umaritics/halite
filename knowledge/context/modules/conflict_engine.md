@@ -210,6 +210,26 @@ faults (same part, case and whitespace ignored, same aircraft, at least 3 times 
 and left out of the month and repeat views only. Reads the graph, no model call, no write; every figure is labelled
 "descriptive, not a prediction".
 
+## Fault cases
+
+`backend/integrity/cases.py` groups a report with its corrections by citation links only: explicit citations that
+hold under rule R1 (same aircraft, cited report not later; reuses `apply._citation_problem`) and stored
+`SUPERSEDES` links with method `explicit_citation`. Model and automatic links never join a case. `case_id` is the
+earliest member's record id. A case is open when a member carrying the "will be submitted" marker is cited by no
+other member, closed otherwise; a report with no citation in or out is not a case unless it carries the marker
+(an open case of one). `GET /integrity/cases?status=open|closed|all&limit&offset` computes cases from the records on
+read (the migration need not have run), newest last activity first; page `/app/integrity/cases`. The migration
+`python -m integrity.cases --dry-run|--apply` writes `FaultCase` nodes and `IN_CASE` edges idempotently (previous
+edges replaced, vanished cases deleted); like retriage it opens the in-memory graph unless `--allow-neo4j`. A pair a
+reviewer rejected (`NOT_SUPERSEDES`) never joins a case, even when the text cites it. No model call.
+
+## Reviewer agreement
+
+`backend/integrity/agreement.py` (CLI `python -m integrity.agreement export|kappa`): exports a seeded random sample of
+60 records awaiting review to a blind CSV (no score, label or confidence) plus an analyst key, reads two reviewers'
+labels (accept, reject, unsure) and computes Cohen's kappa with a bootstrap 95% interval and a disagreement sheet.
+No model call, no graph write. The CSVs hold report text and stay out of git. See the bench README.
+
 ## Related
 
 [FLOW-conflict-review.md](../../flows/FLOW-conflict-review.md)

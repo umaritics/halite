@@ -190,6 +190,28 @@ with the same command; nothing is re-run because of a result. The label audit th
 in `heldout_2025_M2.json` (`auto_accepted_presumed_negatives` per operating point, and `audit_random_sample`) with
 [`LABEL_RUBRIC.md`](../../../docs/work/shahmeer/LABEL_RUBRIC.md).
 
+## Reviewer agreement
+
+Two reviewers label the same sample of queue items, then Cohen's kappa says how far they agree (guide 4.12 item 4).
+No model is called. Run from `backend/`:
+
+```bash
+python -m integrity.agreement export --out-csv data/processed/integrity_review/review_items.csv --key data/processed/integrity_review/review_key.json --n 60 --seed 20261203
+python -m integrity.agreement kappa --a labels_a.csv --b labels_b.csv --out data/processed/integrity_review/kappa.json --key data/processed/integrity_review/review_key.json
+```
+
+- `export` takes a seeded random sample (not the top of the priority order) of the records awaiting review and
+  writes one CSV for the reviewers, without the model's score, label or confidence, and a key JSON for the analyst
+  (item to record ids, stored score, label and method, seed, time, git commit). It reads the in-memory graph unless
+  `--allow-neo4j` is given, and prints which graph before it connects. Fewer than `--n` waiting means all are exported.
+- Each reviewer fills the `label` column with `accept`, `reject` or `unsure` and returns a CSV with `item` and `label`.
+  A bad label, a missing label or a repeated item is refused by name.
+- `kappa` uses the items both files label and writes n, observed and expected agreement, kappa (null with a reason
+  when expected agreement is 1), the 3x3 confusion matrix and a 95% bootstrap interval (1000 resamples, seeded), plus
+  the files' SHA-256 and the git commit. With `--key` it also writes `<out>_adjudication.csv` of the disagreements.
+- The exported CSVs hold report text. Keep them out of git: the default paths sit under
+  `backend/data/processed/integrity_review/`, which is git-ignored.
+
 ## What each file holds
 
 | File | Holds |

@@ -465,8 +465,8 @@ AI raters (section 6.4). What still needs him:
 - **Read the label-check disagreements and a sample of the raters' answers**
   (`backend/integrity/bench/results/label_audit_2024_M2.json`, with the texts in the git-ignored CSVs). He presents
   them, so he should agree with them.
-- **Read 30 model errors** and say what a 3.8B model gets wrong. A written analysis prepared for him is in section 11
-  once it exists.
+- **Read 30 model errors** and say what a 3.8B model gets wrong. A written analysis prepared for him is in section 11;
+  he checks it against the texts.
 - **Present.** The report chapter can be drafted for him, but he must be able to defend every line.
 
 ---
@@ -496,3 +496,55 @@ python -m integrity.bench.run baselines --bench data/processed/integrity_bench/b
 ```
 
 Each result file records the bench file's SHA-256, the git commit and the seed.
+
+---
+
+## 11. What the model gets wrong: 30 errors read (2024, M2, v1)
+
+Source: `backend/data/processed/integrity_bench/model_errors_2024_M2_v1.csv` (git-ignored, with texts). It holds a
+seeded draw from the deployed pipeline's errors: 15 missed corrections and 15 false links. The reading below was
+**prepared by the coding agent (Claude) for Shahmeer to check against the texts**. Item numbers are rows of that file.
+No report text is quoted here.
+
+### 11.1 Missed corrections (15)
+
+| Pattern | Rows | Count | Whose error |
+| --- | --- | ---: | --- |
+| The model said `supersedes`, but the true prior was not the top candidate (rank 2 to 4), so staging never asked about it | 1, 2, 4, 7, 9 | 5 | Stage 1 (the top-1 rule), not the model |
+| The true prior was the top candidate; the new report repeats the prior's complaint and adds the fix and "closed"; the model answered `no_conflict` | 3, 5, 6, 8, 10, 11, 12, 13, 14, 15 | 10 | The model |
+
+- **The ten model misses are one case:** a follow-up that *completes* the earlier report rather than contradicting it.
+  - Prompt `v1` defines `supersedes` as an *explicit* replacement. With the announcement masked, a "repeat plus
+    resolution" report does not look like one, so the model says there is no conflict.
+  - This is the case the draft prompt `v2-unannounced` was written for. It drops "explicit", and on 2024 its recall as
+    deployed rises from 75.8% to 86.4% (section 6.3).
+  - The text-overlap rule catches these pairs, because the new text contains the old one.
+- **A third of the misses are retrieval, not judgement.** Staging scores only its top candidate; section 5.1 puts the
+  cost of that limit at about 8% of corrections.
+
+### 11.2 False links (15, all presumed negatives at rank 1)
+
+| Pattern | Rows | Count |
+| --- | --- | ---: |
+| Sibling findings from one inspection: the same templated text, differing only in a location token (left against right, door 4L against 2L, station or row numbers, seat 18 against 25, inboard against mid track) | 16, 18, 19, 20, 21, 22, 25, 26, 28, 30 | 10 |
+| A recurrence or another event weeks to a year later (lavatory door, seat light) | 17, 24 | 2 |
+| Looks like a real unannounced correction (the new report repeats an open report and adds the fix), so the label is probably wrong | 23, 27 | 2 |
+| Unclear (near-identical battery replacement with differing unit numbers) | 29 | 1 |
+
+- **The dominant failure is location blindness.** Base-maintenance write-ups follow templates, and two findings from
+  one check differ by a side, a station or a seat number. A 3.8B model treats near-identical text as the same event.
+  - The rule baseline avoids most of these because it also requires the new text to be clearly longer (it adds a
+    resolution).
+  - Comparing location tokens explicitly is a cheap guard. It is a proposal only: not tried, and not to be tuned on 2025.
+- **Two of the 15 "false links" are probably label noise,** the same kind the blind check found (section 6.4). The 2025
+  audit, fixed in advance, measures this the same way for every operating point.
+
+### 11.3 In one paragraph (for the report)
+
+On 2024 the small model fails in two systematic ways, not at random:
+- It misses corrections that complete an earlier report without saying so, because the staging prompt asks for
+  explicit replacement.
+- It links sibling findings that share a template but differ in location.
+
+Both are visible in the text and both are caught by simple text rules. That explains why the best rule beats the model
+(section 6.1), and why the fitted confidence gains little from the model's label (section 6.2).

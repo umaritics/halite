@@ -347,7 +347,9 @@ become admin only. CSV upload stays open to technicians. Audit ingest and analys
    text, parse them back, and report field-level accuracy.
 3. **Fault cases.** Group a report with its corrections by following citation links. A case is `open` when a report
    carries the "will be submitted" sentence and no later report cites it, `closed` otherwise.
+   Status: built (`GET /integrity/cases`, page `/app/integrity/cases`, `python -m integrity.cases --dry-run|--apply` writes `FaultCase` nodes idempotently).
 4. **Reviewer agreement tooling.** Export 60 queue items to CSV for two reviewers, import their labels, compute Cohen's kappa.
+   Status: built (`python -m integrity.agreement export|kappa`, `backend/integrity/agreement.py`; backend CLI only).
 
 ### 4.13 Frontend shell and design system (shared duty)
 
