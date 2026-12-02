@@ -223,6 +223,23 @@ read (the migration need not have run), newest last activity first; page `/app/i
 edges replaced, vanished cases deleted); like retriage it opens the in-memory graph unless `--allow-neo4j`. A pair a
 reviewer rejected (`NOT_SUPERSEDES`) never joins a case, even when the text cites it. No model call.
 
+## Intake
+
+`POST /maintenance/intake/extract` (`backend/integrity/intake.py`, page `/app/maintenance-ingest/extract`) reads the
+twelve corpus fields out of pasted text, a `.txt` or a text PDF (pypdf; a PDF with no text layer is a 422, there is no
+OCR; 2 MB cap; rate-limited like `POST /maintenance/records`). One local-model call returns JSON; each field then gets
+`extracted`, `missing` or `ambiguous` with a reason: tail pattern (the corpus stores `RegistryNNumber` without the
+leading N, so a tail is accepted with or without it), date parse (YYYY-MM-DD or MM/DD/YYYY, submission not before the
+difficulty date), four-digit JASC code present in the graph, part name seen before ("new part name" otherwise), and any
+value that cannot be found in the source text is ambiguous ("not found in the text"). The route writes nothing. The
+user edits the form and confirms, and the form calls the existing `POST /maintenance/records`, which ingests the record
+and runs the engine as deployed (rule R1 first). The calibrated policy is not wired into the engine (reserved, see
+DEC-20261202), so the confirm step does not apply it. Make, model, serial, operator control number and submission date
+are shown and marked "not stored by this form"; that route does not accept them. `python -m integrity.intake_eval`
+renders seeded 2023 or 2024 records to text with a fixed template, parses them back with a model and writes per-field
+accuracy with a 95% bootstrap interval (2025 is refused); a template is easier than real free text. `pypdf` is not in
+`requirements.txt` after the dependency cleanup, so PDF input answers 503 until it is added.
+
 ## Reviewer agreement
 
 `backend/integrity/agreement.py` (CLI `python -m integrity.agreement export|kappa`): exports a seeded random sample of

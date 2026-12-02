@@ -345,6 +345,7 @@ become admin only. CSV upload stays open to technicians. Audit ingest and analys
    part name seen before). Return a status per field: `extracted`, `missing` or `ambiguous`. The user confirms in a form.
    On confirm, create the record and run R1 and the policy at once. Evaluate by round trip: render 100 real records to
    text, parse them back, and report field-level accuracy.
+   Status: built (`POST /maintenance/intake/extract`, page `/app/maintenance-ingest/extract`, `python -m integrity.intake_eval`; round-trip run pending the local model; `pypdf` is not in `requirements.txt`, so PDF input needs it added; the policy is not wired into the engine, so confirm runs the engine as deployed).
 3. **Fault cases.** Group a report with its corrections by following citation links. A case is `open` when a report
    carries the "will be submitted" sentence and no later report cites it, `closed` otherwise.
    Status: built (`GET /integrity/cases`, page `/app/integrity/cases`, `python -m integrity.cases --dry-run|--apply` writes `FaultCase` nodes idempotently).

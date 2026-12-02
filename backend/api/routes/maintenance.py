@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
 from agents.maintenance_agent import MaintenanceAgent
@@ -35,7 +35,7 @@ from api.security import (
     require_roles,
 )
 from domains.registry import list_domains
-from integrity import apply
+from integrity import apply, intake
 from integrity.proposal import pin_recomputed_prior, stored_proposal
 from integrity.timeutil import parse_occurred
 from services.conflict_engine import MAINT_CONFIDENCE_THRESHOLD, process_record
@@ -354,6 +354,69 @@ def process_single_record(
         raise HTTPException(status_code=503, detail=str(exc))
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# POST /api/maintenance/intake/extract — free text or PDF to the twelve fields (writes nothing)
+# ---------------------------------------------------------------------------
+
+INTAKE_MAX_BYTES = 2 * 1024 * 1024
+
+
+@router.post("/intake/extract", dependencies=[Depends(require_llm_rate_limit)])
+async def intake_extract(
+    text: str | None = Form(default=None),
+    file: UploadFile | None = File(default=None),
+    graph_repo=Depends(get_graph_repo),
+    groq_service=Depends(get_groq_service),
+):
+    """Read the twelve corpus fields out of a pasted report or a text PDF and say how far to trust each.
+
+    The user confirms in a form; the form then calls POST /maintenance/records. This route stores nothing.
+    """
+    source = "text"
+    if file is not None and file.filename:
+        data = await file.read()
+        if len(data) > INTAKE_MAX_BYTES:
+            raise HTTPException(413, "File exceeds 2MB")
+        name = file.filename.lower()
+        if data[:5] == b"%PDF-" or name.endswith(".pdf"):
+            source = "pdf"
+            try:
+                body = intake.pdf_text(data)
+            except intake.PdfSupportMissing as exc:
+                raise HTTPException(503, str(exc))
+            except ValueError as exc:  # includes ScannedPdfError
+                raise HTTPException(422, str(exc))
+        elif name.endswith(".txt"):
+            source = "txt"
+            body = data.decode("utf-8", errors="replace")
+        else:
+            raise HTTPException(415, "Upload a .pdf or .txt file, or paste the text")
+    elif text is not None:
+        if len(text.encode("utf-8")) > INTAKE_MAX_BYTES:
+            raise HTTPException(413, "Text exceeds 2MB")
+        body = text
+    else:
+        raise HTTPException(422, "Provide text or a .pdf/.txt file")
+    if not body.strip():
+        raise HTTPException(422, "The report is empty")
+    if not getattr(groq_service, "is_live", False):
+        raise HTTPException(503, "No live model is configured for extraction")
+
+    known_jasc, known_parts = intake.known_vocabulary(graph_repo)
+    try:
+        result = intake.extract_fields(body, groq_service, known_jasc=known_jasc, known_parts=known_parts)
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    return {
+        "source": source,
+        "chars": len(body),
+        "truncated": len(body) > intake.MAX_PROMPT_CHARS,
+        "fields": result["fields"],
+        "stored_by_form": list(intake.STORED_BY_FORM),
+        "model_output": result["raw"],
+    }
 
 
 # ---------------------------------------------------------------------------
