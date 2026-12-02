@@ -210,6 +210,13 @@ faults (same part, case and whitespace ignored, same aircraft, at least 3 times 
 and left out of the month and repeat views only. Reads the graph, no model call, no write; every figure is labelled
 "descriptive, not a prediction".
 
+## Reviewer agreement
+
+`backend/integrity/agreement.py` (CLI `python -m integrity.agreement export|kappa`): exports a seeded random sample of
+60 records awaiting review to a blind CSV (no score, label or confidence) plus an analyst key, reads two reviewers'
+labels (accept, reject, unsure) and computes Cohen's kappa with a bootstrap 95% interval and a disagreement sheet.
+No model call, no graph write. The CSVs hold report text and stay out of git. See the bench README.
+
 ## Related
 
 [FLOW-conflict-review.md](../../flows/FLOW-conflict-review.md)
