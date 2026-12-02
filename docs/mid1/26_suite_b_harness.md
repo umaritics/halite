@@ -34,7 +34,10 @@ Committed snapshots (VM 2026-11-20):
 - [`logs/suite_b_test_2025_b4.json`](logs/suite_b_test_2025_b4.json) — B4 graph-only (2026-11-27 VM)  
 - [`logs/suite_b_test_2025_b5_triple.json`](logs/suite_b_test_2025_b5_triple.json) — B5 (B2+B3+B4 RRF; 2026-11-27 VM)  
 - [`logs/suite_b_test_2025_all_rankers.json`](logs/suite_b_test_2025_all_rankers.json) — one-shot B0–B5 (2026-11-26 VM)  
-- [`logs/suite_b_tune_2024_b5.json`](logs/suite_b_tune_2024_b5.json) — B5 on **2024 tune** split (n=345; for threshold work, not 2025)
+- [`logs/suite_b_tune_2024_b5.json`](logs/suite_b_tune_2024_b5.json) — B5 on **2024 tune** split (n=345; for threshold work, not 2025)  
+- [`logs/suite_b_tune_2024_all.json`](logs/suite_b_tune_2024_all.json) — B0–B6 on **2024 tune** (2026-12-01 VM)  
+- [`logs/rq3_test_2025.json`](logs/rq3_test_2025.json) / [`logs/rq3_tune_2024.json`](logs/rq3_tune_2024.json) — RQ3 awareness ablation  
+- [`logs/latency_mid_heuristic.json`](logs/latency_mid_heuristic.json) — offline ranking latency
 
 | Ranker | Top-1 | Top-3 | Top-5 | Top-1 95% CI |
 | --- | ---: | ---: | ---: | --- |

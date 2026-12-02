@@ -8,10 +8,10 @@
 
 ## Brief verdict
 
-**Offline Suite B research lane is largely done (B0–B5 measured; B6 fitting in progress).**  
-**Product Must gaps left:** Evaluation Lab + Evidence Search UI (WP-U6), fuller retrieval API surface + latency DEC (WP-U4 remainder), Parts/Systems graph migration (WP-U5), and your **human-only** report / error analysis.
+**Offline Suite B + B6 + RQ3 + latency evidence are done.**  
+**Product Must gap left for the panel:** Evaluation Lab + Evidence Search UI (**WP-U6**). Staging graph migrate (WP-U5) waits on your Neo4j backup. Human report / ~30 failure labels remain yours.
 
-Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visible Must** still open because the Lab/search pages are required for the 15‑minute presentation.
+Rough share: **~70–80% of Must engineering done**; **panel-visible Must** still blocked mainly by WP-U6 pages.
 
 ---
 
@@ -23,10 +23,10 @@ Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visibl
 | **WP-U1** B0 freeze + B1 | Must | **Done** | B0 module + B1 in product `diagnostic_retrieval`; tests + 2025 numbers |
 | **WP-U2** BM25 + harness core | Must | **Done** | Offline evaluation package; B2 on 2025 |
 | **WP-U3** Dense + B4 + B5 | Must | **Done** | B3–B5 (+ B4 ablation); 2025 committed under `docs/mid1/logs/` |
-| **WP-U4** `retrieval.service` + routes | Must | **Mostly done** | `/summary`, `/search`, `/rank` live; latency DEC still open |
+| **WP-U4** `retrieval.service` + routes | Must | **Done** | `/summary`, `/search`, `/rank` + latency DEC (`p95≈276ms`) |
 | **WP-U5** Part/System/Model graph | Must | **Code ready** | Migration + memory + `?include=parts,systems`; **do not apply on staging Neo4j until you back up** |
-| **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Largest remaining product gap for the panel** (API `/evaluation/runs` ready for Lab) |
-| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Partial** | B6 done; RQ3 harness running on VM; case-replay stub + UI breakdown still open |
+| **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Next / largest panel gap** (`/evaluation/runs` API ready) |
+| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Mostly done** | B6 + RQ3 numbers committed; case-replay UI / breakdown still open |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |
 
 ---
@@ -42,11 +42,10 @@ Rough share: **~55–65% of Must engineering done**; **~30–40% of panel-visibl
 
 ## Suggested finish order
 
-1. Finish **B6** fit on 2024 + one 2025 eval (Should, but cheap after harness).  
-2. Close **WP-U4** API contract (`POST /retrieval/search`, `/rank`) without UI.  
-3. **WP-U5** graph layer (backend only).  
-4. **WP-U6** Evaluation Lab + Evidence Search (needs your visual review).  
-5. RQ3 + case replay (Should) if time remains.
+1. **WP-U6** Evaluation Lab + Evidence Search (needs your visual review).  
+2. **WP-U5** apply migration on staging after Neo4j backup.  
+3. Your **error analysis** (~30 B5 failures) + report tables.  
+4. Case-replay polish in Lab (Should) if time remains.
 
 ---
 
