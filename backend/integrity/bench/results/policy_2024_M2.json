@@ -1,0 +1,1252 @@
+{
+  "as_staging_scores_them": {
+    "coverage": {
+      "high": 0.580814717477004,
+      "low": 0.5151116951379764,
+      "value": 0.5466491458607096
+    },
+    "false_link_rate": {
+      "high": 0.0,
+      "low": 0.0,
+      "value": 0.0
+    },
+    "n": 761,
+    "outcome_counts": {
+      "needs_review": 345,
+      "no_action": 416
+    },
+    "review_load": {
+      "high": 0.48488830486202367,
+      "low": 0.4191852825229961,
+      "value": 0.4533508541392904
+    },
+    "wrong_link_share": {
+      "high": null,
+      "low": null,
+      "value": null
+    }
+  },
+  "at_thresholds": {
+    "coverage": {
+      "high": 0.7250589159465829,
+      "low": 0.6879815100154083,
+      "value": 0.7064291247095275
+    },
+    "false_link_rate": {
+      "high": 0.0,
+      "low": 0.0,
+      "value": 0.0
+    },
+    "n": 1291,
+    "outcome_counts": {
+      "needs_review": 379,
+      "no_action": 912
+    },
+    "review_load": {
+      "high": 0.3120184899845917,
+      "low": 0.2749410840534171,
+      "value": 0.2935708752904725
+    },
+    "wrong_link_share": {
+      "high": null,
+      "low": null,
+      "value": null
+    }
+  },
+  "curve": [
+    {
+      "auto_accepted": 1279,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 0,
+      "needs_review": 12,
+      "no_action": 0,
+      "t_high": 0.0,
+      "wrong_link_share": 0.6903831118060985,
+      "wrong_link_upper": 0.7116984987056156
+    },
+    {
+      "auto_accepted": 508,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 771,
+      "t_high": 0.01,
+      "wrong_link_share": 0.2263779527559055,
+      "wrong_link_upper": 0.25905123058262525
+    },
+    {
+      "auto_accepted": 483,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 796,
+      "t_high": 0.02,
+      "wrong_link_share": 0.18633540372670807,
+      "wrong_link_upper": 0.21791897730108814
+    },
+    {
+      "auto_accepted": 474,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 805,
+      "t_high": 0.03,
+      "wrong_link_share": 0.17088607594936708,
+      "wrong_link_upper": 0.2018914176676267
+    },
+    {
+      "auto_accepted": 464,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 815,
+      "t_high": 0.04,
+      "wrong_link_share": 0.15301724137931033,
+      "wrong_link_upper": 0.18322600579318965
+    },
+    {
+      "auto_accepted": 457,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 822,
+      "t_high": 0.05,
+      "wrong_link_share": 0.1400437636761488,
+      "wrong_link_upper": 0.1695780514124629
+    },
+    {
+      "auto_accepted": 455,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 824,
+      "t_high": 0.06,
+      "wrong_link_share": 0.13626373626373625,
+      "wrong_link_upper": 0.16558483197103022
+    },
+    {
+      "auto_accepted": 449,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 830,
+      "t_high": 0.07,
+      "wrong_link_share": 0.12472160356347439,
+      "wrong_link_upper": 0.15334116225930028
+    },
+    {
+      "auto_accepted": 449,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 830,
+      "t_high": 0.08,
+      "wrong_link_share": 0.12472160356347439,
+      "wrong_link_upper": 0.15334116225930028
+    },
+    {
+      "auto_accepted": 446,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 833,
+      "t_high": 0.09,
+      "wrong_link_share": 0.11883408071748879,
+      "wrong_link_upper": 0.14706443028587063
+    },
+    {
+      "auto_accepted": 442,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 837,
+      "t_high": 0.1,
+      "wrong_link_share": 0.11085972850678733,
+      "wrong_link_upper": 0.13852613914026898
+    },
+    {
+      "auto_accepted": 439,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 840,
+      "t_high": 0.11,
+      "wrong_link_share": 0.10478359908883828,
+      "wrong_link_upper": 0.13198979160084426
+    },
+    {
+      "auto_accepted": 438,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 841,
+      "t_high": 0.12,
+      "wrong_link_share": 0.10273972602739725,
+      "wrong_link_upper": 0.12978480582755686
+    },
+    {
+      "auto_accepted": 435,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 844,
+      "t_high": 0.13,
+      "wrong_link_share": 0.09655172413793103,
+      "wrong_link_upper": 0.12308851727180858
+    },
+    {
+      "auto_accepted": 432,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 847,
+      "t_high": 0.14,
+      "wrong_link_share": 0.09027777777777778,
+      "wrong_link_upper": 0.11626573368412423
+    },
+    {
+      "auto_accepted": 430,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 849,
+      "t_high": 0.15,
+      "wrong_link_share": 0.08604651162790698,
+      "wrong_link_upper": 0.11164379717131058
+    },
+    {
+      "auto_accepted": 428,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 851,
+      "t_high": 0.16,
+      "wrong_link_share": 0.08177570093457943,
+      "wrong_link_upper": 0.10696067060431083
+    },
+    {
+      "auto_accepted": 426,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 853,
+      "t_high": 0.17,
+      "wrong_link_share": 0.07746478873239436,
+      "wrong_link_upper": 0.10221400087734188
+    },
+    {
+      "auto_accepted": 426,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 853,
+      "t_high": 0.18,
+      "wrong_link_share": 0.07746478873239436,
+      "wrong_link_upper": 0.10221400087734188
+    },
+    {
+      "auto_accepted": 426,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 853,
+      "t_high": 0.19,
+      "wrong_link_share": 0.07746478873239436,
+      "wrong_link_upper": 0.10221400087734188
+    },
+    {
+      "auto_accepted": 425,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 3,
+      "needs_review": 12,
+      "no_action": 854,
+      "t_high": 0.2,
+      "wrong_link_share": 0.07529411764705882,
+      "wrong_link_upper": 0.0998160309005763
+    },
+    {
+      "auto_accepted": 424,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 4,
+      "needs_review": 12,
+      "no_action": 855,
+      "t_high": 0.21,
+      "wrong_link_share": 0.07547169811320754,
+      "wrong_link_upper": 0.10004829659234317
+    },
+    {
+      "auto_accepted": 423,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 4,
+      "needs_review": 12,
+      "no_action": 856,
+      "t_high": 0.22,
+      "wrong_link_share": 0.07328605200945626,
+      "wrong_link_upper": 0.09762838876284084
+    },
+    {
+      "auto_accepted": 422,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 4,
+      "needs_review": 12,
+      "no_action": 857,
+      "t_high": 0.23,
+      "wrong_link_share": 0.07109004739336493,
+      "wrong_link_upper": 0.09519114651411668
+    },
+    {
+      "auto_accepted": 418,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 6,
+      "needs_review": 12,
+      "no_action": 861,
+      "t_high": 0.24,
+      "wrong_link_share": 0.06698564593301436,
+      "wrong_link_upper": 0.09068937701293156
+    },
+    {
+      "auto_accepted": 417,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 6,
+      "needs_review": 12,
+      "no_action": 862,
+      "t_high": 0.25,
+      "wrong_link_share": 0.06474820143884892,
+      "wrong_link_upper": 0.08818689502983186
+    },
+    {
+      "auto_accepted": 417,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 6,
+      "needs_review": 12,
+      "no_action": 862,
+      "t_high": 0.26,
+      "wrong_link_share": 0.06474820143884892,
+      "wrong_link_upper": 0.08818689502983186
+    },
+    {
+      "auto_accepted": 417,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 6,
+      "needs_review": 12,
+      "no_action": 862,
+      "t_high": 0.27,
+      "wrong_link_share": 0.06474820143884892,
+      "wrong_link_upper": 0.08818689502983186
+    },
+    {
+      "auto_accepted": 417,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 6,
+      "needs_review": 12,
+      "no_action": 862,
+      "t_high": 0.28,
+      "wrong_link_share": 0.06474820143884892,
+      "wrong_link_upper": 0.08818689502983186
+    },
+    {
+      "auto_accepted": 416,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 863,
+      "t_high": 0.29,
+      "wrong_link_share": 0.06490384615384616,
+      "wrong_link_upper": 0.08839620324926113
+    },
+    {
+      "auto_accepted": 416,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 863,
+      "t_high": 0.3,
+      "wrong_link_share": 0.06490384615384616,
+      "wrong_link_upper": 0.08839620324926113
+    },
+    {
+      "auto_accepted": 416,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 863,
+      "t_high": 0.31,
+      "wrong_link_share": 0.06490384615384616,
+      "wrong_link_upper": 0.08839620324926113
+    },
+    {
+      "auto_accepted": 416,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 863,
+      "t_high": 0.32,
+      "wrong_link_share": 0.06490384615384616,
+      "wrong_link_upper": 0.08839620324926113
+    },
+    {
+      "auto_accepted": 415,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 864,
+      "t_high": 0.33,
+      "wrong_link_share": 0.06265060240963856,
+      "wrong_link_upper": 0.08586899233441436
+    },
+    {
+      "auto_accepted": 415,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 7,
+      "needs_review": 12,
+      "no_action": 864,
+      "t_high": 0.34,
+      "wrong_link_share": 0.06265060240963856,
+      "wrong_link_upper": 0.08586899233441436
+    },
+    {
+      "auto_accepted": 413,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 9,
+      "needs_review": 12,
+      "no_action": 866,
+      "t_high": 0.35,
+      "wrong_link_share": 0.06295399515738499,
+      "wrong_link_upper": 0.08627961537528758
+    },
+    {
+      "auto_accepted": 412,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 10,
+      "needs_review": 12,
+      "no_action": 867,
+      "t_high": 0.36,
+      "wrong_link_share": 0.06310679611650485,
+      "wrong_link_upper": 0.08648640273685251
+    },
+    {
+      "auto_accepted": 411,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 11,
+      "needs_review": 12,
+      "no_action": 868,
+      "t_high": 0.37,
+      "wrong_link_share": 0.06326034063260341,
+      "wrong_link_upper": 0.08669418344263143
+    },
+    {
+      "auto_accepted": 411,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 11,
+      "needs_review": 12,
+      "no_action": 868,
+      "t_high": 0.38,
+      "wrong_link_share": 0.06326034063260341,
+      "wrong_link_upper": 0.08669418344263143
+    },
+    {
+      "auto_accepted": 409,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 12,
+      "needs_review": 12,
+      "no_action": 870,
+      "t_high": 0.39,
+      "wrong_link_share": 0.061124694376528114,
+      "wrong_link_upper": 0.08432784159101392
+    },
+    {
+      "auto_accepted": 409,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 12,
+      "needs_review": 12,
+      "no_action": 870,
+      "t_high": 0.4,
+      "wrong_link_share": 0.061124694376528114,
+      "wrong_link_upper": 0.08432784159101392
+    },
+    {
+      "auto_accepted": 408,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 13,
+      "needs_review": 12,
+      "no_action": 871,
+      "t_high": 0.41,
+      "wrong_link_share": 0.061274509803921566,
+      "wrong_link_upper": 0.0845319512525901
+    },
+    {
+      "auto_accepted": 408,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 13,
+      "needs_review": 12,
+      "no_action": 871,
+      "t_high": 0.42,
+      "wrong_link_share": 0.061274509803921566,
+      "wrong_link_upper": 0.0845319512525901
+    },
+    {
+      "auto_accepted": 408,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 13,
+      "needs_review": 12,
+      "no_action": 871,
+      "t_high": 0.43,
+      "wrong_link_share": 0.061274509803921566,
+      "wrong_link_upper": 0.0845319512525901
+    },
+    {
+      "auto_accepted": 403,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 15,
+      "needs_review": 12,
+      "no_action": 876,
+      "t_high": 0.44,
+      "wrong_link_share": 0.05459057071960298,
+      "wrong_link_upper": 0.07703718177626577
+    },
+    {
+      "auto_accepted": 401,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 16,
+      "needs_review": 12,
+      "no_action": 878,
+      "t_high": 0.45,
+      "wrong_link_share": 0.05236907730673317,
+      "wrong_link_upper": 0.07453964661092623
+    },
+    {
+      "auto_accepted": 401,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 16,
+      "needs_review": 12,
+      "no_action": 878,
+      "t_high": 0.46,
+      "wrong_link_share": 0.05236907730673317,
+      "wrong_link_upper": 0.07453964661092623
+    },
+    {
+      "auto_accepted": 401,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 16,
+      "needs_review": 12,
+      "no_action": 878,
+      "t_high": 0.47,
+      "wrong_link_share": 0.05236907730673317,
+      "wrong_link_upper": 0.07453964661092623
+    },
+    {
+      "auto_accepted": 400,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 17,
+      "needs_review": 12,
+      "no_action": 879,
+      "t_high": 0.48,
+      "wrong_link_share": 0.0525,
+      "wrong_link_upper": 0.0747237973537652
+    },
+    {
+      "auto_accepted": 398,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 19,
+      "needs_review": 12,
+      "no_action": 881,
+      "t_high": 0.49,
+      "wrong_link_share": 0.052763819095477386,
+      "wrong_link_upper": 0.07509484150536956
+    },
+    {
+      "auto_accepted": 397,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 20,
+      "needs_review": 12,
+      "no_action": 882,
+      "t_high": 0.5,
+      "wrong_link_share": 0.05289672544080604,
+      "wrong_link_upper": 0.07528174856112979
+    },
+    {
+      "auto_accepted": 396,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 21,
+      "needs_review": 12,
+      "no_action": 883,
+      "t_high": 0.51,
+      "wrong_link_share": 0.05303030303030303,
+      "wrong_link_upper": 0.0754695881482983
+    },
+    {
+      "auto_accepted": 394,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 22,
+      "needs_review": 12,
+      "no_action": 885,
+      "t_high": 0.52,
+      "wrong_link_share": 0.050761421319796954,
+      "wrong_link_upper": 0.07290959260990959
+    },
+    {
+      "auto_accepted": 391,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 25,
+      "needs_review": 12,
+      "no_action": 888,
+      "t_high": 0.53,
+      "wrong_link_share": 0.05115089514066496,
+      "wrong_link_upper": 0.07346238557194064
+    },
+    {
+      "auto_accepted": 390,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 25,
+      "needs_review": 12,
+      "no_action": 889,
+      "t_high": 0.54,
+      "wrong_link_share": 0.04871794871794872,
+      "wrong_link_upper": 0.07066834742615764
+    },
+    {
+      "auto_accepted": 388,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 27,
+      "needs_review": 12,
+      "no_action": 891,
+      "t_high": 0.55,
+      "wrong_link_share": 0.04896907216494845,
+      "wrong_link_upper": 0.07102836787285738
+    },
+    {
+      "auto_accepted": 388,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 27,
+      "needs_review": 12,
+      "no_action": 891,
+      "t_high": 0.56,
+      "wrong_link_share": 0.04896907216494845,
+      "wrong_link_upper": 0.07102836787285738
+    },
+    {
+      "auto_accepted": 386,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 27,
+      "needs_review": 12,
+      "no_action": 893,
+      "t_high": 0.57,
+      "wrong_link_share": 0.04404145077720207,
+      "wrong_link_upper": 0.06533076863063086
+    },
+    {
+      "auto_accepted": 384,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 29,
+      "needs_review": 12,
+      "no_action": 895,
+      "t_high": 0.58,
+      "wrong_link_share": 0.044270833333333336,
+      "wrong_link_upper": 0.06566720252346163
+    },
+    {
+      "auto_accepted": 381,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 32,
+      "needs_review": 12,
+      "no_action": 898,
+      "t_high": 0.59,
+      "wrong_link_share": 0.04461942257217848,
+      "wrong_link_upper": 0.06617839983483835
+    },
+    {
+      "auto_accepted": 380,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 33,
+      "needs_review": 12,
+      "no_action": 899,
+      "t_high": 0.6,
+      "wrong_link_share": 0.04473684210526316,
+      "wrong_link_upper": 0.06635057190567943
+    },
+    {
+      "auto_accepted": 380,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 33,
+      "needs_review": 12,
+      "no_action": 899,
+      "t_high": 0.61,
+      "wrong_link_share": 0.04473684210526316,
+      "wrong_link_upper": 0.06635057190567943
+    },
+    {
+      "auto_accepted": 380,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 33,
+      "needs_review": 12,
+      "no_action": 899,
+      "t_high": 0.62,
+      "wrong_link_share": 0.04473684210526316,
+      "wrong_link_upper": 0.06635057190567943
+    },
+    {
+      "auto_accepted": 379,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 33,
+      "needs_review": 12,
+      "no_action": 900,
+      "t_high": 0.63,
+      "wrong_link_share": 0.04221635883905013,
+      "wrong_link_upper": 0.06341525305727096
+    },
+    {
+      "auto_accepted": 377,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 35,
+      "needs_review": 12,
+      "no_action": 902,
+      "t_high": 0.64,
+      "wrong_link_share": 0.042440318302387266,
+      "wrong_link_upper": 0.06374790920742529
+    },
+    {
+      "auto_accepted": 375,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 37,
+      "needs_review": 12,
+      "no_action": 904,
+      "t_high": 0.65,
+      "wrong_link_share": 0.042666666666666665,
+      "wrong_link_upper": 0.06408407321151538
+    },
+    {
+      "auto_accepted": 371,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 41,
+      "needs_review": 12,
+      "no_action": 908,
+      "t_high": 0.66,
+      "wrong_link_share": 0.0431266846361186,
+      "wrong_link_upper": 0.06476714905015837
+    },
+    {
+      "auto_accepted": 368,
+      "below_t_low": true,
+      "coverage": 0.9907048799380326,
+      "missed_corrections_dismissed": 44,
+      "needs_review": 12,
+      "no_action": 911,
+      "t_high": 0.67,
+      "wrong_link_share": 0.043478260869565216,
+      "wrong_link_upper": 0.0652890875652207
+    },
+    {
+      "auto_accepted": 364,
+      "below_t_low": false,
+      "coverage": 0.9883810999225406,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 15,
+      "no_action": 912,
+      "t_high": 0.68,
+      "wrong_link_share": 0.04395604395604396,
+      "wrong_link_upper": 0.06599823122422376
+    },
+    {
+      "auto_accepted": 363,
+      "below_t_low": false,
+      "coverage": 0.9876065065840434,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 16,
+      "no_action": 912,
+      "t_high": 0.69,
+      "wrong_link_share": 0.0440771349862259,
+      "wrong_link_upper": 0.06617793028615566
+    },
+    {
+      "auto_accepted": 359,
+      "below_t_low": false,
+      "coverage": 0.9845081332300543,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 20,
+      "no_action": 912,
+      "t_high": 0.7,
+      "wrong_link_share": 0.04456824512534819,
+      "wrong_link_upper": 0.06690661817969135
+    },
+    {
+      "auto_accepted": 359,
+      "below_t_low": false,
+      "coverage": 0.9845081332300543,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 20,
+      "no_action": 912,
+      "t_high": 0.71,
+      "wrong_link_share": 0.04456824512534819,
+      "wrong_link_upper": 0.06690661817969135
+    },
+    {
+      "auto_accepted": 355,
+      "below_t_low": false,
+      "coverage": 0.981409759876065,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 24,
+      "no_action": 912,
+      "t_high": 0.72,
+      "wrong_link_share": 0.04507042253521127,
+      "wrong_link_upper": 0.06765152903042723
+    },
+    {
+      "auto_accepted": 347,
+      "below_t_low": false,
+      "coverage": 0.9752130131680867,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 32,
+      "no_action": 912,
+      "t_high": 0.73,
+      "wrong_link_share": 0.043227665706051875,
+      "wrong_link_upper": 0.06578397786941723
+    },
+    {
+      "auto_accepted": 344,
+      "below_t_low": false,
+      "coverage": 0.9728892331525949,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 35,
+      "no_action": 912,
+      "t_high": 0.74,
+      "wrong_link_share": 0.0436046511627907,
+      "wrong_link_upper": 0.0663508118066053
+    },
+    {
+      "auto_accepted": 342,
+      "below_t_low": false,
+      "coverage": 0.9713400464756003,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 37,
+      "no_action": 912,
+      "t_high": 0.75,
+      "wrong_link_share": 0.043859649122807015,
+      "wrong_link_upper": 0.06673415833821492
+    },
+    {
+      "auto_accepted": 339,
+      "below_t_low": false,
+      "coverage": 0.9690162664601084,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 40,
+      "no_action": 912,
+      "t_high": 0.76,
+      "wrong_link_share": 0.04424778761061947,
+      "wrong_link_upper": 0.06731755475707633
+    },
+    {
+      "auto_accepted": 337,
+      "below_t_low": false,
+      "coverage": 0.9674670797831139,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 42,
+      "no_action": 912,
+      "t_high": 0.77,
+      "wrong_link_share": 0.04451038575667656,
+      "wrong_link_upper": 0.06771218465448364
+    },
+    {
+      "auto_accepted": 334,
+      "below_t_low": false,
+      "coverage": 0.965143299767622,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 45,
+      "no_action": 912,
+      "t_high": 0.78,
+      "wrong_link_share": 0.038922155688622756,
+      "wrong_link_upper": 0.06117060692473212
+    },
+    {
+      "auto_accepted": 333,
+      "below_t_low": false,
+      "coverage": 0.9643687064291248,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 46,
+      "no_action": 912,
+      "t_high": 0.79,
+      "wrong_link_share": 0.03903903903903904,
+      "wrong_link_upper": 0.06135215684900862
+    },
+    {
+      "auto_accepted": 331,
+      "below_t_low": false,
+      "coverage": 0.9628195197521301,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 48,
+      "no_action": 912,
+      "t_high": 0.8,
+      "wrong_link_share": 0.03927492447129909,
+      "wrong_link_upper": 0.06171850844548171
+    },
+    {
+      "auto_accepted": 328,
+      "below_t_low": false,
+      "coverage": 0.9604957397366383,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 51,
+      "no_action": 912,
+      "t_high": 0.81,
+      "wrong_link_share": 0.03353658536585366,
+      "wrong_link_upper": 0.05490060262254668
+    },
+    {
+      "auto_accepted": 325,
+      "below_t_low": false,
+      "coverage": 0.9581719597211464,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 54,
+      "no_action": 912,
+      "t_high": 0.82,
+      "wrong_link_share": 0.033846153846153845,
+      "wrong_link_upper": 0.05540169126655724
+    },
+    {
+      "auto_accepted": 325,
+      "below_t_low": false,
+      "coverage": 0.9581719597211464,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 54,
+      "no_action": 912,
+      "t_high": 0.83,
+      "wrong_link_share": 0.033846153846153845,
+      "wrong_link_upper": 0.05540169126655724
+    },
+    {
+      "auto_accepted": 320,
+      "below_t_low": false,
+      "coverage": 0.95429899302866,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 59,
+      "no_action": 912,
+      "t_high": 0.84,
+      "wrong_link_share": 0.034375,
+      "wrong_link_upper": 0.05625747695698572
+    },
+    {
+      "auto_accepted": 315,
+      "below_t_low": false,
+      "coverage": 0.9504260263361735,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 64,
+      "no_action": 912,
+      "t_high": 0.85,
+      "wrong_link_share": 0.03492063492063492,
+      "wrong_link_upper": 0.05714011211797349
+    },
+    {
+      "auto_accepted": 306,
+      "below_t_low": false,
+      "coverage": 0.9434546862896979,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 73,
+      "no_action": 912,
+      "t_high": 0.86,
+      "wrong_link_share": 0.03594771241830065,
+      "wrong_link_upper": 0.05880066592142586
+    },
+    {
+      "auto_accepted": 300,
+      "below_t_low": false,
+      "coverage": 0.9388071262587142,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 79,
+      "no_action": 912,
+      "t_high": 0.87,
+      "wrong_link_share": 0.03333333333333333,
+      "wrong_link_upper": 0.05588474051455847
+    },
+    {
+      "auto_accepted": 294,
+      "below_t_low": false,
+      "coverage": 0.9341595662277304,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 85,
+      "no_action": 912,
+      "t_high": 0.88,
+      "wrong_link_share": 0.034013605442176874,
+      "wrong_link_upper": 0.05701158570392723
+    },
+    {
+      "auto_accepted": 291,
+      "below_t_low": false,
+      "coverage": 0.9318357862122386,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 88,
+      "no_action": 912,
+      "t_high": 0.89,
+      "wrong_link_share": 0.03436426116838488,
+      "wrong_link_upper": 0.057592220331432006
+    },
+    {
+      "auto_accepted": 283,
+      "below_t_low": false,
+      "coverage": 0.9256390395042603,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 96,
+      "no_action": 912,
+      "t_high": 0.9,
+      "wrong_link_share": 0.0353356890459364,
+      "wrong_link_upper": 0.05920000472251847
+    },
+    {
+      "auto_accepted": 274,
+      "below_t_low": false,
+      "coverage": 0.9186676994577847,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 105,
+      "no_action": 912,
+      "t_high": 0.91,
+      "wrong_link_share": 0.0364963503649635,
+      "wrong_link_upper": 0.06111952345271466
+    },
+    {
+      "auto_accepted": 264,
+      "below_t_low": false,
+      "coverage": 0.9109217660728117,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 115,
+      "no_action": 912,
+      "t_high": 0.92,
+      "wrong_link_share": 0.03409090909090909,
+      "wrong_link_upper": 0.05873453315745887
+    },
+    {
+      "auto_accepted": 245,
+      "below_t_low": false,
+      "coverage": 0.8962044926413633,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 134,
+      "no_action": 912,
+      "t_high": 0.93,
+      "wrong_link_share": 0.0326530612244898,
+      "wrong_link_upper": 0.05814431169120103
+    },
+    {
+      "auto_accepted": 234,
+      "below_t_low": false,
+      "coverage": 0.8876839659178931,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 145,
+      "no_action": 912,
+      "t_high": 0.94,
+      "wrong_link_share": 0.03418803418803419,
+      "wrong_link_upper": 0.06083961651760106
+    },
+    {
+      "auto_accepted": 219,
+      "below_t_low": false,
+      "coverage": 0.8760650658404338,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 160,
+      "no_action": 912,
+      "t_high": 0.95,
+      "wrong_link_share": 0.0319634703196347,
+      "wrong_link_upper": 0.05919615768478295
+    },
+    {
+      "auto_accepted": 197,
+      "below_t_low": false,
+      "coverage": 0.8590240123934935,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 182,
+      "no_action": 912,
+      "t_high": 0.96,
+      "wrong_link_share": 0.030456852791878174,
+      "wrong_link_upper": 0.059225045837427874
+    },
+    {
+      "auto_accepted": 173,
+      "below_t_low": false,
+      "coverage": 0.8404337722695585,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 206,
+      "no_action": 912,
+      "t_high": 0.97,
+      "wrong_link_share": 0.03468208092485549,
+      "wrong_link_upper": 0.06730134128027285
+    },
+    {
+      "auto_accepted": 143,
+      "below_t_low": false,
+      "coverage": 0.8171959721146398,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 236,
+      "no_action": 912,
+      "t_high": 0.98,
+      "wrong_link_share": 0.027972027972027972,
+      "wrong_link_upper": 0.06286396251552366
+    },
+    {
+      "auto_accepted": 108,
+      "below_t_low": false,
+      "coverage": 0.7900852052672347,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 271,
+      "no_action": 912,
+      "t_high": 0.99,
+      "wrong_link_share": 0.037037037037037035,
+      "wrong_link_upper": 0.08274830705011506
+    },
+    {
+      "auto_accepted": 0,
+      "below_t_low": false,
+      "coverage": 0.7064291247095275,
+      "missed_corrections_dismissed": 45,
+      "needs_review": 379,
+      "no_action": 912,
+      "t_high": 1.0,
+      "wrong_link_share": null,
+      "wrong_link_upper": null
+    }
+  ],
+  "handweighted": {
+    "coverage": {
+      "high": 0.6097190584662111,
+      "low": 0.5498511904761905,
+      "value": 0.5809450038729667
+    },
+    "false_link_rate": {
+      "high": 0.2528604118993135,
+      "low": 0.19577308120133483,
+      "value": 0.22346368715083798
+    },
+    "n": 1291,
+    "outcome_counts": {
+      "auto_accepted": 448,
+      "needs_review": 541,
+      "no_action": 302
+    },
+    "review_load": {
+      "high": 0.45014880952380953,
+      "low": 0.3902809415337889,
+      "value": 0.4190549961270333
+    },
+    "threshold": 0.5,
+    "wrong_link_share": {
+      "high": 0.4873417721518987,
+      "low": 0.40757238307349664,
+      "value": 0.44642857142857145
+    }
+  },
+  "meta": {
+    "alpha": {
+      "status": "proposal",
+      "value": 0.02
+    },
+    "bench_file": "bench_2024_M2.jsonl",
+    "bench_sha256": "312d290fb97da3f589e2aac7b857d1ce31ca7541e74416a7de32afb001d510ca",
+    "beta": {
+      "status": "proposal",
+      "value": 0.05
+    },
+    "created_at_utc": "2026-12-02T14:43:20.331235+00:00",
+    "git_commit": "caac8206b314b0406b2723e8bdde64108193a49e",
+    "git_dirty": true,
+    "manifest_counts": {
+      "hard_negative": 499,
+      "positive": 396,
+      "presumed_negative": 396
+    },
+    "manifest_sha256": "a1aab601ce439b06e80142951b425a400889464e32a9b4510b1b5cc5a7e17807",
+    "masking": "M2",
+    "mode": null,
+    "model": null,
+    "model_file": "integrity-logreg-v1.json",
+    "model_version": "integrity-logreg-v1",
+    "n_resamples": 1000,
+    "n_rows": 1291,
+    "pairs_without_prediction": 0,
+    "positives_hidden_by_history_cap": 0,
+    "predictions_file": "bench_2024_M2__phi4-mini__v1__cascade.jsonl",
+    "prompt_version": null,
+    "run": null,
+    "seed": 20261124,
+    "split": "select",
+    "year": 2024
+  },
+  "thresholds": {
+    "alpha": 0.02,
+    "auto_accepted": null,
+    "auto_accepted_by_upper_bound": null,
+    "beta": 0.05,
+    "dismissed": {
+      "n": 912,
+      "true_correction_share": 0.049342105263157895,
+      "true_corrections": 45
+    },
+    "notes": [
+      "no threshold keeps the wrong-link share within alpha, so nothing is auto-accepted",
+      "no threshold keeps the Clopper-Pearson upper bound within alpha"
+    ],
+    "t_high": null,
+    "t_high_by_upper_bound": null,
+    "t_low": 0.6715325903353558
+  }
+}
