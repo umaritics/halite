@@ -165,7 +165,7 @@ How to read it, with its limits:
 
 ---
 
-## 6. Old against new on the same pairs (stage 2, pending)
+## 6. Old against new on the same pairs (stage 2)
 
 The stage 2 runner now scores four systems from one set of model answers, so the comparison is on identical pairs:
 
@@ -178,12 +178,83 @@ The stage 2 runner now scores four systems from one set of model answers, so the
 
 Rule baselines (section 5.2) need no model and are already measured.
 
-What is still missing, and the file each will produce:
+### 6.1 Result on 2024 (select year, masking M2, prompt v1, cascade mode)
+
+Source: `backend/integrity/bench/results/classify_2024_M2_phi4-mini_v1.json`. Run on 2 December 2026:
+- model `phi4-mini` through a local Ollama (`ollama list` ID `78fad5d182a7`);
+- clean `main` commit `e382fca`;
+- 1,291 pairs: 396 positives, 499 hard negatives, 396 presumed negatives;
+- no errors and no parse failures.
+
+The intervals are 95% bootstrap intervals clustered by new report. **This is the select year, not a test result.**
+
+| System | Precision | Recall | False-link rate (all negatives) | False links on hard negatives | False links on presumed negatives |
+| --- | --- | --- | --- | --- | --- |
+| `systems.model` (the label alone, every pair) | 33.8% [31.6, 35.8] | 83.3% [79.6, 86.8] | 72.3% [69.1, 75.5] | 71.7% [66.5, 76.2] | 73.0% [68.7, 77.0] |
+| `systems.cascade_as_deployed` (screen, then the label) | 55.0% [51.4, 58.6] | 82.8% [78.9, 86.4] | 29.9% [26.5, 33.2] | 22.0% [17.7, 26.2] | 39.9% [35.1, 44.9] |
+| `systems.deployed_end_to_end` (top candidate, screen, label) | 65.4% [61.0, 69.5] | 75.8% [71.6, 80.0] | 17.8% [15.1, 20.3] | 0.2% [0.0, 0.8] | 39.9% [35.1, 44.9] |
+| Best no-model rule, every pair (`baselines_2024_M2.json`, `same_date_containment_0.95_new_longer`) | 95.9% [93.8, 97.7] | 94.9% [92.6, 96.9] | 1.8% [1.0, 2.8] | | |
+| The same rule, top candidate only | 96.2% [93.9, 97.9] | 88.9% [85.8, 92.0] | 1.6% [0.8, 2.5] | | |
+
+The old system as staging runs it (`handweighted_v0.as_deployed`: top candidate, screen, hand-weighted score, threshold 0.50):
+
+| Outcome | Share, with interval |
+| --- | --- |
+| True corrections linked automatically | 56.6% [51.9, 61.2] |
+| True corrections sent to review | 19.7% [15.9, 23.8] |
+| True corrections dismissed | 23.7% [19.7, 27.9] |
+| False-link rate (negatives linked automatically) | 6.6% [5.0, 8.3] |
+| Hard negatives linked | 0.2% [0.0, 0.6] |
+| Presumed negatives linked | 14.6% [11.3, 18.1] |
+| Wrong among its automatic links | 20.8% [16.3, 25.6] |
+| Share of all pairs sent to review | 14.6% [12.8, 16.7] |
+
+Counts by kind (from the same file):
+- Positives: 224 linked, 78 to review, 94 dismissed.
+- Hard negatives: 1 linked, 498 no action.
+- Presumed negatives: 58 linked, 111 to review, 227 no action.
+
+**What it says, in plain words:**
+
+1. **The model's label alone is not usable as a link decision.** It calls 977 of 1,291 pairs `supersedes` or
+   `partial_supersedes`, and it links 72% of the negatives. On unannounced corrections it says "yes" to nearly
+   anything on the same aircraft.
+2. **The deployed pipeline is safer, mainly because of the parts that are not the model.**
+   - Hard negatives are almost never linked (0.2%), because staging sends only its top candidate.
+   - Presumed negatives, which are the top candidate of an unrelated report, are linked 40% of the time.
+3. **The old system as staging runs it** adds the hand-weighted score and the threshold:
+   - it links 57% of true corrections automatically and sends 20% to review;
+   - it falsely links 6.6% of negatives;
+   - one in five of its automatic links is wrong.
+4. **The no-model rule beats the model on every measure, and the intervals do not overlap.**
+   - Like for like, under the same top-candidate restriction:
+     - precision 96.2% [93.9, 97.9] against 65.4% [61.0, 69.5] for the deployed pipeline;
+     - recall 88.9% [85.8, 92.0] against 75.8% [71.6, 80.0];
+     - false-link rate 1.6% [0.8, 2.5] against 17.8% [15.1, 20.3].
+   - On every pair the rule also beats the model's label alone: precision 95.9% against 33.8%, and false-link rate
+     1.8% against 72.3%.
+   - The rule's thresholds were chosen on 2023 and 2024 (section 5.2), so this is a select-year comparison.
+     2025 decides it.
+5. **So the answer on 2024 is that a 3.8B model's label does not beat simple text rules on this operator's
+   corrections.** This is a valid answer to the research question (guide section 4.6). Whether the label still adds
+   anything as one feature among others is what the ablation in WP-A3 measures, once the 2023 run exists.
+
+Limits:
+- one operator (`AALA`);
+- presumed negatives are presumed; the 50-row hand check estimates their label noise;
+- 2023 and 2024 only;
+- one prompt (v1).
+
+The v2 prompt run on 2024 follows. 30 errors of the deployed pipeline (15 missed corrections, 15 false links, by
+seeded draw) are in `backend/data/processed/integrity_bench/model_errors_2024_M2_v1.csv` (git-ignored) for
+Shahmeer to read.
+
+### 6.2 What is still missing
+
+The file each will produce:
 
 | Comparison | Needs | File |
 | --- | --- | --- |
-| Old system on unannounced corrections: links, review load, false-link rate | `phi4-mini` on 2024 | `classify_2024_M2_phi4-mini_v1.json` |
-| Model against the best rule | the same run | the same file and `baselines_2024_M2.json` |
 | Prompt v1 against the draft for unannounced corrections | a second run with `--prompt v2-unannounced` | `classify_2024_M2_phi4-mini_v2-unannounced.json` |
 | Fitted confidence against the hand-weighted score (calibration error, Brier score) | WP-A3 | `calibration_models` row and results file |
 | Features only, model only, both (ablation) | WP-A3 | results file |

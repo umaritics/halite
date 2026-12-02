@@ -14,7 +14,7 @@ Newest first. Status: `accepted` | `proposed` | `superseded`.
 | --- | --- | --- | --- |
 | [DEC-20261202-integrity-calibration](DEC-20261202-integrity-calibration.md) | Fitted confidence, risk-bounded policy, dry-run re-triage (code; not wired to the engine; candidate_rank left out as a proposal) | proposed | Shahmeer |
 | [DEC-20261201-b6-fit-collapses-to-bm25](DEC-20261201-b6-fit-collapses-to-bm25.md) | B6 2024 fit → pure BM25; keep B5 RRF as best hybrid on 2025 | accepted | Umar |
-| [DEC-20261124-integrity-masked-benchmark](DEC-20261124-integrity-masked-benchmark.md) | Citation-masked benchmark (M1 and M2 built, 2025 locked); stage 1 on 2023 and 2024; no model run yet | partly accepted / proposals pending | Shahmeer |
+| [DEC-20261124-integrity-masked-benchmark](DEC-20261124-integrity-masked-benchmark.md) | Citation-masked benchmark (M1 and M2 built, 2025 locked); stage 1 on 2023 and 2024; stage 2 on 2024 (phi4-mini, v1): the no-model rule beats the model | partly accepted / proposals pending | Shahmeer |
 | [DEC-20261124-integrity-foundation](DEC-20261124-integrity-foundation.md) | Record Integrity foundation: rule-linked citations, link-based validity, one writer | accepted | Shahmeer |
 | [DEC-20261124-frontend-shell](DEC-20261124-frontend-shell.md) | Frontend shell renders from feature manifests on a shared UI kit | accepted | Shahmeer |
 | [DEC-20261122-bounded-runtime-prose](DEC-20261122-bounded-runtime-prose.md) | Bound CPU explanation requests while preserving complete saved evidence | prepared / hosted and live acceptance pending | Usman |
