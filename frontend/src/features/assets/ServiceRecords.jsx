@@ -147,23 +147,44 @@ export default function ServiceRecords() {
         />
       </div>
 
-      <div className="grid gap-3 border-b border-theme px-6 py-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
-        <select aria-label="Aircraft" className="halite-input" value={searchParams.get('asset') || ''} onChange={(e) => setFilter('asset', e.target.value)}>
-          <option value="">All aircraft</option>
-          {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.tail_number}</option>)}
-        </select>
-        <DebouncedInput aria-label="Search records" className="halite-input" placeholder="Search fleet…" value={searchParams.get('q') || ''} onCommit={(value) => setFilter('q', value)} />
-        <select aria-label="Status" className="halite-input" value={searchParams.get('status') || ''} onChange={(e) => setFilter('status', e.target.value)}>
-          <option value="">All statuses</option>
-          {['unscored', 'no_action', 'auto_accepted', 'needs_review', 'accepted', 'rejected', 'superseded'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-        </select>
-        <select aria-label="Analysis state" className="halite-input" value={searchParams.get('analysis_state') || ''} onChange={(e) => setFilter('analysis_state', e.target.value)}>
-          <option value="">All analysis states</option>
-          {['unscored', 'scored', 'needs_review', 'reviewed'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-        </select>
-        <DebouncedInput aria-label="Component" className="halite-input" placeholder="Component" value={searchParams.get('part') || ''} onCommit={(value) => setFilter('part', value)} />
-        <input aria-label="Date from" type="date" className="halite-input" value={searchParams.get('date_from') || ''} onChange={(e) => setFilter('date_from', e.target.value)} />
-        <input aria-label="Date to" type="date" className="halite-input" value={searchParams.get('date_to') || ''} onChange={(e) => setFilter('date_to', e.target.value)} />
+      <div className="grid gap-3 border-b border-theme px-6 py-3.5 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+        <div>
+          <label htmlFor="sr-asset" className="halite-label">Aircraft</label>
+          <select id="sr-asset" aria-label="Aircraft" className="halite-input" value={searchParams.get('asset') || ''} onChange={(e) => setFilter('asset', e.target.value)}>
+            <option value="">All aircraft</option>
+            {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.tail_number}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="sr-query" className="halite-label">Search</label>
+          <DebouncedInput id="sr-query" aria-label="Search records" className="halite-input" placeholder="Search fleet…" value={searchParams.get('q') || ''} onCommit={(value) => setFilter('q', value)} />
+        </div>
+        <div>
+          <label htmlFor="sr-status" className="halite-label">Status</label>
+          <select id="sr-status" aria-label="Status" className="halite-input" value={searchParams.get('status') || ''} onChange={(e) => setFilter('status', e.target.value)}>
+            <option value="">All statuses</option>
+            {['unscored', 'no_action', 'auto_accepted', 'needs_review', 'accepted', 'rejected', 'superseded'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="sr-analysis" className="halite-label">Analysis state</label>
+          <select id="sr-analysis" aria-label="Analysis state" className="halite-input" value={searchParams.get('analysis_state') || ''} onChange={(e) => setFilter('analysis_state', e.target.value)}>
+            <option value="">All analysis states</option>
+            {['unscored', 'scored', 'needs_review', 'reviewed'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="sr-part" className="halite-label">Component</label>
+          <DebouncedInput id="sr-part" aria-label="Component" className="halite-input" placeholder="Component" value={searchParams.get('part') || ''} onCommit={(value) => setFilter('part', value)} />
+        </div>
+        <div>
+          <label htmlFor="sr-from" className="halite-label">Date from</label>
+          <input id="sr-from" aria-label="Date from" type="date" className="halite-input" value={searchParams.get('date_from') || ''} onChange={(e) => setFilter('date_from', e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="sr-to" className="halite-label">Date to</label>
+          <input id="sr-to" aria-label="Date to" type="date" className="halite-input" value={searchParams.get('date_to') || ''} onChange={(e) => setFilter('date_to', e.target.value)} />
+        </div>
       </div>
 
       {assetsError && <div role="status" className="px-6 py-2 text-sm text-amber-400">Aircraft filter unavailable: {assetsError.message}</div>}

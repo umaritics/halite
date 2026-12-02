@@ -82,41 +82,41 @@ export default function MaintenanceIngest() {
             Submit a new service record for immediate conflict resolution.
           </p>
 
-          <form onSubmit={handleSingleRecordSubmit} className="space-y-4">
+          <form onSubmit={handleSingleRecordSubmit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="form-tail" className="font-sans text-sm text-secondary">Tail Number</label>
-                <input id="form-tail" required className="halite-input mt-1 w-full" value={form.tailNumber} onChange={e => setForm({...form, tailNumber: e.target.value})} placeholder="e.g. 508AE" />
+                <label htmlFor="form-tail" className="halite-label">Tail Number</label>
+                <input id="form-tail" required className="halite-input" value={form.tailNumber} onChange={e => setForm({...form, tailNumber: e.target.value})} placeholder="e.g. 508AE" />
               </div>
               <div>
-                <label htmlFor="form-date" className="font-sans text-sm text-secondary">Date</label>
-                <input id="form-date" required type="date" className="halite-input mt-1 w-full" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
+                <label htmlFor="form-date" className="halite-label">Date</label>
+                <input id="form-date" required type="date" className="halite-input" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="form-part" className="font-sans text-sm text-secondary">Part Name</label>
-                <input id="form-part" required className="halite-input mt-1 w-full" value={form.partName} onChange={e => setForm({...form, partName: e.target.value})} />
+                <label htmlFor="form-part" className="halite-label">Part Name</label>
+                <input id="form-part" required className="halite-input" value={form.partName} onChange={e => setForm({...form, partName: e.target.value})} placeholder="e.g. PROXIMITY SENSOR" />
               </div>
               <div>
-                <label htmlFor="form-condition" className="font-sans text-sm text-secondary">Condition</label>
-                <input id="form-condition" className="halite-input mt-1 w-full" value={form.condition} onChange={e => setForm({...form, condition: e.target.value})} />
+                <label htmlFor="form-condition" className="halite-label">Condition</label>
+                <input id="form-condition" className="halite-input" value={form.condition} onChange={e => setForm({...form, condition: e.target.value})} placeholder="e.g. INOPERATIVE" />
               </div>
               <div>
-                <label htmlFor="form-location" className="font-sans text-sm text-secondary">Location</label>
-                <input id="form-location" className="halite-input mt-1 w-full" value={form.location} onChange={e => setForm({...form, location: e.target.value})} />
+                <label htmlFor="form-location" className="halite-label">Location</label>
+                <input id="form-location" className="halite-input" value={form.location} onChange={e => setForm({...form, location: e.target.value})} placeholder="e.g. ZONE 200" />
               </div>
             </div>
 
-            <div>
-              <label htmlFor="form-jasc" className="font-sans text-sm text-secondary">JASC Code</label>
-              <input id="form-jasc" className="halite-input mt-1 w-full" value={form.jasc} onChange={e => setForm({...form, jasc: e.target.value})} />
+            <div className="sm:max-w-xs">
+              <label htmlFor="form-jasc" className="halite-label">JASC Code</label>
+              <input id="form-jasc" className="halite-input font-mono" value={form.jasc} onChange={e => setForm({...form, jasc: e.target.value})} placeholder="e.g. 3230" />
             </div>
 
             <div>
-              <label htmlFor="form-text" className="font-sans text-sm text-secondary">Discrepancy Text</label>
-              <textarea id="form-text" required rows={3} className="halite-input mt-1 w-full" value={form.discrepancy} onChange={e => setForm({...form, discrepancy: e.target.value})}></textarea>
+              <label htmlFor="form-text" className="halite-label">Discrepancy Text</label>
+              <textarea id="form-text" required rows={3} className="halite-input" value={form.discrepancy} onChange={e => setForm({...form, discrepancy: e.target.value})} placeholder="Describe the reported discrepancy and corrective action…"></textarea>
             </div>
 
             <Button type="submit" loading={formSubmitting}>

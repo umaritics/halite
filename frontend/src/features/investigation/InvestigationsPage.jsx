@@ -83,12 +83,18 @@ function InvestigationList({ user, status, mine }) {
     <form onSubmit={start} className="halite-card min-w-0 p-5">
       <h2 className="font-brand text-lg text-primary">Start an investigation</h2>
       <fieldset disabled={creating} className="mt-4 space-y-4">
-        <label className="block text-sm text-primary">Investigation title (optional)<input className="halite-input mt-1" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
-        <label className="block text-sm text-primary">Aircraft<select aria-label="Aircraft" className="halite-input mt-1" value={asset} onChange={e => setAsset(e.target.value)}>
-          <option value="">All fleet</option>{assets.map(item => <option key={item.id} value={item.id}>{item.tail_number}</option>)}
-        </select></label>
+        <div>
+          <label htmlFor="inv-title" className="halite-label">Investigation title (optional)</label>
+          <input id="inv-title" className="halite-input" maxLength={160} placeholder="e.g. Nose gear sensor fault" value={title} onChange={e => setTitle(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="inv-aircraft" className="halite-label">Aircraft</label>
+          <select id="inv-aircraft" aria-label="Aircraft" className="halite-input" value={asset} onChange={e => setAsset(e.target.value)}>
+            <option value="">All fleet</option>{assets.map(item => <option key={item.id} value={item.id}>{item.tail_number}</option>)}
+          </select>
+        </div>
         {assetError && <p role="status" className="text-sm text-secondary">Aircraft options could not be loaded. You can still start a fleet-wide investigation.</p>}
-        <button className="halite-btn-primary disabled:opacity-50" disabled={creating}>{creating ? 'Creating…' : 'Create investigation'}</button>
+        <button className="halite-btn-primary w-full disabled:opacity-50" disabled={creating}>{creating ? 'Creating…' : 'Create investigation'}</button>
       </fieldset>
       <p className="mt-3 text-xs text-secondary">Saved to your account. Your organisation’s supervisors can read your investigations.</p>
     </form>
@@ -104,11 +110,14 @@ export default function InvestigationsPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader title="Investigations" description="Resume your work, review the evidence, and record what was found."><Link to="/app/investigations/experiments" className="halite-btn-outline">How Halite decides</Link><Link to="/app/investigations/quick" className="halite-btn-outline">Quick diagnosis</Link></PageHeader>
       <div className="flex flex-wrap items-end gap-4">
-        <label className="text-sm text-primary">Status<select aria-label="Status" className="halite-input mt-1" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">All statuses</option><option value="open">Open</option><option value="closed">Closed</option>
-        </select></label>
-        {['supervisor', 'admin'].includes(user.role) && <label className="flex items-center gap-2 pb-3 text-sm text-primary">
-          <input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} />Only my investigations
+        <div className="w-48">
+          <label htmlFor="inv-status-filter" className="halite-label">Status</label>
+          <select id="inv-status-filter" aria-label="Status" className="halite-input" value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">All statuses</option><option value="open">Open</option><option value="closed">Closed</option>
+          </select>
+        </div>
+        {['supervisor', 'admin'].includes(user.role) && <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-primary">
+          <input type="checkbox" className="halite-checkbox" checked={mine} onChange={e => setMine(e.target.checked)} />Only my investigations
         </label>}
       </div>
       <InvestigationList key={`${user.id}:${user.organization_id}:${status}:${mine}`} user={user} status={status} mine={mine} />

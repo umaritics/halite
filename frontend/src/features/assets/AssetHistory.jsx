@@ -6,8 +6,10 @@ import ConfidenceBar from '../../components/ConfidenceBar';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { formatDate, dateValue } from '../../utils/format';
 import { describeLoadError } from '../../utils/loadError';
-import { EmptyState, ErrorCard, Skeleton } from '../../components/ui';
+import { EmptyState, ErrorCard, Pagination, Skeleton } from '../../components/ui';
 import ThemeToggle from '../../components/ThemeToggle';
+
+const HISTORY_PAGE_SIZE = 20;
 
 // A record deep link looks like /app/asset-history/<asset>#<record_id>. The page
 // scrolls to that record and marks it, so "open the cited record" lands on the
@@ -48,6 +50,7 @@ export default function AssetHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,6 +76,24 @@ export default function AssetHistory() {
 
   const linkedFound = Boolean(linkedRecordId) && records.some(r => r.record_id === linkedRecordId);
 
+  useEffect(() => {
+    if (!linkedFound) {
+      setPage(1);
+      return;
+    }
+    const idx = records.findIndex(r => r.record_id === linkedRecordId);
+    if (idx >= 0) {
+      setPage(Math.floor(idx / HISTORY_PAGE_SIZE) + 1);
+    }
+  }, [linkedFound, linkedRecordId, records]);
+
+  const totalPages = Math.max(1, Math.ceil(records.length / HISTORY_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = useMemo(
+    () => records.slice((safePage - 1) * HISTORY_PAGE_SIZE, safePage * HISTORY_PAGE_SIZE),
+    [records, safePage],
+  );
+
   // Wait for loading to finish: while the skeleton is showing the cards are not in the DOM yet.
   useEffect(() => {
     if (loading || !linkedFound) return;
@@ -81,7 +102,7 @@ export default function AssetHistory() {
       // Instant jump: on a long history a smooth scroll is slow and can be caught mid-animation.
       el.scrollIntoView({ block: 'center' });
     }
-  }, [loading, linkedFound, linkedRecordId]);
+  }, [loading, linkedFound, linkedRecordId, safePage]);
 
   if (loading) {
     return (
@@ -153,14 +174,15 @@ export default function AssetHistory() {
       )}
 
       <div className="flex-1 overflow-y-auto p-6 relative">
-        <div className="absolute left-10 top-6 bottom-6 w-[2px] bg-accent/20 hidden sm:block"></div>
-        <div className="space-y-6">
-          {records.map((rec) => {
+        <div className="relative">
+          <div className="absolute left-4 top-0 bottom-0 w-[2px] bg-accent/20 hidden sm:block"></div>
+          <div className="space-y-6">
+            {pagedRecords.map((rec) => {
             const isSuperseded = rec.status === 'superseded';
             const isLinked = linkedFound && rec.record_id === linkedRecordId;
             return (
               <div key={rec.id || rec.record_id} className="relative flex items-start gap-4 sm:pl-12">
-                <div className="absolute left-9 -ml-[5px] mt-1.5 h-[10px] w-[10px] rounded-full bg-accent ring-4 ring-page hidden sm:block"></div>
+                <div className="absolute left-3 -ml-[5px] mt-1.5 h-[10px] w-[10px] rounded-full bg-accent ring-4 ring-page hidden sm:block"></div>
                 <div
                   id={`record-${rec.record_id}`}
                   data-linked={isLinked ? 'true' : undefined}
@@ -224,6 +246,16 @@ export default function AssetHistory() {
               </div>
             );
           })}
+          </div>
+        </div>
+        <div className="mt-6">
+          <Pagination
+            page={safePage}
+            pageSize={HISTORY_PAGE_SIZE}
+            total={records.length}
+            onPageChange={setPage}
+            itemLabel="records"
+          />
         </div>
       </div>
     </div>

@@ -8,3 +8,4 @@ export { default as Skeleton } from './Skeleton';
 export { default as Badge } from './Badge';
 export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as ErrorBoundary } from './ErrorBoundary';
+export { default as Pagination } from './Pagination';

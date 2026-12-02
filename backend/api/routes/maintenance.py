@@ -433,6 +433,17 @@ def review_queue(graph_repo=Depends(get_graph_repo)):
     return records
 
 
+@router.get("/review-queue/count")
+def review_queue_count(graph_repo=Depends(get_graph_repo)):
+    """Fast count of needs_review records for the sidebar badge (no node payloads)."""
+    count = (
+        graph_repo.count_needs_review()
+        if hasattr(graph_repo, "count_needs_review")
+        else len(graph_repo.list_service_records(status="needs_review"))
+    )
+    return {"count": count}
+
+
 @router.get("/analysis/status")
 def analysis_status(graph_repo=Depends(get_graph_repo)):
     """Return live conflict-analysis coverage from stored record metadata."""

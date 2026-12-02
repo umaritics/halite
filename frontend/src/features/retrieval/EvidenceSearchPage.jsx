@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { formatDate } from '../../utils/format';
 import { describeLoadError } from '../../utils/loadError';
 import { retrievalAPI } from './api';
+
+const SEARCH_PAGE_SIZE = 10;
 
 const MODES = [
   { id: 'mid_heuristic', label: 'Heuristic (B1)', hint: 'Live graph history + fleet lexical' },
@@ -56,6 +58,7 @@ export default function EvidenceSearchPage() {
   const [partFilter, setPartFilter] = useState('');
 
   const [submittedQuery, setSubmittedQuery] = useState('');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
@@ -99,9 +102,10 @@ export default function EvidenceSearchPage() {
           query: trimmed,
           asset_id: assetId || undefined,
           mode: targetMode,
-          k: 20,
+          k: 50,
           ...(Object.keys(filters).length ? { filters } : {}),
         });
+        setPage(1);
         setResult(data);
       } catch (err) {
         setError(describeLoadError(err).message);
@@ -136,6 +140,13 @@ export default function EvidenceSearchPage() {
     if (scopeFilter === 'all') return raw;
     return raw.filter((h) => h.scope === scopeFilter);
   }, [result, scopeFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(hits.length / SEARCH_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedHits = useMemo(
+    () => hits.slice((safePage - 1) * SEARCH_PAGE_SIZE, safePage * SEARCH_PAGE_SIZE),
+    [hits, safePage],
+  );
 
   const hypotheses = result?.hypotheses || [];
   const maxHypScore = useMemo(
@@ -356,7 +367,7 @@ export default function EvidenceSearchPage() {
               />
             ) : (
               <section className="space-y-3" aria-label="Evidence results">
-                {hits.map((hit) => {
+                {pagedHits.map((hit) => {
                   const uuid = resolveAssetUuid(hit);
                   const historyHref = uuid
                     ? `/app/asset-history/${encodeURIComponent(uuid)}#${encodeURIComponent(hit.record_id)}`
@@ -442,6 +453,13 @@ export default function EvidenceSearchPage() {
                     </article>
                   );
                 })}
+                <Pagination
+                  page={safePage}
+                  pageSize={SEARCH_PAGE_SIZE}
+                  total={hits.length}
+                  onPageChange={setPage}
+                  itemLabel="evidence records"
+                />
               </section>
             )}
           </div>

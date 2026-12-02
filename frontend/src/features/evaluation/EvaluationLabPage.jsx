@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, ErrorBar, Tooltip, XAxis, YAxis } from 'recharts';
-import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { RESEARCH_COLOURS, percentage } from '../../components/ui/ResearchChart';
 import { formatDate } from '../../utils/format';
 import { describeLoadError } from '../../utils/loadError';
 import { evaluationAPI } from './api';
+
+const ARTIFACTS_PAGE_SIZE = 12;
 
 const METRICS = [
   { id: 'top1_accuracy', label: 'Top-1 accuracy' },
@@ -424,6 +426,7 @@ function CaseReplayPanel({ pairsState }) {
 export default function EvaluationLabPage() {
   const [split, setSplit] = useState('test');
   const [metric, setMetric] = useState('top1_accuracy');
+  const [artifactPage, setArtifactPage] = useState(1);
   const [state, setState] = useState({ loading: true, error: null, overview: null });
   const [pairsState, setPairsState] = useState({ available: false, source: null, pairs: [] });
   const [attempt, setAttempt] = useState(0);
@@ -657,12 +660,21 @@ export default function EvaluationLabPage() {
                 Committed artifact files ({(overview.artifacts || []).length})
               </summary>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 font-mono text-xs">
-                {(overview.artifacts || []).map((a) => (
+                {(overview.artifacts || [])
+                  .slice((artifactPage - 1) * ARTIFACTS_PAGE_SIZE, artifactPage * ARTIFACTS_PAGE_SIZE)
+                  .map((a) => (
                   <li key={a.path} className="rounded border border-theme px-3 py-2 text-primary">
                     {a.path}
                   </li>
                 ))}
               </ul>
+              <Pagination
+                page={artifactPage}
+                pageSize={ARTIFACTS_PAGE_SIZE}
+                total={(overview.artifacts || []).length}
+                onPageChange={setArtifactPage}
+                itemLabel="artifact files"
+              />
             </details>
           </>
         )}

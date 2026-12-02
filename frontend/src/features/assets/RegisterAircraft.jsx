@@ -63,19 +63,19 @@ export default function RegisterAircraft({ onRegistered }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Register aircraft" className="halite-card space-y-3 p-4">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <label className="text-xs text-secondary">Tail number (required)
-          <input className="halite-input mt-1 w-full" value={form.tail_number} onChange={set('tail_number')} />
+    <form onSubmit={submit} noValidate aria-label="Register aircraft" className="halite-card space-y-4 p-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <label className="halite-label">Tail number (required)
+          <input className="halite-input mt-1.5 font-mono uppercase" placeholder="e.g. N813SK" value={form.tail_number} onChange={set('tail_number')} />
         </label>
-        <label className="text-xs text-secondary">Make
-          <input className="halite-input mt-1 w-full" value={form.make} onChange={set('make')} />
+        <label className="halite-label">Make
+          <input className="halite-input mt-1.5" placeholder="e.g. BOEING" value={form.make} onChange={set('make')} />
         </label>
-        <label className="text-xs text-secondary">Model
-          <input className="halite-input mt-1 w-full" value={form.model} onChange={set('model')} />
+        <label className="halite-label">Model
+          <input className="halite-input mt-1.5" placeholder="e.g. 737-823" value={form.model} onChange={set('model')} />
         </label>
-        <label className="text-xs text-secondary">Serial number
-          <input className="halite-input mt-1 w-full" value={form.serial_number} onChange={set('serial_number')} />
+        <label className="halite-label">Serial number
+          <input className="halite-input mt-1.5 font-mono" placeholder="e.g. 31079" value={form.serial_number} onChange={set('serial_number')} />
         </label>
       </div>
       {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}

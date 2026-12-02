@@ -53,7 +53,9 @@ JWT client into a new window; a blocked pop-up/fetch failure is actionable.
 Retrieval, integrity and session summaries load independently with allSettled.
 A failed widget is hidden; all-widget failure is an explicit error with retry.
 Empty statistics are labelled absent, never invented as zero. Recent session
-loading/errors/empty states are independent of summary loading.
+loading/errors/empty states are independent of summary loading. `HomePage` adapts
+quick actions, widget order and secondary panels by `user.role` (`technician`,
+`supervisor`, `admin`) without inventing missing metrics.
 
 ## Registration and verification
 

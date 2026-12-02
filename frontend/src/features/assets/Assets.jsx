@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { maintenanceAPI } from '../../api/client';
 import { describeLoadError } from '../../utils/loadError';
-import { EmptyState, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import RegisterAircraft from './RegisterAircraft';
+
+const ASSETS_PAGE_SIZE = 18;
 
 function visibleAssets(assets, search, sort) {
   const needle = search.toLowerCase();
@@ -65,6 +67,7 @@ export default function Assets() {
   const [assets, setAssets] = useState([]);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('count'); // count or tail
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -93,6 +96,15 @@ export default function Assets() {
   }, [attempt]);
 
   const filtered = useMemo(() => visibleAssets(assets, search, sort), [assets, search, sort]);
+  useEffect(() => {
+    setPage(1);
+  }, [search, sort]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ASSETS_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(
+    () => filtered.slice((safePage - 1) * ASSETS_PAGE_SIZE, safePage * ASSETS_PAGE_SIZE),
+    [filtered, safePage],
+  );
 
   let body;
   if (loading) {
@@ -110,7 +122,18 @@ export default function Assets() {
       />
     );
   } else {
-    body = <AssetList assets={assets} filtered={filtered} search={search} />;
+    body = (
+      <div className="space-y-5">
+        <AssetList assets={assets} filtered={paged} search={search} />
+        <Pagination
+          page={safePage}
+          pageSize={ASSETS_PAGE_SIZE}
+          total={filtered.length}
+          onPageChange={setPage}
+          itemLabel="aircraft"
+        />
+      </div>
+    );
   }
 
   return (
@@ -122,24 +145,32 @@ export default function Assets() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-theme px-6 py-3">
-        <input
-          type="text"
-          aria-label="Search assets by tail number"
-          placeholder="Search by tail number..."
-          className="halite-input w-full sm:w-[320px]"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-          aria-label="Sort assets"
-          className="halite-input"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="count">Sort by Record Count</option>
-          <option value="tail">Sort by Tail Number</option>
-        </select>
+      <div className="flex flex-wrap items-end gap-4 border-b border-theme px-6 py-3.5">
+        <div className="w-full sm:w-80">
+          <label htmlFor="assets-search" className="halite-label">Search aircraft</label>
+          <input
+            id="assets-search"
+            type="text"
+            aria-label="Search assets by tail number"
+            placeholder="Search by tail number..."
+            className="halite-input"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="w-full sm:w-56">
+          <label htmlFor="assets-sort" className="halite-label">Sort order</label>
+          <select
+            id="assets-sort"
+            aria-label="Sort assets"
+            className="halite-input"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="count">Sort by Record Count</option>
+            <option value="tail">Sort by Tail Number</option>
+          </select>
+        </div>
       </div>
 
       {hasRole('supervisor', 'admin') && (

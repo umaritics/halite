@@ -200,4 +200,40 @@ class IntegrityMixin:
             return None
         return self._update_node(node_id, updates)
 
+    def count_needs_review(self) -> int:
+        return sum(1 for r in self._find_nodes("ServiceRecord") if r.get("status") == "needs_review")
+
+    def integrity_summary_groups(self) -> list[dict]:
+        from collections import Counter
+
+        counts: Counter[tuple] = Counter()
+        for record in self._find_nodes("ServiceRecord"):
+            key = (
+                record.get("status"),
+                record.get("status_before_superseded"),
+                record.get("analysis_state"),
+                record.get("analysis_method"),
+            )
+            counts[key] += 1
+        return [
+            {
+                "status": k[0],
+                "status_before_superseded": k[1],
+                "analysis_state": k[2],
+                "analysis_method": k[3],
+                "n": n,
+            }
+            for k, n in counts.items()
+        ]
+
+    def list_awaiting_review_records(self) -> list[dict]:
+        out = []
+        for record in self._find_nodes("ServiceRecord"):
+            if (
+                record.get("analysis_state") == "needs_review"
+                and record.get("status") in ("needs_review", "auto_accepted")
+            ):
+                out.append(self._maintenance_record_view(record))
+        return out
+
 

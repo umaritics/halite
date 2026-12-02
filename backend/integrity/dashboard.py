@@ -233,17 +233,25 @@ def _hint(policy: dict | None) -> str | None:
 def summary(graph_repo) -> dict:
     """Contract 4.6 shape. Outcomes are read the way the re-triage reads them, so the two always agree."""
     awaiting = citation = automatic = decided = 0
-    for record in _all_records(graph_repo):
-        if apply.is_human_decided(record):
-            decided += 1
+    groups = (
+        graph_repo.integrity_summary_groups()
+        if hasattr(graph_repo, "integrity_summary_groups")
+        else [{**record, "n": 1} for record in _all_records(graph_repo)]
+    )
+    for row in groups:
+        n = int(row.get("n") or 0)
+        if not n:
             continue
-        if _awaiting(record):
-            awaiting += 1
-        outcome = _before(record)
+        if apply.is_human_decided(row):
+            decided += n
+            continue
+        if _awaiting(row):
+            awaiting += n
+        outcome = _before(row)
         if outcome == "explicit_links":
-            citation += 1
+            citation += n
         elif outcome == "auto_accepted":
-            automatic += 1
+            automatic += n
     stat = {"label": "Awaiting review", "value": awaiting}
     hint = _hint(latest_policy())
     if hint:
@@ -330,7 +338,12 @@ def _stored_prior_id(graph_repo, record: dict) -> str:
 def queue_page(graph_repo, *, cursor: str | None, limit: int) -> dict:
     """One page of the records awaiting review, most uncertain first."""
     after = decode_cursor(cursor)
-    waiting = sorted((r for r in _all_records(graph_repo) if _awaiting(r)), key=_priority)
+    candidates = (
+        graph_repo.list_awaiting_review_records()
+        if hasattr(graph_repo, "list_awaiting_review_records")
+        else _all_records(graph_repo)
+    )
+    waiting = sorted((r for r in candidates if _awaiting(r)), key=_priority)
     total = len(waiting)
     start = 0 if after is None else bisect.bisect_right([_priority(r) for r in waiting], after)
     page = waiting[start:start + limit]

@@ -40,23 +40,23 @@ export default function CorpusIngestPanel() {
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="ingest-path" className="font-sans text-sm text-secondary">CSV Path</label>
+          <label htmlFor="ingest-path" className="halite-label">CSV Path</label>
           <input
             id="ingest-path"
             value={path}
             onChange={(e) => setPath(e.target.value)}
-            className="halite-input mt-1 w-full"
+            className="halite-input font-mono text-xs"
             placeholder="data/processed/sdr_poc_corpus.csv"
           />
         </div>
         <div>
-          <label htmlFor="ingest-limit" className="font-sans text-sm text-secondary">Row Limit (Optional)</label>
+          <label htmlFor="ingest-limit" className="halite-label">Row Limit (Optional)</label>
           <input
             id="ingest-limit"
             type="number"
             value={limit}
             onChange={(e) => setLimit(e.target.value)}
-            className="halite-input mt-1 w-full"
+            className="halite-input"
             placeholder="e.g. 150"
           />
         </div>

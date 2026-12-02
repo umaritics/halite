@@ -4,7 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import { formatDate, formatDateTime } from '../../utils/format';
 import { formatDetail } from '../../utils/diagnostics';
 import { describeLoadError } from '../../utils/loadError';
-import { Button, ConfirmDialog, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { Button, ConfirmDialog, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
+
+const TEAM_PAGE_SIZE = 10;
 
 const ROLES = [
   { value: 'technician', label: 'Technician' },
@@ -63,6 +65,8 @@ export default function TeamAccess() {
   // The change waiting for confirmation: { kind: 'role' | 'deactivate' | 'reactivate' | 'revoke', ... }
   const [pending, setPending] = useState(null);
   const [confirming, setConfirming] = useState(false);
+  const [membersPage, setMembersPage] = useState(1);
+  const [auditPage, setAuditPage] = useState(1);
 
   const loadPeople = useCallback(async () => {
     setLoadError(null);
@@ -222,37 +226,49 @@ export default function TeamAccess() {
             Generates a single-use 72-hour activation link. Public self-registration is disabled.
           </p>
 
-          <form onSubmit={handleCreateInvite} className="mt-4 grid gap-3 sm:grid-cols-[1.2fr_1fr_0.8fr_auto]">
-            <input
-              type="email"
-              required
-              placeholder="Work email"
-              aria-label="Invite email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              className="halite-input"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Full name"
-              aria-label="Invite full name"
-              value={inviteName}
-              onChange={(e) => setInviteName(e.target.value)}
-              className="halite-input"
-            />
-            <select
-              aria-label="Invite role"
-              value={inviteRole}
-              onChange={(e) => setInviteRole(e.target.value)}
-              className="halite-input"
-            >
-              {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
+          <form onSubmit={handleCreateInvite} className="mt-4 grid items-end gap-3 sm:grid-cols-[1.2fr_1fr_0.8fr_auto]">
+            <div>
+              <label htmlFor="invite-email" className="halite-label">Work email</label>
+              <input
+                id="invite-email"
+                type="email"
+                required
+                placeholder="name@organization.pk"
+                aria-label="Invite email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                className="halite-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="invite-full-name" className="halite-label">Full name</label>
+              <input
+                id="invite-full-name"
+                type="text"
+                required
+                placeholder="Full name"
+                aria-label="Invite full name"
+                value={inviteName}
+                onChange={(e) => setInviteName(e.target.value)}
+                className="halite-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="invite-role" className="halite-label">Role</label>
+              <select
+                id="invite-role"
+                aria-label="Invite role"
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value)}
+                className="halite-input"
+              >
+                {ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <Button type="submit" disabled={creatingInvite} className="whitespace-nowrap">
               {creatingInvite ? 'Issuing…' : 'Create invite'}
             </Button>
@@ -310,7 +326,9 @@ export default function TeamAccess() {
             </div>
           ) : (
             <div className="mt-4 divide-y divide-border-dark/40">
-              {users.map((member) => {
+              {users
+                .slice((membersPage - 1) * TEAM_PAGE_SIZE, membersPage * TEAM_PAGE_SIZE)
+                .map((member) => {
                 const isSelf = member.id === currentUser?.id;
                 return (
                   <div
@@ -341,7 +359,7 @@ export default function TeamAccess() {
                         value={member.role}
                         disabled={isSelf}
                         onChange={(e) => askRoleChange(member, e.target.value)}
-                        className="halite-input w-36 py-1.5 text-xs disabled:opacity-60"
+                        className="halite-input w-40 py-1.5 text-xs disabled:opacity-60"
                       >
                         {ROLES.map((r) => (
                           <option key={r.value} value={r.value}>
@@ -362,6 +380,13 @@ export default function TeamAccess() {
                   </div>
                 );
               })}
+              <Pagination
+                page={membersPage}
+                pageSize={TEAM_PAGE_SIZE}
+                total={users.length}
+                onPageChange={setMembersPage}
+                itemLabel="members"
+              />
             </div>
           )}
         </section>
@@ -394,7 +419,9 @@ export default function TeamAccess() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-dark/30">
-                  {auditEvents.map((ev) => (
+                  {auditEvents
+                    .slice((auditPage - 1) * TEAM_PAGE_SIZE, auditPage * TEAM_PAGE_SIZE)
+                    .map((ev) => (
                     <tr key={ev.id}>
                       <td className="py-2 pr-3 font-mono text-secondary whitespace-nowrap">
                         {formatDateTime(ev.created_at)}
@@ -414,6 +441,13 @@ export default function TeamAccess() {
                   ))}
                 </tbody>
               </table>
+              <Pagination
+                page={auditPage}
+                pageSize={TEAM_PAGE_SIZE}
+                total={auditEvents.length}
+                onPageChange={setAuditPage}
+                itemLabel="audit events"
+              />
             </div>
           )}
         </section>

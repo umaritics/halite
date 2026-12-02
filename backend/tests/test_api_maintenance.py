@@ -444,3 +444,20 @@ class TestConflictAnalysisApi:
         }
         assert data["items"][0]["older_record"]["id"] == "API-OLD"
         assert data["items"][0]["newer_record"]["id"] == "API-NEW"
+
+    def test_review_queue_count_matches_needs_review_records(self, client):
+        repo = client.app.state.graph_repo
+        asset = repo.find_or_create_asset("NCOUNT1", {})
+        for idx, status in enumerate(("needs_review", "needs_review", "auto_accepted")):
+            rid = f"CNT-{idx}"
+            repo.create_service_record({
+                "record_id": rid, "asset_key": "NCOUNT1", "occurred_at": f"2025-01-0{idx + 1}",
+                "text": rid, "status": status, "analysis_state": "needs_review" if status == "needs_review" else "scored",
+            })
+            repo.link_record_about_asset(rid, asset["id"])
+
+        queue_resp = client.get("/api/maintenance/review-queue")
+        count_resp = client.get("/api/maintenance/review-queue/count")
+        assert queue_resp.status_code == 200
+        assert count_resp.status_code == 200
+        assert count_resp.json()["count"] == len(queue_resp.json())

@@ -80,6 +80,8 @@ The browser calls `VITE_API_URL` (staging `https://dev1.corp.curatech.pk/halite-
 | Ingest writes only after an explicit confirm; counts are the backend's own numbers; failures are inline, never `alert()` | `MaintenanceIngest.jsx`, `CsvUploader.jsx`, `IngestResult.jsx`, [DEC-20261017-ingest-csv-upload-ui](../../decisions/DEC-20261017-ingest-csv-upload-ui.md) |
 | Graph shows only stored edges for one aircraft; counts are what is drawn; `SUPERSEDES` is styled apart; no invented edges | `Graph.jsx`, `features/graph/graphScope.js`, [DEC-20261017-graph-aircraft-focus](../../decisions/DEC-20261017-graph-aircraft-focus.md) |
 | Header dark/light theme toggle appears across all screen headers (`PageHeader`, `Navbar`, `Login`, `AcceptInvite`, `QuickDiagnose`, `AssetHistory`); safely no-ops outside `ThemeProvider` | `components/ThemeToggle.jsx`, `components/ui/PageHeader.jsx`, `features/investigation/feedback.jsx` |
+| Multi-item lists paginate via shared `<Pagination />` (`Assets`, `AssetHistory`, `EvidenceSearchPage`, `TeamAccess`, `EvaluationLabPage`) or server cursors/offsets (`ServiceRecords`, `ReviewWorkbench`, `InvestigationsPage`, `CorrectionsTab`) | `components/ui/Pagination.jsx` |
+| Review sidebar badge uses `GET /api/maintenance/review-queue/count` when available and skips hidden-tab polling | `features/integrity/useReviewBadge.js`, `api/routes/maintenance.py` |
 
 ## Performance
 

@@ -245,25 +245,33 @@ export default function Settings() {
                 {pwError}
               </p>
             )}
-            <form onSubmit={handlePasswordChange} className="mt-4 space-y-3">
-              <input
-                type="password"
-                required
-                placeholder="Current password"
-                aria-label="Current password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="halite-input"
-              />
-              <input
-                type="password"
-                required
-                placeholder="New password (min 10 chars, letters + numbers)"
-                aria-label="New password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="halite-input"
-              />
+            <form onSubmit={handlePasswordChange} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="pw-current" className="halite-label">Current password</label>
+                <input
+                  id="pw-current"
+                  type="password"
+                  required
+                  placeholder="Enter current password"
+                  aria-label="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="halite-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="pw-new" className="halite-label">New password</label>
+                <input
+                  id="pw-new"
+                  type="password"
+                  required
+                  placeholder="Min 10 chars, letters + numbers"
+                  aria-label="New password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="halite-input"
+                />
+              </div>
               <Button type="submit" disabled={pwSubmitting}>
                 {pwSubmitting ? 'Updating…' : 'Update password'}
               </Button>

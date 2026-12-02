@@ -299,6 +299,49 @@ class IntegrityMixin:
             """,
             {"rid": record_id, "updates": updates},
         )
-        return dict(rows[0]["sr"]) if rows else None
+        return [dict(rows[0]["sr"]) if rows else None][0]
+
+    def count_needs_review(self) -> int:
+        """Count records with status=needs_review without loading full node payloads."""
+        if self.is_memory:
+            return self.store.count_needs_review()
+        rows = self.store.run_query(
+            "MATCH (sr:ServiceRecord {status: 'needs_review'}) RETURN count(sr) AS n"
+        )
+        return int(rows[0]["n"]) if rows else 0
+
+    def integrity_summary_groups(self) -> list[dict]:
+        """Group ServiceRecord counts by status/analysis fields in a single graph query."""
+        if self.is_memory:
+            return self.store.integrity_summary_groups()
+        rows = self.store.run_query(
+            """
+            MATCH (sr:ServiceRecord)
+            RETURN sr.status AS status,
+                   sr.status_before_superseded AS status_before_superseded,
+                   sr.analysis_state AS analysis_state,
+                   sr.analysis_method AS analysis_method,
+                   count(sr) AS n
+            """
+        )
+        return [dict(row) for row in rows]
+
+    def list_awaiting_review_records(self) -> list[dict]:
+        """Fetch candidate awaiting-review ServiceRecords in a single filtered query."""
+        if self.is_memory:
+            return self.store.list_awaiting_review_records()
+        rows = self.store.run_query(
+            """
+            MATCH (sr:ServiceRecord)
+            WHERE sr.analysis_state = 'needs_review'
+              AND sr.status IN ['needs_review', 'auto_accepted']
+            OPTIONAL MATCH (sr)-[:ABOUT]->(a:Asset)
+            RETURN sr, a.id AS asset_id, a.tail_number AS tail_number
+            """
+        )
+        return [
+            {**dict(row["sr"]), "asset_id": row["asset_id"], "tail_number": row["tail_number"]}
+            for row in rows
+        ]
 
 

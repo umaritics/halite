@@ -12,6 +12,7 @@ Newest first. Status: `accepted` | `proposed` | `superseded`.
 
 | ID | Title | Status | Owners |
 | --- | --- | --- | --- |
+| [DEC-20261202-role-home-pagination-perf](DEC-20261202-role-home-pagination-perf.md) | Role-based home dashboard, multi-item pagination, unified form/dropdown styling, and graph summary/badge speedup | accepted | Umar, Shahmeer, Usman |
 | [DEC-20261202-vercel-frontend-only](DEC-20261202-vercel-frontend-only.md) | Host only the Vite SPA on Vercel; API stays on staging VM (cuts Functions Storage) | accepted | Umar, Shahmeer |
 | [DEC-20261202-wp-u6-evaluation-search-ui](DEC-20261202-wp-u6-evaluation-search-ui.md) | WP-U6 Evaluation Lab, Evidence Search, Graph taxonomy toggle, and global header theme toggle | accepted | Umar |
 | [DEC-20261202-integrity-calibration](DEC-20261202-integrity-calibration.md) | Fitted confidence, risk-bounded policy, dry-run re-triage (code; not wired to the engine; candidate_rank left out as a proposal) | proposed | Shahmeer |

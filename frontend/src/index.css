@@ -3,12 +3,26 @@
 @tailwind utilities;
 
 @layer base {
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
   html.dark body {
     @apply bg-black text-[#F5F5F5];
   }
 
   html:not(.dark) body {
     @apply bg-white text-[#0A0A0A];
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: #E8650A;
   }
 }
 
@@ -42,16 +56,53 @@
     @apply border-border-light-alt bg-surface-light;
   }
 
+  .halite-label {
+    @apply mb-1.5 block font-sans text-xs font-medium tracking-wide text-secondary;
+  }
+
   .halite-input {
-    @apply w-full rounded-md border px-4 py-2.5 font-sans text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent;
+    @apply min-h-[2.5rem] w-full rounded-lg border px-3.5 py-2 font-sans text-sm leading-snug transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/35 disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   html.dark .halite-input {
-    @apply border-border-dark bg-surface-dark-alt text-[#F5F5F5] placeholder-[#555555] focus:border-accent;
+    @apply border-[#2A2A2A] bg-surface-dark-alt text-[#F5F5F5] placeholder-[#666666] hover:border-[#444444] focus:border-accent;
   }
 
   html:not(.dark) .halite-input {
-    @apply border-border-light bg-white text-[#0A0A0A] placeholder-[#888888] focus:border-accent;
+    @apply border-[#D2D2D2] bg-white text-[#0A0A0A] placeholder-[#888888] hover:border-[#9E9E9E] focus:border-accent;
+  }
+
+  select.halite-input {
+    @apply cursor-pointer appearance-none pr-9;
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+  }
+
+  html.dark select.halite-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23999999' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  }
+
+  html:not(.dark) select.halite-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23555555' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  }
+
+  html.dark select.halite-input option {
+    background-color: #111111;
+    color: #F5F5F5;
+  }
+
+  html:not(.dark) select.halite-input option {
+    background-color: #FFFFFF;
+    color: #0A0A0A;
+  }
+
+  textarea.halite-input {
+    @apply min-h-[5.5rem] py-2.5 leading-relaxed;
+  }
+
+  .halite-checkbox {
+    @apply h-4 w-4 shrink-0 cursor-pointer rounded border border-theme accent-[#E8650A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
   }
 
   .halite-btn {
@@ -59,11 +110,11 @@
   }
 
   .halite-btn-primary {
-    @apply halite-btn rounded-md bg-accent px-4 py-2.5 text-black hover:bg-accent-hover;
+    @apply halite-btn rounded-lg bg-accent px-4 py-2.5 text-black hover:bg-accent-hover;
   }
 
   .halite-btn-ghost {
-    @apply halite-btn rounded-md border;
+    @apply halite-btn rounded-lg border;
   }
 
   html.dark .halite-btn-ghost {
@@ -75,7 +126,7 @@
   }
 
   .halite-btn-outline {
-    @apply halite-btn rounded-md border border-accent px-[18px] py-2 text-accent hover:bg-accent hover:text-black;
+    @apply halite-btn rounded-lg border border-accent px-[18px] py-2 text-accent hover:bg-accent hover:text-black;
   }
 
   .text-primary {

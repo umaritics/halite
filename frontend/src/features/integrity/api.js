@@ -18,6 +18,7 @@ export const integrityAPI = {
   queuePage: (cursor, limit = PAGE_SIZE) =>
     api.get('/integrity/queue', { params: cursor ? { cursor, limit } : { limit } }),
   reviewQueue: () => api.get('/maintenance/review-queue'),
+  reviewQueueCount: () => api.get('/maintenance/review-queue/count'),
   analysisStatus: () => api.get('/maintenance/analysis/status'),
   corrections: (params) => api.get('/maintenance/corrections', { params }),
   accept: (recordId, note) => api.post(`/maintenance/review-queue/${recordId}/accept`, { note }),
