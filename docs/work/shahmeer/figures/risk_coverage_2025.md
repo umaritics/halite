@@ -1,0 +1,112 @@
+# Wrong links against the share auto-accepted, 2025
+
+2025 · masking M2 · n = 520 pairs (314 reports) · 95% bootstrap intervals clustered by new report
+
+**Held-out test, pre-registered (protocol-2025-v1)**
+
+Files: heldout_2025_M2.json (curve_descriptive_only), protocol_2025.json (operating points, alpha). The vertical axis stops at 20.0%, four times the larger alpha; 1 curve rows above it run off the top. Operating points sit on the curve row whose threshold is nearest the protocol's t_high, because the curve is on a coarser grid. Rows with no auto-accepted pairs are skipped. The horizontal axis is the share of all pairs auto-accepted at each t_high (auto_accepted / pairs in the row), which does not depend on the dismissal threshold. This curve is descriptive only.
+
+| series | t_high | auto_accepted_share | wrong_link_share | auto_accepted | source |
+| --- | --- | --- | --- | --- | --- |
+| curve | 0.0000 | 0.9865 | 0.6940 | 513 | heldout_2025_M2.json:curve_descriptive_only[0] |
+| curve | 0.0100 | 0.3731 | 0.1907 | 194 | heldout_2025_M2.json:curve_descriptive_only[1] |
+| curve | 0.0200 | 0.3538 | 0.1467 | 184 | heldout_2025_M2.json:curve_descriptive_only[2] |
+| curve | 0.0300 | 0.3462 | 0.1278 | 180 | heldout_2025_M2.json:curve_descriptive_only[3] |
+| curve | 0.0400 | 0.3385 | 0.1080 | 176 | heldout_2025_M2.json:curve_descriptive_only[4] |
+| curve | 0.0500 | 0.3365 | 0.1086 | 175 | heldout_2025_M2.json:curve_descriptive_only[5] |
+| curve | 0.0600 | 0.3346 | 0.1034 | 174 | heldout_2025_M2.json:curve_descriptive_only[6] |
+| curve | 0.0700 | 0.3346 | 0.1034 | 174 | heldout_2025_M2.json:curve_descriptive_only[7] |
+| curve | 0.0800 | 0.3308 | 0.0930 | 172 | heldout_2025_M2.json:curve_descriptive_only[8] |
+| curve | 0.0900 | 0.3308 | 0.0930 | 172 | heldout_2025_M2.json:curve_descriptive_only[9] |
+| curve | 0.1000 | 0.3288 | 0.0877 | 171 | heldout_2025_M2.json:curve_descriptive_only[10] |
+| curve | 0.1100 | 0.3288 | 0.0877 | 171 | heldout_2025_M2.json:curve_descriptive_only[11] |
+| curve | 0.1200 | 0.3288 | 0.0877 | 171 | heldout_2025_M2.json:curve_descriptive_only[12] |
+| curve | 0.1300 | 0.3288 | 0.0877 | 171 | heldout_2025_M2.json:curve_descriptive_only[13] |
+| curve | 0.1400 | 0.3269 | 0.0824 | 170 | heldout_2025_M2.json:curve_descriptive_only[14] |
+| curve | 0.1500 | 0.3269 | 0.0824 | 170 | heldout_2025_M2.json:curve_descriptive_only[15] |
+| curve | 0.1600 | 0.3250 | 0.0828 | 169 | heldout_2025_M2.json:curve_descriptive_only[16] |
+| curve | 0.1700 | 0.3231 | 0.0774 | 168 | heldout_2025_M2.json:curve_descriptive_only[17] |
+| curve | 0.1800 | 0.3231 | 0.0774 | 168 | heldout_2025_M2.json:curve_descriptive_only[18] |
+| curve | 0.1900 | 0.3192 | 0.0663 | 166 | heldout_2025_M2.json:curve_descriptive_only[19] |
+| curve | 0.2000 | 0.3173 | 0.0606 | 165 | heldout_2025_M2.json:curve_descriptive_only[20] |
+| curve | 0.2100 | 0.3173 | 0.0606 | 165 | heldout_2025_M2.json:curve_descriptive_only[21] |
+| curve | 0.2200 | 0.3173 | 0.0606 | 165 | heldout_2025_M2.json:curve_descriptive_only[22] |
+| curve | 0.2300 | 0.3154 | 0.0549 | 164 | heldout_2025_M2.json:curve_descriptive_only[23] |
+| curve | 0.2400 | 0.3135 | 0.0491 | 163 | heldout_2025_M2.json:curve_descriptive_only[24] |
+| curve | 0.2500 | 0.3135 | 0.0491 | 163 | heldout_2025_M2.json:curve_descriptive_only[25] |
+| curve | 0.2600 | 0.3096 | 0.0373 | 161 | heldout_2025_M2.json:curve_descriptive_only[26] |
+| curve | 0.2700 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[27] |
+| curve | 0.2800 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[28] |
+| curve | 0.2900 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[29] |
+| curve | 0.3000 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[30] |
+| curve | 0.3100 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[31] |
+| curve | 0.3200 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[32] |
+| curve | 0.3300 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[33] |
+| curve | 0.3400 | 0.3077 | 0.0312 | 160 | heldout_2025_M2.json:curve_descriptive_only[34] |
+| curve | 0.3500 | 0.3058 | 0.0314 | 159 | heldout_2025_M2.json:curve_descriptive_only[35] |
+| curve | 0.3600 | 0.3058 | 0.0314 | 159 | heldout_2025_M2.json:curve_descriptive_only[36] |
+| curve | 0.3700 | 0.3058 | 0.0314 | 159 | heldout_2025_M2.json:curve_descriptive_only[37] |
+| curve | 0.3800 | 0.3038 | 0.0316 | 158 | heldout_2025_M2.json:curve_descriptive_only[38] |
+| curve | 0.3900 | 0.3019 | 0.0318 | 157 | heldout_2025_M2.json:curve_descriptive_only[39] |
+| curve | 0.4000 | 0.3019 | 0.0318 | 157 | heldout_2025_M2.json:curve_descriptive_only[40] |
+| curve | 0.4100 | 0.3019 | 0.0318 | 157 | heldout_2025_M2.json:curve_descriptive_only[41] |
+| curve | 0.4200 | 0.3019 | 0.0318 | 157 | heldout_2025_M2.json:curve_descriptive_only[42] |
+| curve | 0.4300 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[43] |
+| curve | 0.4400 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[44] |
+| curve | 0.4500 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[45] |
+| curve | 0.4600 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[46] |
+| curve | 0.4700 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[47] |
+| curve | 0.4800 | 0.2981 | 0.0323 | 155 | heldout_2025_M2.json:curve_descriptive_only[48] |
+| curve | 0.4900 | 0.2962 | 0.0325 | 154 | heldout_2025_M2.json:curve_descriptive_only[49] |
+| curve | 0.5000 | 0.2942 | 0.0327 | 153 | heldout_2025_M2.json:curve_descriptive_only[50] |
+| curve | 0.5100 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[51] |
+| curve | 0.5200 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[52] |
+| curve | 0.5300 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[53] |
+| curve | 0.5400 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[54] |
+| curve | 0.5500 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[55] |
+| curve | 0.5600 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[56] |
+| curve | 0.5700 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[57] |
+| curve | 0.5800 | 0.2885 | 0.0267 | 150 | heldout_2025_M2.json:curve_descriptive_only[58] |
+| curve | 0.5900 | 0.2885 | 0.0267 | 150 | heldout_2025_M2.json:curve_descriptive_only[59] |
+| curve | 0.6000 | 0.2885 | 0.0267 | 150 | heldout_2025_M2.json:curve_descriptive_only[60] |
+| curve | 0.6100 | 0.2885 | 0.0267 | 150 | heldout_2025_M2.json:curve_descriptive_only[61] |
+| curve | 0.6200 | 0.2885 | 0.0267 | 150 | heldout_2025_M2.json:curve_descriptive_only[62] |
+| curve | 0.6300 | 0.2865 | 0.0268 | 149 | heldout_2025_M2.json:curve_descriptive_only[63] |
+| curve | 0.6400 | 0.2865 | 0.0268 | 149 | heldout_2025_M2.json:curve_descriptive_only[64] |
+| curve | 0.6500 | 0.2846 | 0.0270 | 148 | heldout_2025_M2.json:curve_descriptive_only[65] |
+| curve | 0.6600 | 0.2808 | 0.0274 | 146 | heldout_2025_M2.json:curve_descriptive_only[66] |
+| curve | 0.6700 | 0.2808 | 0.0274 | 146 | heldout_2025_M2.json:curve_descriptive_only[67] |
+| curve | 0.6800 | 0.2788 | 0.0276 | 145 | heldout_2025_M2.json:curve_descriptive_only[68] |
+| curve | 0.6900 | 0.2769 | 0.0278 | 144 | heldout_2025_M2.json:curve_descriptive_only[69] |
+| curve | 0.7000 | 0.2750 | 0.0280 | 143 | heldout_2025_M2.json:curve_descriptive_only[70] |
+| curve | 0.7100 | 0.2692 | 0.0286 | 140 | heldout_2025_M2.json:curve_descriptive_only[71] |
+| curve | 0.7200 | 0.2635 | 0.0292 | 137 | heldout_2025_M2.json:curve_descriptive_only[72] |
+| curve | 0.7300 | 0.2635 | 0.0292 | 137 | heldout_2025_M2.json:curve_descriptive_only[73] |
+| curve | 0.7400 | 0.2615 | 0.0294 | 136 | heldout_2025_M2.json:curve_descriptive_only[74] |
+| curve | 0.7500 | 0.2558 | 0.0301 | 133 | heldout_2025_M2.json:curve_descriptive_only[75] |
+| curve | 0.7600 | 0.2538 | 0.0303 | 132 | heldout_2025_M2.json:curve_descriptive_only[76] |
+| curve | 0.7700 | 0.2519 | 0.0305 | 131 | heldout_2025_M2.json:curve_descriptive_only[77] |
+| curve | 0.7800 | 0.2481 | 0.0310 | 129 | heldout_2025_M2.json:curve_descriptive_only[78] |
+| curve | 0.7900 | 0.2481 | 0.0310 | 129 | heldout_2025_M2.json:curve_descriptive_only[79] |
+| curve | 0.8000 | 0.2481 | 0.0310 | 129 | heldout_2025_M2.json:curve_descriptive_only[80] |
+| curve | 0.8100 | 0.2481 | 0.0310 | 129 | heldout_2025_M2.json:curve_descriptive_only[81] |
+| curve | 0.8200 | 0.2462 | 0.0312 | 128 | heldout_2025_M2.json:curve_descriptive_only[82] |
+| curve | 0.8300 | 0.2423 | 0.0317 | 126 | heldout_2025_M2.json:curve_descriptive_only[83] |
+| curve | 0.8400 | 0.2365 | 0.0325 | 123 | heldout_2025_M2.json:curve_descriptive_only[84] |
+| curve | 0.8500 | 0.2365 | 0.0325 | 123 | heldout_2025_M2.json:curve_descriptive_only[85] |
+| curve | 0.8600 | 0.2346 | 0.0328 | 122 | heldout_2025_M2.json:curve_descriptive_only[86] |
+| curve | 0.8700 | 0.2288 | 0.0336 | 119 | heldout_2025_M2.json:curve_descriptive_only[87] |
+| curve | 0.8800 | 0.2250 | 0.0342 | 117 | heldout_2025_M2.json:curve_descriptive_only[88] |
+| curve | 0.8900 | 0.2135 | 0.0360 | 111 | heldout_2025_M2.json:curve_descriptive_only[89] |
+| curve | 0.9000 | 0.2096 | 0.0367 | 109 | heldout_2025_M2.json:curve_descriptive_only[90] |
+| curve | 0.9100 | 0.2019 | 0.0381 | 105 | heldout_2025_M2.json:curve_descriptive_only[91] |
+| curve | 0.9200 | 0.1942 | 0.0396 | 101 | heldout_2025_M2.json:curve_descriptive_only[92] |
+| curve | 0.9300 | 0.1827 | 0.0421 | 95 | heldout_2025_M2.json:curve_descriptive_only[93] |
+| curve | 0.9400 | 0.1654 | 0.0465 | 86 | heldout_2025_M2.json:curve_descriptive_only[94] |
+| curve | 0.9500 | 0.1519 | 0.0380 | 79 | heldout_2025_M2.json:curve_descriptive_only[95] |
+| curve | 0.9600 | 0.1404 | 0.0411 | 73 | heldout_2025_M2.json:curve_descriptive_only[96] |
+| curve | 0.9700 | 0.1192 | 0.0484 | 62 | heldout_2025_M2.json:curve_descriptive_only[97] |
+| curve | 0.9800 | 0.0923 | 0.0417 | 48 | heldout_2025_M2.json:curve_descriptive_only[98] |
+| curve | 0.9900 | 0.0615 | 0.0312 | 32 | heldout_2025_M2.json:curve_descriptive_only[99] |
+| operating point alpha_0.03 (nearest curve row, t_high 0.96) | 0.9600 | 0.1404 | 0.0411 | 73 | heldout_2025_M2.json:curve_descriptive_only[96] |
+| operating point alpha_0.05 (nearest curve row, t_high 0.54) | 0.5400 | 0.2904 | 0.0265 | 151 | heldout_2025_M2.json:curve_descriptive_only[54] |

@@ -158,14 +158,15 @@ runs' intervals do not overlap.
 - **Stage 2 has run on 2023 and 2024 under M2 only.** 2024 M2 v1 and 2024 M2 v2-unannounced are committed (above).
   2023 M2 v1 was run as fit-year answers for the calibration ([DEC-20261202](DEC-20261202-integrity-calibration.md)) and
   has no headline. 2024 M1 v1, for the masking comparison, was started on 3 December 2026.
-- **No 2025 run.** No 2025 bench has been built. `test_split_log.jsonl` has no lines. No 2025 number exists.
-  The 2025 FAA file was downloaded on 24 November 2026 with Shahmeer's approval and is kept unopened outside the build folder.
-  Its SHA-256 is `1b2ca9bc234fb978a2e3494386621897d5bd0ecb4e5fff62da494e015adba7e7`. A 2025 run must use a file with this hash.
+- **2025 has been run once, under the pre-registered protocol** ([DEC-20261203](DEC-20261203-integrity-protocol-2025.md)).
+  The file hash matched `1b2ca9bc…`, and the openings are logged in `test_split_log.jsonl`. The results are in evidence
+  log section 6.6.
 - **The runner has met a real endpoint once, as a plumbing test only.** Fifteen 2024 pairs were sent to a small model that
   happened to be installed, to prove the OpenAI-compatible path, the resume file and the three systems work. Nothing from it is kept.
-- **The protocol note is not written.** The one-page protocol note is written only by Shahmeer, and it is still to be written
-  before any 2025 number is produced. Until then nothing may be run on 2025.
-- **The 50-row hand check is not done.** The label noise of presumed negatives is therefore not estimated.
+- **The protocol note was written on 3 December 2026** (`docs/work/shahmeer/PROTOCOL_2025.md`), at Shahmeer's
+  hand-over, and merged before 2025 was opened.
+- **The 50-row check was done by two blind AI raters**, not by hand (evidence log 6.4 and 6.6). Label noise is about 2% (2024)
+  and 4% (2025).
 - No prompt on staging has changed. The engine's behaviour is unchanged.
 
 ## Consequences

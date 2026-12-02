@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "bench_file": "bench_2025_M2.jsonl",
+    "bench_sha256": "61f4fc751e6c3e821d2731b0a9bdfbf729b2e0436e7d3a4964f1060f09496d0b",
+    "created_at_utc": "2026-12-02T21:55:52.912262+00:00",
+    "git_commit": "a04709959a202760fb8632fd88a05725ffb08b67",
+    "git_dirty": true,
+    "manifest_counts": {
+      "hard_negative": 206,
+      "positive": 157,
+      "presumed_negative": 157
+    },
+    "manifest_sha256": "ecdd481f1448917a61e03b2b97454f3d15b75c0b7afd98cea8ad531959a364d7",
+    "masking": "M2",
+    "mode": null,
+    "model": "phi4-mini",
+    "n_resamples": 1000,
+    "positives_hidden_by_history_cap": 0,
+    "prompt_version": "v1",
+    "protocol": "protocol-2025-v1",
+    "run": null,
+    "seed": 20261124,
+    "split": "test",
+    "status": "exploratory, not a pre-registered comparison",
+    "year": 2025
+  },
+  "points": [
+    {
+      "beta": 0.05,
+      "dismissed": 368,
+      "operating_point": "alpha_0.03",
+      "positives": 157,
+      "share_of_true_corrections_dismissed": {
+        "high": 0.14935064935064934,
+        "low": 0.056962025316455694,
+        "value": 0.10191082802547771
+      },
+      "true_correction_share_among_dismissed": {
+        "high": 0.06318681318681318,
+        "low": 0.024324324324324326,
+        "value": 0.043478260869565216
+      },
+      "true_correction_share_among_dismissed_upper_95": 0.0652890875652207,
+      "true_corrections_dismissed": 16
+    },
+    {
+      "beta": 0.05,
+      "dismissed": 362,
+      "operating_point": "alpha_0.05",
+      "positives": 157,
+      "share_of_true_corrections_dismissed": {
+        "high": 0.1038961038961039,
+        "low": 0.0273972602739726,
+        "value": 0.06369426751592357
+      },
+      "true_correction_share_among_dismissed": {
+        "high": 0.043478260869565216,
+        "low": 0.011594202898550725,
+        "value": 0.027624309392265192
+      },
+      "true_correction_share_among_dismissed_upper_95": 0.046406423432057996,
+      "true_corrections_dismissed": 10
+    }
+  ]
+}

@@ -428,7 +428,117 @@ All of this was chosen on 2023 and 2024 and is frozen:
 
 `test_split_log.jsonl` records every opening.
 
-### 6.6 What is still missing
+### 6.6 The 2025 held-out test result (pre-registered, run once)
+
+**This is the test result.** The protocol (section 6.5) was merged on `origin/main` (`a047099`) before the 2025 file was
+opened. Every opening is logged in `backend/integrity/bench/results/test_split_log.jsonl`: candidates, baselines,
+classify v1, the held-out evaluation, and classify v2.
+
+**The run:**
+- **Code:** a clean checkout of `a047099`. The result files record `git_dirty: true` only because the opening log
+  itself is an untracked file in that checkout.
+- **Model:** `phi4-mini` (`78fad5d182a7`), prompt `v1`, masking M2.
+- **Data:** the 2025 FAA file, whose SHA-256 matched the protocol's.
+- **Pairs:** 520 (157 positives, 206 hard negatives, 157 presumed negatives), all from operator `AALA`.
+- **Quality:** no errors, no parse failures, and no pair without a prediction.
+- **Intervals:** 95% bootstrap, clustered by new report.
+
+Source files, all in `backend/integrity/bench/results/`: `classify_2025_M2_phi4-mini_v1.json`, `baselines_2025_M2.json`,
+`candidates_2025_M2.json`, `heldout_2025_M2.json` and `label_audit_2025_M2.json`.
+
+**H1, the systems** (expected: the rule beats the pipeline on precision and false-link rate, with recall close):
+
+| System (2025) | Precision | Recall | False-link rate |
+| --- | --- | --- | --- |
+| Deployed pipeline (`systems.deployed_end_to_end`) | 62.9% [56.0, 70.2] | 80.9% [74.7, 86.9] | 20.7% [16.3, 25.2] |
+| Best rule, top candidate only | 96.6% [93.5, 99.3] | 91.7% [87.3, 95.7] | 1.4% [0.3, 2.6] |
+| The model's label alone, every pair | 35.0% [31.5, 38.4] | 84.7% [79.0, 90.6] | 68.0% [62.7, 73.5] |
+
+Old system as deployed (`handweighted_v0.as_deployed`):
+- 55.4% [47.3, 62.8] of true corrections linked automatically;
+- 26.1% sent to review and 18.5% dismissed;
+- false-link rate 7.7% [5.1, 10.5];
+- 24.3% [16.7, 32.1] of its automatic links wrong.
+
+**Confirmed, and more strongly than expected.** The rule beats the deployed pipeline on all three measures, and the
+intervals do not overlap, recall included. The 2025 values sit within a few points of 2024 for every system.
+
+**H2, the confidence** (rank-1 pairs, the only ones staging scores: 306 pairs, 306 reports; expected: fitted lower on
+all three):
+
+| Measure | Fitted logistic | Hand-weighted (old) |
+| --- | --- | --- |
+| Expected calibration error | 4.6% [3.8, 6.9] | 33.5% [28.8, 39.2] |
+| Brier score | 0.032 [0.019, 0.048] | 0.359 [0.333, 0.385] |
+| Log loss | 0.131 [0.082, 0.191] | 1.387 [1.048, 1.814] |
+| Average precision (higher is better) | 96.7% [93.2, 99.5] | 43.3% [37.7, 50.1] |
+
+**Confirmed.** The intervals do not overlap on any measure, and the fitted confidence is as well calibrated on 2025 as
+on 2024 (4.7%).
+
+**H3, the policy** at the primary operating point (`alpha` 0.03; `t_high` 0.958 and `t_low` 0.672, frozen from 2024):
+
+| Measure (all 520 pairs) | Value |
+| --- | --- |
+| Auto-accepted / to review / no action | 75 / 77 / 368 |
+| Review load | 14.8% [12.4, 17.4] |
+| Wrong links among auto-accepted | 3 of 75: 4.0% [0.0, 8.8] |
+| One-sided 95% Clopper-Pearson upper bound | 10.0% (10.01%) |
+| False-link rate (wrong links over all negatives) | 0.8% [0.0, 1.9] |
+| Rank-1 pairs only: review load / wrong share / false-link rate | 24.2% / 4.3% / 1.9% |
+
+**Against the protocol:**
+- **The expectation was a share near 3%.** It came out at 4.0%, and the upper bound exceeds `alpha`.
+- **Section 7 named an upper bound above 10% as counting against the method.** The bound is 10.01%, so by the letter
+  of the protocol H3 is marginally a failure. The reason is how few pairs were auto-accepted (75): 3 wrong links in 75
+  cannot bound the rate below 10%.
+- **This is reported as it came out.** The threshold was not changed, and nothing was re-run.
+
+**Pre-registered label audit** (secondary; `label_audit_2025_M2.json`; same rubric; two blind raters, who are AI models,
+Claude Opus and Claude Sonnet):
+
+- **The raters agreed on all 52 items** (Cohen's kappa 1.0). The items were every auto-accepted presumed negative at
+  either operating point, plus the seeded random 50.
+- **All 3 "wrong links" at the primary point are real corrections** (and all 4 at the secondary point). After the
+  audit, the primary point has 0 wrong of 75, upper bound 3.9%.
+- **Random 50 presumed negatives:** 2 are real corrections (4.0%, upper bound 12.1%), and both are among the pairs the
+  policy auto-accepted.
+
+Secondary operating point (`alpha` 0.05, `t_high` 0.540):
+- 151 auto-accepted, 4 wrong (2.6%, upper bound 6.0%);
+- review load 1.3%, false-link rate 1.1%;
+- after the audit, 0 wrong of 151 (upper bound 2.0%).
+
+**Exploratory (not pre-registered): what the dismissals cost.** Source: `heldout_2025_M2_dismissed_exploratory.json`,
+same frozen outputs, opening logged. No model call was made and no threshold was changed.
+- At the primary point, 16 of the 368 dismissed pairs are true corrections: 4.3% [2.4, 6.3], upper bound 6.5%. That is
+  within `beta` 0.05.
+- But it means **10.2% [5.7, 14.9] of all true corrections are dismissed without a person seeing them.**
+- At the secondary point: 10 of 362 dismissed (2.8%), which is 6.4% of true corrections.
+
+**What it says, in plain words:**
+
+1. **On data the method never saw, simple text rules beat the 3.8B model as a link decision** on every measure. That is
+   the main answer to the research question, and it held exactly as 2024 predicted.
+2. **A fitted confidence is far better calibrated than the hand-weighted score.** The fitted score means what it says.
+   The old score is miscalibrated by about 34 points and points the wrong way above 0.7.
+3. **The risk-bounded policy decides about 85% of pairs without a person,** at the cost of dismissing about one true
+   correction in ten (exploratory figure above).
+   - Every link it made automatically that the answer key calls wrong turned out, on blind reading, to be a real
+     unannounced correction: the case the system exists to find.
+   - With the labels as built, the guarantee is weaker than hoped, because the upper bound is 10% on only 75 links.
+   - More 2025 data, or the audit's corrected labels used as primary in a future protocol, would tighten it. That is a
+     next step, not something changed after the fact.
+4. **Label noise among presumed negatives is about 2 to 4% in both years.** It is concentrated exactly where the model
+   is most confident, so headline false-link rates for the model are, if anything, overstated.
+
+Limits:
+- one operator;
+- the raters are AI models;
+- 2025 has fewer pairs than 2024 (520 against 1,291);
+- the prompt `v2-unannounced` result on 2025 is secondary and is reported separately when its run ends.
+
+### 6.7 What is still missing
 
 The file each will produce:
 
@@ -436,7 +546,7 @@ The file each will produce:
 | --- | --- | --- |
 | Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
-| All of the above on 2025, once | the protocol (section 6.5), then `--unlock-test` | `test_split_log.jsonl` entry, `heldout_2025_M2.json` and the 2025 files |
+| Prompt v2 on 2025 (secondary) | the classify v2 run, running | `classify_2025_M2_phi4-mini_v2-unannounced.json` |
 
 ---
 

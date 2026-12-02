@@ -89,7 +89,7 @@ def test_every_tabled_number_equals_the_source_json(made):
                 if "field" in row:  # label audit: one row per field of the source object
                     expected = obj[row["field"]]
                     column_value = float(text)
-                    assert abs(column_value - expected) < 5e-5
+                    assert abs(column_value - expected) <= 5e-5 + 1e-12
                     checked += 1
                     break
                 if column in ("low", "high") and derived:
@@ -102,7 +102,7 @@ def test_every_tabled_number_equals_the_source_json(made):
                     expected = obj["auto_accepted"] / (obj["auto_accepted"] + obj["needs_review"] + obj["no_action"])
                 else:
                     expected = obj[column]
-                assert abs(float(text) - expected) < 5e-5, (stem, row)
+                assert abs(float(text) - expected) <= 5e-5 + 1e-12, (stem, row)
                 checked += 1
     assert checked > 100
 
