@@ -3,7 +3,7 @@ import { captionFor, count } from './format';
 const ITEMS = [
   ['linked_by_citation', 'Linked by citation'],
   ['linked_automatically', 'Linked automatically'],
-  ['linked_by_reviewer', 'Decided by reviewers'],
+  ['decided_by_reviewer', 'Decided by reviewers'],
   ['total_corrected', 'Records corrected by a newer record'],
 ];
 

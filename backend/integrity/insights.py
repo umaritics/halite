@@ -104,7 +104,7 @@ def _corrections(records: list[dict]) -> dict:
             automatic += 1
     return {
         "linked_by_citation": citation, "linked_automatically": automatic,
-        "linked_by_reviewer": reviewer, "total_corrected": corrected,
+        "decided_by_reviewer": reviewer, "total_corrected": corrected,
     }
 
 

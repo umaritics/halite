@@ -100,7 +100,7 @@ def test_corrections_use_the_summary_definitions():
         rec("2024-01-04", status="needs_review"),
     ]
     assert insights.summarize(records)["corrections"] == {
-        "linked_by_citation": 1, "linked_automatically": 1, "linked_by_reviewer": 1, "total_corrected": 1,
+        "linked_by_citation": 1, "linked_automatically": 1, "decided_by_reviewer": 1, "total_corrected": 1,
     }
 
 

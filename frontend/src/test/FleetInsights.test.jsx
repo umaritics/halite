@@ -15,7 +15,7 @@ const response = (extra = {}) => ({
   by_ata_chapter: Array.from({ length: 18 }, (_, i) => ({ chapter: String(20 + i), count: 40 - i })),
   repeat_faults: [repeat('N2', 'Fuel pump', 5), repeat('N1', 'Starter', 3)],
   repeat_faults_total: 2,
-  corrections: { linked_by_citation: 7, linked_automatically: 9, linked_by_reviewer: 2, total_corrected: 11 },
+  corrections: { linked_by_citation: 7, linked_automatically: 9, decided_by_reviewer: 2, total_corrected: 11 },
   records_without_date: 6, ...extra,
 });
 
