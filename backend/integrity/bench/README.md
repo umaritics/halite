@@ -239,6 +239,19 @@ Not committed:
 A result file names its bench by SHA-256, so a bench can be rebuilt and checked against it.
 The bench is deterministic for a given seed and set of source files.
 
+## Report figures
+
+Figures for the report chapter are drawn from the committed result files only (no model, no bench files, no 2025
+data unless its result files are committed). From `backend/`:
+
+```bash
+python -m integrity.bench.figures --results integrity/bench/results --out ../docs/work/shahmeer/figures
+```
+
+Each figure is an `.svg` plus an `.md` holding the plotted values with intervals and the source path of every row;
+`index.md` lists them. A figure whose result file is missing (the 2025 ones, `heldout_2025_M2.json`, the M1 run) is
+skipped and listed there; rerun the command once the file is committed.
+
 ## Tests
 
 ```bash

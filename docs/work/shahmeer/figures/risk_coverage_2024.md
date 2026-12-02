@@ -1,0 +1,112 @@
+# Risk against coverage, 2024
+
+2024 · masking M2 · n = 1291 pairs (792 reports) · 95% bootstrap intervals clustered by new report
+
+**Select year: not a test result**
+
+Files: policy_2024_M2.json (curve), protocol_2025.json (operating points, alpha). The vertical axis stops at 20.0%, four times the larger alpha; 2 curve rows above it run off the top. Operating points sit on the curve row whose threshold is nearest the protocol's t_high, because the curve is on a coarser grid. Rows with no auto-accepted pairs are skipped.
+
+| series | t_high | coverage | wrong_link_share | auto_accepted | source |
+| --- | --- | --- | --- | --- | --- |
+| curve | 0.0000 | 0.9907 | 0.6904 | 1279 | policy_2024_M2.json:curve[0] |
+| curve | 0.0100 | 0.9907 | 0.2264 | 508 | policy_2024_M2.json:curve[1] |
+| curve | 0.0200 | 0.9907 | 0.1863 | 483 | policy_2024_M2.json:curve[2] |
+| curve | 0.0300 | 0.9907 | 0.1709 | 474 | policy_2024_M2.json:curve[3] |
+| curve | 0.0400 | 0.9907 | 0.1530 | 464 | policy_2024_M2.json:curve[4] |
+| curve | 0.0500 | 0.9907 | 0.1400 | 457 | policy_2024_M2.json:curve[5] |
+| curve | 0.0600 | 0.9907 | 0.1363 | 455 | policy_2024_M2.json:curve[6] |
+| curve | 0.0700 | 0.9907 | 0.1247 | 449 | policy_2024_M2.json:curve[7] |
+| curve | 0.0800 | 0.9907 | 0.1247 | 449 | policy_2024_M2.json:curve[8] |
+| curve | 0.0900 | 0.9907 | 0.1188 | 446 | policy_2024_M2.json:curve[9] |
+| curve | 0.1000 | 0.9907 | 0.1109 | 442 | policy_2024_M2.json:curve[10] |
+| curve | 0.1100 | 0.9907 | 0.1048 | 439 | policy_2024_M2.json:curve[11] |
+| curve | 0.1200 | 0.9907 | 0.1027 | 438 | policy_2024_M2.json:curve[12] |
+| curve | 0.1300 | 0.9907 | 0.0966 | 435 | policy_2024_M2.json:curve[13] |
+| curve | 0.1400 | 0.9907 | 0.0903 | 432 | policy_2024_M2.json:curve[14] |
+| curve | 0.1500 | 0.9907 | 0.0860 | 430 | policy_2024_M2.json:curve[15] |
+| curve | 0.1600 | 0.9907 | 0.0818 | 428 | policy_2024_M2.json:curve[16] |
+| curve | 0.1700 | 0.9907 | 0.0775 | 426 | policy_2024_M2.json:curve[17] |
+| curve | 0.1800 | 0.9907 | 0.0775 | 426 | policy_2024_M2.json:curve[18] |
+| curve | 0.1900 | 0.9907 | 0.0775 | 426 | policy_2024_M2.json:curve[19] |
+| curve | 0.2000 | 0.9907 | 0.0753 | 425 | policy_2024_M2.json:curve[20] |
+| curve | 0.2100 | 0.9907 | 0.0755 | 424 | policy_2024_M2.json:curve[21] |
+| curve | 0.2200 | 0.9907 | 0.0733 | 423 | policy_2024_M2.json:curve[22] |
+| curve | 0.2300 | 0.9907 | 0.0711 | 422 | policy_2024_M2.json:curve[23] |
+| curve | 0.2400 | 0.9907 | 0.0670 | 418 | policy_2024_M2.json:curve[24] |
+| curve | 0.2500 | 0.9907 | 0.0647 | 417 | policy_2024_M2.json:curve[25] |
+| curve | 0.2600 | 0.9907 | 0.0647 | 417 | policy_2024_M2.json:curve[26] |
+| curve | 0.2700 | 0.9907 | 0.0647 | 417 | policy_2024_M2.json:curve[27] |
+| curve | 0.2800 | 0.9907 | 0.0647 | 417 | policy_2024_M2.json:curve[28] |
+| curve | 0.2900 | 0.9907 | 0.0649 | 416 | policy_2024_M2.json:curve[29] |
+| curve | 0.3000 | 0.9907 | 0.0649 | 416 | policy_2024_M2.json:curve[30] |
+| curve | 0.3100 | 0.9907 | 0.0649 | 416 | policy_2024_M2.json:curve[31] |
+| curve | 0.3200 | 0.9907 | 0.0649 | 416 | policy_2024_M2.json:curve[32] |
+| curve | 0.3300 | 0.9907 | 0.0627 | 415 | policy_2024_M2.json:curve[33] |
+| curve | 0.3400 | 0.9907 | 0.0627 | 415 | policy_2024_M2.json:curve[34] |
+| curve | 0.3500 | 0.9907 | 0.0630 | 413 | policy_2024_M2.json:curve[35] |
+| curve | 0.3600 | 0.9907 | 0.0631 | 412 | policy_2024_M2.json:curve[36] |
+| curve | 0.3700 | 0.9907 | 0.0633 | 411 | policy_2024_M2.json:curve[37] |
+| curve | 0.3800 | 0.9907 | 0.0633 | 411 | policy_2024_M2.json:curve[38] |
+| curve | 0.3900 | 0.9907 | 0.0611 | 409 | policy_2024_M2.json:curve[39] |
+| curve | 0.4000 | 0.9907 | 0.0611 | 409 | policy_2024_M2.json:curve[40] |
+| curve | 0.4100 | 0.9907 | 0.0613 | 408 | policy_2024_M2.json:curve[41] |
+| curve | 0.4200 | 0.9907 | 0.0613 | 408 | policy_2024_M2.json:curve[42] |
+| curve | 0.4300 | 0.9907 | 0.0613 | 408 | policy_2024_M2.json:curve[43] |
+| curve | 0.4400 | 0.9907 | 0.0546 | 403 | policy_2024_M2.json:curve[44] |
+| curve | 0.4500 | 0.9907 | 0.0524 | 401 | policy_2024_M2.json:curve[45] |
+| curve | 0.4600 | 0.9907 | 0.0524 | 401 | policy_2024_M2.json:curve[46] |
+| curve | 0.4700 | 0.9907 | 0.0524 | 401 | policy_2024_M2.json:curve[47] |
+| curve | 0.4800 | 0.9907 | 0.0525 | 400 | policy_2024_M2.json:curve[48] |
+| curve | 0.4900 | 0.9907 | 0.0528 | 398 | policy_2024_M2.json:curve[49] |
+| curve | 0.5000 | 0.9907 | 0.0529 | 397 | policy_2024_M2.json:curve[50] |
+| curve | 0.5100 | 0.9907 | 0.0530 | 396 | policy_2024_M2.json:curve[51] |
+| curve | 0.5200 | 0.9907 | 0.0508 | 394 | policy_2024_M2.json:curve[52] |
+| curve | 0.5300 | 0.9907 | 0.0512 | 391 | policy_2024_M2.json:curve[53] |
+| curve | 0.5400 | 0.9907 | 0.0487 | 390 | policy_2024_M2.json:curve[54] |
+| curve | 0.5500 | 0.9907 | 0.0490 | 388 | policy_2024_M2.json:curve[55] |
+| curve | 0.5600 | 0.9907 | 0.0490 | 388 | policy_2024_M2.json:curve[56] |
+| curve | 0.5700 | 0.9907 | 0.0440 | 386 | policy_2024_M2.json:curve[57] |
+| curve | 0.5800 | 0.9907 | 0.0443 | 384 | policy_2024_M2.json:curve[58] |
+| curve | 0.5900 | 0.9907 | 0.0446 | 381 | policy_2024_M2.json:curve[59] |
+| curve | 0.6000 | 0.9907 | 0.0447 | 380 | policy_2024_M2.json:curve[60] |
+| curve | 0.6100 | 0.9907 | 0.0447 | 380 | policy_2024_M2.json:curve[61] |
+| curve | 0.6200 | 0.9907 | 0.0447 | 380 | policy_2024_M2.json:curve[62] |
+| curve | 0.6300 | 0.9907 | 0.0422 | 379 | policy_2024_M2.json:curve[63] |
+| curve | 0.6400 | 0.9907 | 0.0424 | 377 | policy_2024_M2.json:curve[64] |
+| curve | 0.6500 | 0.9907 | 0.0427 | 375 | policy_2024_M2.json:curve[65] |
+| curve | 0.6600 | 0.9907 | 0.0431 | 371 | policy_2024_M2.json:curve[66] |
+| curve | 0.6700 | 0.9907 | 0.0435 | 368 | policy_2024_M2.json:curve[67] |
+| curve | 0.6800 | 0.9884 | 0.0440 | 364 | policy_2024_M2.json:curve[68] |
+| curve | 0.6900 | 0.9876 | 0.0441 | 363 | policy_2024_M2.json:curve[69] |
+| curve | 0.7000 | 0.9845 | 0.0446 | 359 | policy_2024_M2.json:curve[70] |
+| curve | 0.7100 | 0.9845 | 0.0446 | 359 | policy_2024_M2.json:curve[71] |
+| curve | 0.7200 | 0.9814 | 0.0451 | 355 | policy_2024_M2.json:curve[72] |
+| curve | 0.7300 | 0.9752 | 0.0432 | 347 | policy_2024_M2.json:curve[73] |
+| curve | 0.7400 | 0.9729 | 0.0436 | 344 | policy_2024_M2.json:curve[74] |
+| curve | 0.7500 | 0.9713 | 0.0439 | 342 | policy_2024_M2.json:curve[75] |
+| curve | 0.7600 | 0.9690 | 0.0442 | 339 | policy_2024_M2.json:curve[76] |
+| curve | 0.7700 | 0.9675 | 0.0445 | 337 | policy_2024_M2.json:curve[77] |
+| curve | 0.7800 | 0.9651 | 0.0389 | 334 | policy_2024_M2.json:curve[78] |
+| curve | 0.7900 | 0.9644 | 0.0390 | 333 | policy_2024_M2.json:curve[79] |
+| curve | 0.8000 | 0.9628 | 0.0393 | 331 | policy_2024_M2.json:curve[80] |
+| curve | 0.8100 | 0.9605 | 0.0335 | 328 | policy_2024_M2.json:curve[81] |
+| curve | 0.8200 | 0.9582 | 0.0338 | 325 | policy_2024_M2.json:curve[82] |
+| curve | 0.8300 | 0.9582 | 0.0338 | 325 | policy_2024_M2.json:curve[83] |
+| curve | 0.8400 | 0.9543 | 0.0344 | 320 | policy_2024_M2.json:curve[84] |
+| curve | 0.8500 | 0.9504 | 0.0349 | 315 | policy_2024_M2.json:curve[85] |
+| curve | 0.8600 | 0.9435 | 0.0359 | 306 | policy_2024_M2.json:curve[86] |
+| curve | 0.8700 | 0.9388 | 0.0333 | 300 | policy_2024_M2.json:curve[87] |
+| curve | 0.8800 | 0.9342 | 0.0340 | 294 | policy_2024_M2.json:curve[88] |
+| curve | 0.8900 | 0.9318 | 0.0344 | 291 | policy_2024_M2.json:curve[89] |
+| curve | 0.9000 | 0.9256 | 0.0353 | 283 | policy_2024_M2.json:curve[90] |
+| curve | 0.9100 | 0.9187 | 0.0365 | 274 | policy_2024_M2.json:curve[91] |
+| curve | 0.9200 | 0.9109 | 0.0341 | 264 | policy_2024_M2.json:curve[92] |
+| curve | 0.9300 | 0.8962 | 0.0327 | 245 | policy_2024_M2.json:curve[93] |
+| curve | 0.9400 | 0.8877 | 0.0342 | 234 | policy_2024_M2.json:curve[94] |
+| curve | 0.9500 | 0.8761 | 0.0320 | 219 | policy_2024_M2.json:curve[95] |
+| curve | 0.9600 | 0.8590 | 0.0305 | 197 | policy_2024_M2.json:curve[96] |
+| curve | 0.9700 | 0.8404 | 0.0347 | 173 | policy_2024_M2.json:curve[97] |
+| curve | 0.9800 | 0.8172 | 0.0280 | 143 | policy_2024_M2.json:curve[98] |
+| curve | 0.9900 | 0.7901 | 0.0370 | 108 | policy_2024_M2.json:curve[99] |
+| operating point alpha_0.03 (nearest curve row, t_high 0.96) | 0.9600 | 0.8590 | 0.0305 | 197 | policy_2024_M2.json:curve[96] |
+| operating point alpha_0.05 (nearest curve row, t_high 0.54) | 0.5400 | 0.9907 | 0.0487 | 390 | policy_2024_M2.json:curve[54] |
