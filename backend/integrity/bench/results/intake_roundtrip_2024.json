@@ -1,0 +1,185 @@
+{
+  "calls_failed": 0,
+  "fields": {
+    "AircraftMake": {
+      "accuracy": 0.94,
+      "ci95_high": 0.98,
+      "ci95_low": 0.89,
+      "correct": 94,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    },
+    "AircraftModel": {
+      "accuracy": 0.89,
+      "ci95_high": 0.95,
+      "ci95_low": 0.82,
+      "correct": 89,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 2,
+        "extracted": 92,
+        "missing": 6
+      }
+    },
+    "AircraftSerialNumber": {
+      "accuracy": 0.98,
+      "ci95_high": 1.0,
+      "ci95_low": 0.95,
+      "correct": 98,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    },
+    "DifficultyDate": {
+      "accuracy": 0.99,
+      "ci95_high": 1.0,
+      "ci95_low": 0.97,
+      "correct": 99,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    },
+    "Discrepancy": {
+      "accuracy": 0.25,
+      "ci95_high": 0.34,
+      "ci95_low": 0.17,
+      "correct": 25,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 12,
+        "extracted": 86,
+        "missing": 2
+      }
+    },
+    "JASCCode": {
+      "accuracy": 0.99,
+      "ci95_high": 1.0,
+      "ci95_low": 0.97,
+      "correct": 99,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    },
+    "OperatorControlNumber": {
+      "accuracy": 0.31,
+      "ci95_high": 0.4,
+      "ci95_low": 0.22,
+      "correct": 31,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 31,
+        "missing": 69
+      }
+    },
+    "PartCondition": {
+      "accuracy": 0.94,
+      "ci95_high": 0.98,
+      "ci95_low": 0.89,
+      "correct": 94,
+      "n": 100,
+      "n_truth_present": 99,
+      "status_mix": {
+        "ambiguous": 1,
+        "extracted": 96,
+        "missing": 3
+      }
+    },
+    "PartLocation": {
+      "accuracy": 0.67,
+      "ci95_high": 0.76,
+      "ci95_low": 0.57,
+      "correct": 67,
+      "n": 100,
+      "n_truth_present": 98,
+      "status_mix": {
+        "ambiguous": 25,
+        "extracted": 67,
+        "missing": 8
+      }
+    },
+    "PartName": {
+      "accuracy": 0.88,
+      "ci95_high": 0.95,
+      "ci95_low": 0.81,
+      "correct": 88,
+      "n": 100,
+      "n_truth_present": 97,
+      "status_mix": {
+        "ambiguous": 7,
+        "extracted": 85,
+        "missing": 8
+      }
+    },
+    "RegistryNNumber": {
+      "accuracy": 0.99,
+      "ci95_high": 1.0,
+      "ci95_low": 0.97,
+      "correct": 99,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    },
+    "SubmissionDate": {
+      "accuracy": 0.99,
+      "ci95_high": 1.0,
+      "ci95_low": 0.97,
+      "correct": 99,
+      "n": 100,
+      "n_truth_present": 100,
+      "status_mix": {
+        "ambiguous": 0,
+        "extracted": 99,
+        "missing": 1
+      }
+    }
+  },
+  "meta": {
+    "base_url": "http://localhost:11434/v1",
+    "corpus_load_stats": {
+      "records": 65708,
+      "rows_read": 66081,
+      "skipped_bad_date": 0,
+      "skipped_duplicate_id": 0,
+      "skipped_no_record_id": 0,
+      "skipped_no_tail": 373
+    },
+    "created_at": "2026-12-02T23:29:25.656945+00:00",
+    "git_commit": "8b14e2b264d7bfa408792b42dc2e87dc394f84c0",
+    "git_dirty": false,
+    "kind": "intake_roundtrip",
+    "model": "phi4-mini",
+    "n": 100,
+    "n_resamples": 1000,
+    "seed": 20261203,
+    "source_file": "SDR-2024.csv",
+    "template": "Maintenance difficulty report {OperatorControlNumber}. The difficulty occurred on {DifficultyDate} and the report was submitted on {SubmissionDate}. The aircraft is registered as {RegistryNNumber}; it is a {AircraftMake} {AircraftModel}, serial number {AircraftSerialNumber}. The affected part is {PartName}, located at {PartLocation}, and its condition is {PartCondition}. The JASC code is {JASCCode}. Discrepancy: {Discrepancy}",
+    "template_note": "Each record was rendered with a fixed template that states every field in its own sentence. That is easier than real free text, so these accuracies are an upper bound for pasted reports.",
+    "vocabulary_note": "Known JASC codes and part names come from the same year's file, minus the drawn records.",
+    "year": 2024
+  }
+}

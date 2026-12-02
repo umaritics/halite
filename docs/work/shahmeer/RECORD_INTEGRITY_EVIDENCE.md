@@ -674,3 +674,39 @@ On 2024 the small model fails in two systematic ways, not at random:
 
 Both are visible in the text and both are caught by simple text rules. That explains why the best rule beats the model
 (section 6.1), and why the fitted confidence gains little from the model's label (section 6.2).
+
+---
+
+## 12. Free-text intake: round-trip accuracy (2024)
+
+Source: `backend/integrity/bench/results/intake_roundtrip_2024.json`.
+
+**The run:**
+- **Records:** 100 seeded records from the 2024 FAA file (fit and select years only; the command refuses 2025).
+- **Rendering:** each record was rendered to text with a fixed template and read back by `phi4-mini` through
+  `python -m integrity.intake_eval`.
+- **Code:** clean commit `8b14e2b`.
+- **Failed model calls:** none.
+- **Scoring:** exact match after the validator's normalisation, with a 95% bootstrap interval over records.
+- **A best case for pasted reports:** the template states every field in its own sentence, which is easier than real
+  free text.
+
+| Field | Accuracy | Field | Accuracy |
+| --- | --- | --- | --- |
+| RegistryNNumber | 99% [97, 100] | JASCCode | 99% [97, 100] |
+| DifficultyDate | 99% [97, 100] | SubmissionDate | 99% [97, 100] |
+| AircraftSerialNumber | 98% [95, 100] | AircraftMake | 94% [89, 98] |
+| PartCondition | 94% [89, 98] | AircraftModel | 89% [82, 95] |
+| PartName | 88% [81, 95] | PartLocation | 67% [57, 76] |
+| OperatorControlNumber | 31% [22, 40] | Discrepancy | 25% [17, 34] |
+
+**What it says, in plain words:**
+- **The short structured fields read back almost perfectly,** which is what the confirm form needs most: tail,
+  dates, JASC code and serial number.
+- **The location is often reworded** (67%). The validator marks 25 of the 100 location values "ambiguous", so the
+  form flags most of them for the user.
+- **The report's own control number is usually left out** (69 of 100 "missing").
+- **The discrepancy text rarely comes back word for word** (25% exact). Exact match is a harsh test for a long
+  sentence, and a paraphrase counts as wrong. The confirm form shows the text for the user to correct.
+- **The form stores** tail, date, part, condition, location, JASC code and discrepancy. The other fields are shown
+  but not stored (section 4, WP-A6).

@@ -237,7 +237,7 @@ and runs the engine as deployed (rule R1 first). The calibrated policy is not wi
 DEC-20261202), so the confirm step does not apply it. Make, model, serial, operator control number and submission date
 are shown and marked "not stored by this form"; that route does not accept them. `python -m integrity.intake_eval`
 renders seeded 2023 or 2024 records to text with a fixed template, parses them back with a model and writes per-field
-accuracy with a 95% bootstrap interval (2025 is refused); a template is easier than real free text. PDF input is
+accuracy with a 95% bootstrap interval (2025 is refused); a template is easier than real free text. Result on 2024 (n = 100, `intake_roundtrip_2024.json`): tail, dates, JASC and serial 98 to 99%, location 67%, control number 31%, discrepancy 25% exact (evidence log section 12). PDF input is
 refused (415): the dependency cleanup removed the PDF library and CI forbids importing it; adding it back is a
 decision for the owners of `requirements.txt`.
 
