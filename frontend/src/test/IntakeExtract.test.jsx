@@ -95,11 +95,11 @@ describe('IntakeExtract', () => {
   });
 
   it('shows an extract failure as an error, not as empty', async () => {
-    intakeAPI.extract.mockRejectedValue({ response: { status: 422, data: { detail: 'scanned PDF: no text layer' } } });
+    intakeAPI.extract.mockRejectedValue({ response: { status: 415, data: { detail: 'Upload a .txt file, or paste the text' } } });
     renderPage();
     fireEvent.change(screen.getByLabelText('Report text'), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: 'Extract' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('scanned PDF: no text layer');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Upload a .txt file, or paste the text');
     expect(screen.queryByText('Check the fields')).not.toBeInTheDocument();
   });
 
@@ -115,10 +115,10 @@ describe('IntakeExtract', () => {
   });
 
   it('sends a chosen file instead of text', async () => {
-    intakeAPI.extract.mockResolvedValue({ data: { source: 'pdf', fields } });
+    intakeAPI.extract.mockResolvedValue({ data: { source: 'txt', fields } });
     renderPage();
-    const file = new File(['%PDF'], 'r.pdf', { type: 'application/pdf' });
-    fireEvent.change(screen.getByLabelText(/PDF or TXT file/), { target: { files: [file] } });
+    const file = new File(['Tail 895FD pump leaking'], 'r.txt', { type: 'text/plain' });
+    fireEvent.change(screen.getByLabelText(/TXT file/), { target: { files: [file] } });
     fireEvent.click(screen.getByRole('button', { name: 'Extract' }));
     await screen.findByText('Check the fields');
     expect(intakeAPI.extract.mock.calls[0][0].get('file')).toBe(file);

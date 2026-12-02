@@ -1,4 +1,4 @@
-"""Free-text and PDF intake: read the twelve corpus fields out of a pasted report and check each one.
+"""Free-text intake: read the twelve corpus fields out of a pasted report and check each one.
 
 The model proposes; the validators below decide how far to trust each field. Nothing here writes to
 the graph. The user confirms the fields in a form and the existing record route does the writing.
@@ -14,7 +14,6 @@ digit and up to four more digits or letters.
 """
 from __future__ import annotations
 
-import io
 import json
 import re
 
@@ -58,12 +57,9 @@ _WS_RE = re.compile(r"\s+")
 _NULLISH = {"", "null", "none", "n/a", "na", "not stated", "unknown"}
 
 
-class PdfSupportMissing(RuntimeError):
-    """pypdf is not installed in this environment (it was removed from requirements.txt in the dependency cleanup)."""
-
-
-class ScannedPdfError(ValueError):
-    """The PDF has pages but no text layer; there is no OCR."""
+# PDF input is not supported: the team's dependency cleanup removed the PDF library on purpose and CI checks that no
+# removed dependency is imported. Adding it back is a decision for the owners of requirements.txt.
+PDF_NOT_SUPPORTED = "PDF intake is not available: the PDF library was removed in the dependency cleanup. Paste the text or upload a .txt file."
 
 
 # ---- text helpers ---------------------------------------------------------------------------
@@ -229,27 +225,7 @@ def extract_fields(text: str, model_service, *, known_jasc=None, known_parts=Non
     return {"fields": fields, "raw": raw}
 
 
-# ---- PDF and vocabulary ---------------------------------------------------------------------
-
-def pdf_text(data: bytes) -> str:
-    """Text of a text PDF. A PDF with no text layer raises ScannedPdfError; an unreadable one ValueError."""
-    try:
-        from pypdf import PdfReader
-    except ImportError as exc:
-        raise PdfSupportMissing("PDF intake needs the pypdf package, which is not installed") from exc
-
-    try:
-        reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
-            reader.decrypt("")
-        pages = [(page.extract_text() or "") for page in reader.pages]
-    except Exception as exc:  # pypdf raises many types for damaged files
-        raise ValueError("could not read the PDF") from exc
-    text = "\n".join(pages).strip()
-    if not text:
-        raise ScannedPdfError("scanned PDF: no text layer")
-    return text
-
+# ---- vocabulary ---------------------------------------------------------------------
 
 def known_vocabulary(graph_repo) -> tuple[set[str], set[str]]:
     """(JASC codes, case-folded part names) already in the graph. Read-only."""
@@ -266,6 +242,6 @@ def known_vocabulary(graph_repo) -> tuple[set[str], set[str]]:
 
 
 __all__ = [
-    "FIELDS", "STORED_BY_FORM", "ScannedPdfError", "PdfSupportMissing", "extract_fields", "validate_fields", "validate_field",
-    "parse_model_json", "pdf_text", "known_vocabulary", "normalize_value",
+    "FIELDS", "STORED_BY_FORM", "PDF_NOT_SUPPORTED", "extract_fields", "validate_fields", "validate_field",
+    "parse_model_json", "known_vocabulary", "normalize_value",
 ]

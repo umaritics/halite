@@ -14,7 +14,7 @@ export const intakeAPI = {
     }),
   submitRecord: (payload) =>
     api.post('/maintenance/records', payload, { timeout: MODEL_TIMEOUT_MS }),
-  // Multipart: a `text` field or a `file` (.pdf or .txt). Writes nothing on the server.
+  // Multipart: a `text` field or a `file` (.txt). Writes nothing on the server.
   extract: (formData) =>
     api.post('/maintenance/intake/extract', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

@@ -237,8 +237,9 @@ and runs the engine as deployed (rule R1 first). The calibrated policy is not wi
 DEC-20261202), so the confirm step does not apply it. Make, model, serial, operator control number and submission date
 are shown and marked "not stored by this form"; that route does not accept them. `python -m integrity.intake_eval`
 renders seeded 2023 or 2024 records to text with a fixed template, parses them back with a model and writes per-field
-accuracy with a 95% bootstrap interval (2025 is refused); a template is easier than real free text. `pypdf` is not in
-`requirements.txt` after the dependency cleanup, so PDF input answers 503 until it is added.
+accuracy with a 95% bootstrap interval (2025 is refused); a template is easier than real free text. PDF input is
+refused (415): the dependency cleanup removed the PDF library and CI forbids importing it; adding it back is a
+decision for the owners of `requirements.txt`.
 
 ## Reviewer agreement
 

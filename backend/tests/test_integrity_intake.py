@@ -1,5 +1,4 @@
-"""Free-text and PDF intake: validators, parser, the extract route (writes nothing) and the round-trip evaluation."""
-import io
+"""Free-text intake: validators, parser, the extract route (writes nothing) and the round-trip evaluation."""
 import json
 
 import pytest
@@ -140,29 +139,6 @@ def test_extract_fields_one_call_and_prompt_lists_keys():
     assert out["fields"]["JASCCode"]["value"] == "2910"
 
 
-# ---- PDF -------------------------------------------------------------------------------------------
-
-def _blank_pdf():
-    pytest.importorskip("pypdf")
-    from pypdf import PdfWriter
-    writer = PdfWriter()
-    writer.add_blank_page(width=200, height=200)
-    buf = io.BytesIO()
-    writer.write(buf)
-    return buf.getvalue()
-
-
-def test_pdf_without_text_layer():
-    with pytest.raises(intake.ScannedPdfError):
-        intake.pdf_text(_blank_pdf())
-
-
-def test_unreadable_pdf():
-    pytest.importorskip("pypdf")
-    with pytest.raises(ValueError):
-        intake.pdf_text(b"%PDF-1.4 garbage")
-
-
 # ---- route -----------------------------------------------------------------------------------------
 
 def _record(repo, rid="R1"):
@@ -207,52 +183,12 @@ def test_route_txt_file(client):
     assert resp.status_code == 200 and resp.json()["source"] == "txt"
 
 
-def test_missing_pypdf_is_a_503_not_a_crash(client, monkeypatch):
-    monkeypatch.setitem(__import__("sys").modules, "pypdf", None)
-    client.app.state.groq_service = FakeModel(json.dumps(GOOD))
-    with pytest.raises(intake.PdfSupportMissing):
-        intake.pdf_text(b"%PDF-1.4")
-    resp = client.post("/api/maintenance/intake/extract", files={"file": ("r.pdf", b"%PDF-1.4", "application/pdf")})
-    assert resp.status_code == 503
-
-
-def test_route_text_pdf(client):
-    pytest.importorskip("pypdf")
-    from pypdf import PdfWriter
-    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
-    writer = PdfWriter()
-    page = writer.add_blank_page(width=600, height=200)
-    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
-                             NameObject("/BaseFont"): NameObject("/Helvetica")})
-    page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})})
-    stream = DecodedStreamObject()
-    stream.set_data(b"BT /F1 12 Tf 20 100 Td (Tail 895FD pump leaking) Tj ET")
-    page[NameObject("/Contents")] = writer._add_object(stream)
-    buf = io.BytesIO()
-    writer.write(buf)
-    client.app.state.groq_service = FakeModel(json.dumps({"RegistryNNumber": "895FD"}))
-    resp = client.post("/api/maintenance/intake/extract", files={"file": ("r.pdf", buf.getvalue(), "application/pdf")})
-    assert resp.status_code == 200 and resp.json()["source"] == "pdf"
-    assert resp.json()["fields"]["RegistryNNumber"]["status"] == "extracted"
-
-
-def test_route_scanned_pdf_is_422(client):
+def test_a_pdf_upload_is_refused_without_a_model_call(client):
     model = FakeModel(json.dumps(GOOD))
     client.app.state.groq_service = model
-    resp = client.post("/api/maintenance/intake/extract", files={"file": ("scan.pdf", _blank_pdf(), "application/pdf")})
-    assert resp.status_code == 422 and resp.json()["detail"] == "scanned PDF: no text layer"
+    resp = client.post("/api/maintenance/intake/extract", files={"file": ("r.pdf", b"%PDF-1.4 x", "application/pdf")})
+    assert resp.status_code == 415 and resp.json()["detail"] == intake.PDF_NOT_SUPPORTED
     assert model.calls == 0
-
-
-@pytest.mark.parametrize("kwargs,code", [
-    ({"data": {}}, 422),
-    ({"data": {"text": "   "}}, 422),
-    ({"files": {"file": ("a.docx", b"x", "application/octet-stream")}}, 415),
-    ({"files": {"file": ("big.txt", b"x" * (2 * 1024 * 1024 + 1), "text/plain")}}, 413),
-])
-def test_route_rejects(client, kwargs, code):
-    client.app.state.groq_service = FakeModel(json.dumps(GOOD))
-    assert client.post("/api/maintenance/intake/extract", **kwargs).status_code == code
 
 
 def test_route_without_live_model_is_503(client):

@@ -44,8 +44,8 @@ export default function IntakeExtract() {
     <div className="h-full overflow-y-auto">
       <div className="px-6 pt-4">
         <PageHeader
-          title="Intake from text or PDF"
-          description="Paste a report or choose a PDF or TXT file. A local model proposes the twelve fields; you check them before anything is saved."
+          title="Intake from free text"
+          description="Paste a report or choose a .txt file. A local model proposes the twelve fields; you check them before anything is saved. PDF upload is not available (the PDF library was removed in the dependency cleanup)."
         />
       </div>
       <div className="mx-auto max-w-4xl space-y-8 p-6">
@@ -63,11 +63,11 @@ export default function IntakeExtract() {
             />
           </div>
           <div>
-            <label htmlFor="intake-file" className="halite-label">Or a PDF or TXT file (text PDFs only, up to 2 MB)</label>
+            <label htmlFor="intake-file" className="halite-label">Or a TXT file (up to 2 MB)</label>
             <input
               id="intake-file"
               type="file"
-              accept=".pdf,.txt,application/pdf,text/plain"
+              accept=".txt,text/plain"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
             />
           </div>

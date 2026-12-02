@@ -358,7 +358,7 @@ def process_single_record(
 
 
 # ---------------------------------------------------------------------------
-# POST /api/maintenance/intake/extract — free text or PDF to the twelve fields (writes nothing)
+# POST /api/maintenance/intake/extract — free text to the twelve fields (writes nothing)
 # ---------------------------------------------------------------------------
 
 INTAKE_MAX_BYTES = 2 * 1024 * 1024
@@ -371,7 +371,7 @@ async def intake_extract(
     graph_repo=Depends(get_graph_repo),
     groq_service=Depends(get_groq_service),
 ):
-    """Read the twelve corpus fields out of a pasted report or a text PDF and say how far to trust each.
+    """Read the twelve corpus fields out of a pasted report or a .txt file and say how far to trust each.
 
     The user confirms in a form; the form then calls POST /maintenance/records. This route stores nothing.
     """
@@ -382,24 +382,18 @@ async def intake_extract(
             raise HTTPException(413, "File exceeds 2MB")
         name = file.filename.lower()
         if data[:5] == b"%PDF-" or name.endswith(".pdf"):
-            source = "pdf"
-            try:
-                body = intake.pdf_text(data)
-            except intake.PdfSupportMissing as exc:
-                raise HTTPException(503, str(exc))
-            except ValueError as exc:  # includes ScannedPdfError
-                raise HTTPException(422, str(exc))
+            raise HTTPException(415, intake.PDF_NOT_SUPPORTED)
         elif name.endswith(".txt"):
             source = "txt"
             body = data.decode("utf-8", errors="replace")
         else:
-            raise HTTPException(415, "Upload a .pdf or .txt file, or paste the text")
+            raise HTTPException(415, "Upload a .txt file, or paste the text")
     elif text is not None:
         if len(text.encode("utf-8")) > INTAKE_MAX_BYTES:
             raise HTTPException(413, "Text exceeds 2MB")
         body = text
     else:
-        raise HTTPException(422, "Provide text or a .pdf/.txt file")
+        raise HTTPException(422, "Provide text or a .txt file")
     if not body.strip():
         raise HTTPException(422, "The report is empty")
     if not getattr(groq_service, "is_live", False):
