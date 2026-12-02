@@ -509,13 +509,21 @@ Secondary operating point (`alpha` 0.05, `t_high` 0.540):
 - review load 1.3%, false-link rate 1.1%;
 - after the audit, 0 wrong of 151 (upper bound 2.0%).
 
+**Exploratory (not pre-registered): what the dismissals cost.** Source: `heldout_2025_M2_dismissed_exploratory.json`,
+same frozen outputs, opening logged. No model call was made and no threshold was changed.
+- At the primary point, 16 of the 368 dismissed pairs are true corrections: 4.3% [2.4, 6.3], upper bound 6.5%. That is
+  within `beta` 0.05.
+- But it means **10.2% [5.7, 14.9] of all true corrections are dismissed without a person seeing them.**
+- At the secondary point: 10 of 362 dismissed (2.8%), which is 6.4% of true corrections.
+
 **What it says, in plain words:**
 
 1. **On data the method never saw, simple text rules beat the 3.8B model as a link decision** on every measure. That is
    the main answer to the research question, and it held exactly as 2024 predicted.
 2. **A fitted confidence is far better calibrated than the hand-weighted score.** The fitted score means what it says.
    The old score is miscalibrated by about 34 points and points the wrong way above 0.7.
-3. **The risk-bounded policy decides about 85% of pairs without a person.**
+3. **The risk-bounded policy decides about 85% of pairs without a person,** at the cost of dismissing about one true
+   correction in ten (exploratory figure above).
    - Every link it made automatically that the answer key calls wrong turned out, on blind reading, to be a real
      unannounced correction: the case the system exists to find.
    - With the labels as built, the guarantee is weaker than hoped, because the upper bound is 10% on only 75 links.
