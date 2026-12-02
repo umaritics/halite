@@ -12,14 +12,17 @@ SUMMARIES = [
     ("integrity", "Record integrity", "/app/integrity"),
     ("sessions", "Investigation sessions", "/app/investigations"),
 ]
-# The integrity summary carries live counts (WP-A4); the other verticals still return no stats.
+# Each vertical owns its stats. The contract (CONTRACTS.md 4.6) fixes only the shape: a list of
+# {label, value[, hint]}. The integrity labels are pinned here because their owner chose them (WP-A4).
 INTEGRITY_STATS = ["Awaiting review", "Linked by citation", "Linked automatically", "Decided by reviewers"]
 
 
 def _expected_stats(vertical, stats):
+    if not isinstance(stats, list) or not all(isinstance(s, dict) and {"label", "value"} <= set(s) for s in stats):
+        return False
     if vertical == "integrity":
         return [stat["label"] for stat in stats] == INTEGRITY_STATS and all(isinstance(s["value"], int) for s in stats)
-    return stats == []
+    return True
 
 
 @pytest.mark.parametrize("vertical,title,link", SUMMARIES)
@@ -70,7 +73,7 @@ def test_compatibility_imports_keep_the_same_classes():
     assert set(Base.metadata.tables) == {
         "organizations", "users", "user_sessions", "user_invites", "audit_events",
         "diagnostic_sessions", "session_turns", "session_snapshots", "review_decisions",
-        "calibration_models",
+        "calibration_models", "evaluation_runs",
     }
 
 
