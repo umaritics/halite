@@ -3,6 +3,7 @@ import { MagnifyingGlassIcon, ArrowPathIcon } from '@heroicons/react/24/outline'
 import { Button, EmptyState, ErrorBoundary, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
 import { maintenanceAPI } from '../../api/client';
 import { unwrapAssetsPage } from '../assets/assetsPage';
+import GalaxyLoading from './GalaxyLoading';
 import GraphFallback from './GraphFallback';
 import { useGraph } from './useGraph';
 import { hasWebGL } from './webgl';
@@ -16,11 +17,14 @@ import {
   maintenanceGraph,
 } from './graphScope';
 
-export const CLUSTER_GRAPH_LIMIT = 200;
 /** Dense aircraft (e.g. 813SK ≈ 153 records) must fit with room for parts/systems. */
 export const ASSET_GRAPH_LIMIT = 500;
-/** @deprecated alias — asset subgraph cap (no longer the default fleet dump). */
+/** Full-fleet “galaxy” view — intentionally heavy; shown only when user opts in. */
+export const GALAXY_GRAPH_LIMIT = 3000;
+/** @deprecated alias — single-aircraft subgraph cap. */
 export const MAINT_GRAPH_LIMIT = ASSET_GRAPH_LIMIT;
+
+const DENSE_EDGE_COUNT = 1500;
 
 const GraphViewer = lazy(() =>
   import('./GraphViewer').then((mod) => ({ default: mod.default })),
@@ -40,23 +44,6 @@ const NO_WEBGL_REASON =
   "The 3D graph needs WebGL, which this browser isn't providing. The same stored nodes and edges are listed below.";
 const VIEWER_FAILED_REASON = 'The 3D graph could not be drawn. The same stored nodes and edges are listed below.';
 
-function hubsFromAssets(assets) {
-  return {
-    nodes: assets.map((a) => ({
-      id: a.id,
-      label: 'Asset',
-      tail_number: a.tail_number,
-      make: a.make,
-      model: a.model,
-      serial_number: a.serial_number,
-      record_count: a.record_count,
-      corrections: a.corrections || 0,
-    })),
-    edges: [],
-    meta: { view: 'cluster', truncated: false },
-  };
-}
-
 export default function Graph() {
   const [showPartsSystems, setShowPartsSystems] = useState(false);
   const [selectedNode, setSelectedNode] = useState(null);
@@ -64,7 +51,7 @@ export default function Graph() {
   const [typeFilters, setTypeFilters] = useState(() =>
     Object.fromEntries([...MAINT_LABELS, ...TAXONOMY_LABELS].map((t) => [t, true])),
   );
-  // undefined = pick busiest after assets load; '' = hubs-only.
+  // undefined = pick busiest after assets load; '' = full-fleet galaxy.
   const [chosenTail, setChosenTail] = useState(undefined);
   const [aircraft, setAircraft] = useState([]);
   const [assetsError, setAssetsError] = useState(null);
@@ -100,32 +87,23 @@ export default function Graph() {
     };
   }, []);
 
+  const isGalaxy = chosenTail === '';
   const tail = chosenTail === undefined ? aircraft[0]?.tail ?? '' : chosenTail;
-  const selectedAssetId = useMemo(
-    () => aircraft.find((a) => a.tail === tail)?.id ?? null,
-    [aircraft, tail],
-  );
+  const selectedAssetId = useMemo(() => {
+    if (isGalaxy || !tail) return null;
+    return aircraft.find((a) => a.tail === tail)?.id ?? null;
+  }, [aircraft, tail, isGalaxy]);
   const include = showPartsSystems ? 'parts,systems' : undefined;
 
   const { data, loading, error, refetch } = useGraph({
-    assetId: selectedAssetId,
-    include: selectedAssetId ? include : undefined,
-    limit: ASSET_GRAPH_LIMIT,
-    enabled: !assetsLoading && Boolean(selectedAssetId),
+    assetId: isGalaxy ? null : selectedAssetId,
+    include,
+    view: isGalaxy ? 'fleet' : 'cluster',
+    limit: isGalaxy ? GALAXY_GRAPH_LIMIT : ASSET_GRAPH_LIMIT,
+    enabled: !assetsLoading && (isGalaxy || Boolean(selectedAssetId)),
   });
 
-  // Hubs-only uses the assets page payload (no ServiceRecord dump).
-  const activeData = useMemo(() => {
-    if (selectedAssetId) return data;
-    return hubsFromAssets(
-      aircraft.map((a) => ({
-        id: a.id,
-        tail_number: a.tail,
-        record_count: a.records,
-        corrections: a.corrections,
-      })),
-    );
-  }, [selectedAssetId, data, aircraft]);
+  const activeData = data;
 
   const visibleLabels = useMemo(
     () => (showPartsSystems ? [...MAINT_LABELS, ...TAXONOMY_LABELS] : MAINT_LABELS),
@@ -137,27 +115,31 @@ export default function Graph() {
   );
 
   const scoped = useMemo(() => {
-    const full = maintenanceGraph(activeData, showPartsSystems && !!selectedAssetId);
+    const full = maintenanceGraph(activeData, showPartsSystems);
+    if (isGalaxy) return full;
     if (!selectedAssetId) return full;
-    // Backend asset scope already filtered; only client-filter for legacy fleet-fallback.
     if (activeData?.meta?.view === 'asset') return full;
     return focusAircraft(full, tail, showPartsSystems);
-  }, [activeData, showPartsSystems, selectedAssetId, tail]);
+  }, [activeData, showPartsSystems, selectedAssetId, tail, isGalaxy]);
 
   const nodeCounts = useMemo(() => countBy(scoped.nodes, (n) => n.label), [scoped]);
   const edgeCounts = useMemo(() => countBy(scoped.edges, (e) => e.type), [scoped]);
   const assetIdByTail = useMemo(() => new Map(aircraft.map((a) => [a.tail, a.id])), [aircraft]);
   const hitCap = Boolean(activeData?.meta?.truncated);
+  const dense = isGalaxy && scoped.edges.length > DENSE_EDGE_COUNT;
   const selectedAssetUuid =
     selectedNode?.label === 'Asset' ? selectedNode.id : assetIdByTail.get(selectedNode?.asset_key);
-  const busy = assetsLoading || (selectedAssetId ? loading : false);
+  const busy = assetsLoading || loading;
   const loadError = assetsError || error;
+  const showGalaxyWait = isGalaxy && busy;
 
   useEffect(() => {
     setSelectedNode(null);
-  }, [tail, showPartsSystems]);
+  }, [tail, showPartsSystems, isGalaxy]);
 
-  const failedFallback = <GraphFallback data={scoped} tail={tail} reason={VIEWER_FAILED_REASON} />;
+  const failedFallback = (
+    <GraphFallback data={scoped} tail={isGalaxy ? '' : tail} reason={VIEWER_FAILED_REASON} />
+  );
 
   function renderMain() {
     if (loadError) {
@@ -166,6 +148,9 @@ export default function Graph() {
           <ErrorCard message={loadError} onRetry={refetch} />
         </div>
       );
+    }
+    if (showGalaxyWait) {
+      return <GalaxyLoading />;
     }
     if (busy && !scoped.nodes?.length) {
       return <Skeleton variant="card" lines={6} className="p-6" />;
@@ -181,30 +166,53 @@ export default function Graph() {
       );
     }
     if (!webgl) {
-      return <GraphFallback data={scoped} tail={tail} reason={NO_WEBGL_REASON} />;
+      return (
+        <GraphFallback
+          data={scoped}
+          tail={isGalaxy ? '' : tail}
+          reason={NO_WEBGL_REASON}
+        />
+      );
     }
     return (
-      <ErrorBoundary
-        resetKey={`${tail}:${showPartsSystems}:${selectedAssetId || 'cluster'}`}
-        fallback={failedFallback}
-        onError={(err) => console.error('Graph render failed:', err)}
-      >
-        <Suspense fallback={<Skeleton variant="card" lines={6} className="p-6" />}>
-          <GraphViewer
-            data={scoped}
-            searchQuery={search}
-            typeFilters={typeFilters}
-            onNodeSelect={setSelectedNode}
-          />
-          <GraphSidePanel
-            node={selectedNode}
-            assetUuid={selectedAssetUuid}
-            onClose={() => setSelectedNode(null)}
-          />
-        </Suspense>
-      </ErrorBoundary>
+      <>
+        {dense && (
+          <p
+            id="graph-density-warning"
+            className="absolute left-4 top-4 z-20 max-w-sm rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-400"
+          >
+            {scoped.edges.length} edges is dense. Pick one aircraft for a clearer correction trail —
+            or keep exploring the galaxy.
+          </p>
+        )}
+        <ErrorBoundary
+          resetKey={`${tail}:${showPartsSystems}:${isGalaxy ? 'galaxy' : selectedAssetId || 'none'}`}
+          fallback={failedFallback}
+          onError={(err) => console.error('Graph render failed:', err)}
+        >
+          <Suspense fallback={isGalaxy ? <GalaxyLoading /> : <Skeleton variant="card" lines={6} className="p-6" />}>
+            <GraphViewer
+              data={scoped}
+              searchQuery={search}
+              typeFilters={typeFilters}
+              onNodeSelect={setSelectedNode}
+            />
+            <GraphSidePanel
+              node={selectedNode}
+              assetUuid={selectedAssetUuid}
+              onClose={() => setSelectedNode(null)}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </>
     );
   }
+
+  const scopeLabel = isGalaxy
+    ? 'Whole fleet (galaxy)'
+    : tail
+      ? `Aircraft ${tail}`
+      : 'Aircraft';
 
   return (
     <div className="flex h-full flex-col">
@@ -219,8 +227,7 @@ export default function Graph() {
                   id="graph-scope-chip"
                   className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent"
                 >
-                  {tail ? `Aircraft ${tail}` : 'Aircraft hubs'}: {scoped.nodes.length} nodes ·{' '}
-                  {scoped.edges.length} edges
+                  {scopeLabel}: {scoped.nodes.length} nodes · {scoped.edges.length} edges
                   {hitCap ? ' (loaded cap reached — graph may be incomplete)' : ''}
                 </span>
               )}
@@ -249,14 +256,14 @@ export default function Graph() {
           </label>
           <select
             id="graph-aircraft"
-            value={tail}
+            value={isGalaxy ? '' : tail}
             onChange={(e) => {
               setChosenTail(e.target.value);
               setSelectedNode(null);
             }}
             className="halite-input mt-2 w-full py-2 text-sm"
           >
-            <option value="">Aircraft hubs only</option>
+            <option value="">All aircraft (galaxy)</option>
             {aircraft.map((a) => (
               <option key={a.id} value={a.tail}>
                 {a.tail} · {a.records} rec{a.corrections ? ` · ${a.corrections} corr.` : ''}
@@ -272,14 +279,13 @@ export default function Graph() {
                 setShowPartsSystems(e.target.checked);
                 setSelectedNode(null);
               }}
-              disabled={!selectedAssetId}
-              className="rounded border-border-dark bg-black text-accent focus:ring-accent disabled:opacity-50"
+              className="rounded border-border-dark bg-black text-accent focus:ring-accent"
             />
             Show shared parts &amp; systems
           </label>
-          {!selectedAssetId && (
+          {isGalaxy && (
             <p className="mt-1 font-sans text-[11px] text-secondary">
-              Pick an aircraft to load its records (and optional parts/systems).
+              Galaxy mode loads the full fleet graph — expect a short wait with a live progress story.
             </p>
           )}
 

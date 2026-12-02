@@ -174,6 +174,130 @@
   }
 }
 
+/* Knowledge Graph — full-fleet (“galaxy”) retrieval wait state */
+.graph-galaxy-loading {
+  background:
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #E8650A 12%, transparent), transparent 55%),
+    radial-gradient(ellipse at 50% 70%, color-mix(in srgb, #0284C7 8%, transparent), transparent 50%);
+}
+
+.graph-galaxy-orbit {
+  position: relative;
+  width: 11rem;
+  height: 11rem;
+}
+
+.graph-galaxy-core {
+  position: absolute;
+  inset: 42%;
+  border-radius: 9999px;
+  background: #E8650A;
+  box-shadow: 0 0 24px color-mix(in srgb, #E8650A 55%, transparent);
+  animation: graph-galaxy-pulse 2.2s ease-in-out infinite;
+}
+
+.graph-galaxy-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, #E8650A 35%, transparent);
+  animation: graph-galaxy-spin 8s linear infinite;
+}
+
+.graph-galaxy-ring--b {
+  inset: 12%;
+  border-color: color-mix(in srgb, #0284C7 40%, transparent);
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+
+.graph-galaxy-ring--c {
+  inset: 24%;
+  border-color: color-mix(in srgb, #8B5CF6 35%, transparent);
+  animation-duration: 6.5s;
+}
+
+.graph-galaxy-dot {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: #F5F5F5;
+  box-shadow: 0 0 10px color-mix(in srgb, #E8650A 70%, transparent);
+  animation: graph-galaxy-pull 2.8s ease-in-out infinite;
+}
+
+html:not(.dark) .graph-galaxy-dot {
+  background: #0A0A0A;
+}
+
+.graph-galaxy-dot--1 { top: 8%; left: 48%; animation-delay: 0s; }
+.graph-galaxy-dot--2 { top: 48%; right: 6%; animation-delay: 0.45s; }
+.graph-galaxy-dot--3 { bottom: 10%; left: 40%; animation-delay: 0.9s; }
+.graph-galaxy-dot--4 { top: 36%; left: 8%; animation-delay: 1.35s; }
+
+.graph-galaxy-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #E8650A, transparent);
+  animation: graph-galaxy-sweep 3.2s linear infinite;
+}
+
+.graph-galaxy-message {
+  animation: graph-galaxy-fade 0.55s ease;
+}
+
+.graph-galaxy-progress {
+  height: 3px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.graph-galaxy-progress > span {
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: inherit;
+  background: #E8650A;
+  animation: graph-galaxy-bar 1.6s ease-in-out infinite;
+}
+
+@keyframes graph-galaxy-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes graph-galaxy-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.18); opacity: 0.75; }
+}
+
+@keyframes graph-galaxy-pull {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(0.55) translate(12px, 8px); opacity: 1; }
+}
+
+@keyframes graph-galaxy-sweep {
+  from { transform: rotate(0deg); opacity: 0.3; }
+  40% { opacity: 1; }
+  to { transform: rotate(360deg); opacity: 0.3; }
+}
+
+@keyframes graph-galaxy-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes graph-galaxy-bar {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(280%); }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

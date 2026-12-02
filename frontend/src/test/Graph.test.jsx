@@ -197,6 +197,20 @@ describe('Graph page', () => {
     expect(await screen.findByTestId('force-graph')).toBeInTheDocument();
   });
 
+  it('defaults to one aircraft and shows a galaxy wait state for All aircraft', async () => {
+    overview
+      .mockResolvedValueOnce({ data: { nodes, edges, meta: { view: 'asset' } } })
+      .mockImplementationOnce(() => new Promise(() => {}));
+    renderPage();
+    await screen.findByTestId('force-graph');
+    expect(screen.getByLabelText('Aircraft')).toHaveValue('813SK');
+    expect(screen.getByRole('option', { name: 'All aircraft (galaxy)' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Aircraft'), { target: { value: '' } });
+    const status = await screen.findByRole('status');
+    expect(status).toHaveAttribute('aria-busy', 'true');
+    expect(status.textContent).toMatch(/Retrieving|fleet|galaxy|Almost|constellation/i);
+  });
+
   it('requests parts and systems when the shared parts & systems toggle is enabled', async () => {
     const extendedNodes = [
       ...nodes,
