@@ -62,6 +62,12 @@ export default function MaintenanceIngest() {
       </div>
 
       <div className="mx-auto max-w-4xl space-y-8 p-6">
+        <p className="font-sans text-sm text-secondary">
+          Have a pasted report or a PDF instead?{' '}
+          <Link to="/app/maintenance-ingest/extract" className="text-accent hover:underline">
+            Extract the fields from text or PDF
+          </Link>
+        </p>
         {/* Panel 1: CSV upload */}
         <section className="halite-card p-6">
           <h3 className="font-brand text-primary">Upload CSV</h3>
