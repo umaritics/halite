@@ -249,15 +249,81 @@ The v2 prompt run on 2024 follows. 30 errors of the deployed pipeline (15 missed
 seeded draw) are in `backend/data/processed/integrity_bench/model_errors_2024_M2_v1.csv` (git-ignored) for
 Shahmeer to read.
 
-### 6.2 What is still missing
+### 6.2 Fitted confidence against the hand-weighted score (fit 2023, select 2024)
+
+Source files, all in `backend/integrity/bench/results/`: `calibration_2024_M2.json`, `ablation_2024_M2.json`,
+`policy_2024_M2.json`, and the model `integrity-logreg-v1.json`. Fitted on 2023 M2 v1 predictions (1,300 pairs, the
+fit year), regularisation chosen on 2024 by log loss (grid 0.001 to 100; chosen 0.1). Scored on 2024 M2 v1
+(1,291 pairs). The intervals are 95% bootstrap intervals clustered by new report.
+**2024 is the select year, not a test result.** The hand-weighted score is not fitted; it is what staging uses today.
+
+Calibration, rank-1 only (what staging scores):
+
+| Measure (lower is better unless marked) | Fitted logistic | Hand-weighted (old) |
+| --- | --- | --- |
+| Expected calibration error | 4.7% [3.9, 6.1] | 30.8% [27.2, 34.4] |
+| Brier score | 0.035 [0.026, 0.044] | 0.364 [0.348, 0.381] |
+| Log loss | 0.147 [0.106, 0.194] | 1.409 [1.185, 1.668] |
+| Average precision (higher is better) | 95.7% [92.4, 98.6] | 40.8% [37.3, 44.7] |
+
+Every pair (the same comparison without routing):
+
+| Measure | Fitted logistic | Hand-weighted (old) |
+| --- | --- | --- |
+| Expected calibration error | 2.3% [1.8, 3.2] | 34.9% [32.7, 37.4] |
+| Brier score | 0.026 [0.020, 0.033] | 0.401 [0.388, 0.413] |
+| Log loss | 0.109 [0.083, 0.138] | 1.537 [1.340, 1.761] |
+
+**What it says, in plain words:**
+
+1. **The fitted confidence is far better calibrated than the hand-weighted score.** On 2024 rank-1 pairs, the 153 pairs
+   the old score puts at 0.7 or more contain no true correction at all, while the 46 it scores near 0.15 are
+   corrections 76% of the time. These are the reliability bins in `calibration_2024_M2.json`, block
+   `handweighted.as_staging_scores_them`. Above 0.7 the old score points the wrong way (defects D2 and D3). The fitted model's error is a few percent on every measure.
+2. **Adding the model's label does not help beyond noise.** Ablation on 2024 (fit on 2023):
+   - features only: log loss 0.118 [0.088, 0.151], Brier 0.028 [0.021, 0.034];
+   - model label only: log loss 0.503, Brier 0.168, so the label alone is poorly calibrated;
+   - both: log loss 0.109 [0.083, 0.138], Brier 0.026;
+   - both minus features only: log loss −0.009 [−0.020, +0.002]. The flag `both_beats_features_beyond_noise` is false.
+   - Whether the model label stays is Shahmeer's decision (reserved). The numbers say it adds little on top of the text features.
+3. **Adding `candidate_rank` is not used** (reserved; the proposal is to leave it out, see DEC-20261202). Its ablation
+   row `both_with_rank` is worse on log loss (+0.015 [−0.003, +0.039]).
+4. **Isotonic regression is reported as an alternative, not served.** On rank 1 its calibration error is lower,
+   2.7% [2.0, 4.1], but its log loss is higher, 0.198 [0.110, 0.319]. The logistic model is served as the
+   **proposal**; which variant ships is Shahmeer's decision.
+
+Policy (`alpha = 0.02` and `beta = 0.05` are **proposals**, reserved for Shahmeer):
+
+- **No threshold meets alpha.** On 2024 no auto-accept threshold keeps the wrong-link share within 2%, and none keeps the
+  one-sided 95% upper bound within 2%. So the policy auto-accepts nothing at these limits.
+- **The dismissal side does meet beta.** `t_low = 0.67` dismisses 912 of 1,291 pairs. Of those, 45 are true corrections,
+  4.9% (within the 5% limit). The other 379 go to review.
+- **Trade-off on the curve (point estimates, 2024):** about 400 auto-accepted pairs at a wrong-link share of about
+  5.2% (upper bound about 7.5%). The curve in `policy_2024_M2.json` gives the other points for Shahmeer to choose from.
+- **Why nothing reaches 2%: a floor of high-score "wrong" links, all presumed negatives.**
+  - Even at a threshold of 0.95, 7 of 219 auto-accepted pairs (3.2%) are labelled wrong.
+  - All 7 are presumed negatives at rank 1: a report with no citation, paired with its top candidate.
+  - A presumed negative is only presumed. A real unannounced correction among them would count as a "wrong" link
+    here.
+  - None of the 7 is in the 50-row hand-check file, so they are worth reading first:
+    `backend/data/processed/integrity_bench/high_score_presumed_negatives_2024_M2.csv` (git-ignored, with texts).
+    If they turn out to be real corrections, the floor is label noise, not model error, and a 2% limit may be
+    reachable.
+  - Recomputed by the lead from `integrity-logreg-v1.json` and the 2024 predictions. Judging them is Shahmeer's.
+- **Review load is higher than the old system's.** At these limits the review queue is 29% of pairs, against 15% for
+  the old system (section 6.1). That is the cost of the stricter limit, and it is what Shahmeer must weigh.
+
+Limits: one operator; presumed negatives are presumed; the policy and the rank-1 numbers are tuned on 2024, so a
+2025 test is still needed before any of this is claimed. Results were written from commit `caac820`; the policy file
+records a dirty flag because the calibration files were untracked when it ran.
+
+### 6.3 What is still missing
 
 The file each will produce:
 
 | Comparison | Needs | File |
 | --- | --- | --- |
 | Prompt v1 against the draft for unannounced corrections | a second run with `--prompt v2-unannounced` | `classify_2024_M2_phi4-mini_v2-unannounced.json` |
-| Fitted confidence against the hand-weighted score (calibration error, Brier score) | WP-A3 | `calibration_models` row and results file |
-| Features only, model only, both (ablation) | WP-A3 | results file |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
 | All of the above on 2025, once | Shahmeer's protocol note, then `--unlock-test` | `test_split_log.jsonl` entry and the 2025 files |
 

@@ -1,0 +1,174 @@
+{
+  "both_beats_features_beyond_noise": false,
+  "both_minus_features": {
+    "brier": {
+      "high": 0.0020551409506728707,
+      "low": -0.004086250877214124,
+      "value": -0.0011605416509310636
+    },
+    "log_loss": {
+      "high": 0.0017844292981040594,
+      "low": -0.01951526533592228,
+      "value": -0.008746903930367533
+    }
+  },
+  "both_with_rank_minus_both": {
+    "brier": {
+      "high": 0.005562912590946711,
+      "low": -0.0016396376327603712,
+      "value": 0.0016815105258822065
+    },
+    "log_loss": {
+      "high": 0.03905344378047376,
+      "low": -0.002782174176469171,
+      "value": 0.014558905391629892
+    }
+  },
+  "meta": {
+    "bench_file": "bench_2024_M2.jsonl",
+    "bench_sha256": "312d290fb97da3f589e2aac7b857d1ce31ca7541e74416a7de32afb001d510ca",
+    "created_at_utc": "2026-12-02T14:42:58.698711+00:00",
+    "fit": {
+      "bench_file": "bench_2023_M2.jsonl",
+      "bench_sha256": "c9d05b1db18118eb3800b0a190d726c279edb3d2cc403c7fd9e0309f634376b8",
+      "created_at_utc": "2026-12-02T14:42:58.764515+00:00",
+      "git_commit": "caac8206b314b0406b2723e8bdde64108193a49e",
+      "git_dirty": false,
+      "manifest_counts": {
+        "hard_negative": 444,
+        "positive": 428,
+        "presumed_negative": 428
+      },
+      "manifest_sha256": "64deabf5e1d2d67929ce0daee65e04a35869da6f44be395f4fa7a9d66ea7afcf",
+      "masking": "M2",
+      "mode": null,
+      "model": null,
+      "n_resamples": 1000,
+      "positives_hidden_by_history_cap": 0,
+      "prompt_version": null,
+      "run": null,
+      "seed": 20261124,
+      "split": "fit",
+      "year": 2023
+    },
+    "fit_predictions": {
+      "bench_file": "bench_2023_M2.jsonl",
+      "bench_sha256": "c9d05b1db18118eb3800b0a190d726c279edb3d2cc403c7fd9e0309f634376b8",
+      "n_rows": 1300,
+      "pairs_without_prediction": 0,
+      "predictions_config": {
+        "base_url": "http://localhost:11434/v1",
+        "bench_sha256": "c9d05b1db18118eb3800b0a190d726c279edb3d2cc403c7fd9e0309f634376b8",
+        "mode": "cascade",
+        "model": "phi4-mini",
+        "passes": null,
+        "prompt": "v1"
+      },
+      "predictions_file": "bench_2023_M2__phi4-mini__v1__cascade.jsonl",
+      "split": "fit",
+      "year": 2023
+    },
+    "git_commit": "caac8206b314b0406b2723e8bdde64108193a49e",
+    "git_dirty": false,
+    "l2_grid": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "manifest_counts": {
+      "hard_negative": 499,
+      "positive": 396,
+      "presumed_negative": 396
+    },
+    "manifest_sha256": "a1aab601ce439b06e80142951b425a400889464e32a9b4510b1b5cc5a7e17807",
+    "masking": "M2",
+    "mode": null,
+    "model": null,
+    "n_resamples": 1000,
+    "positives_hidden_by_history_cap": 0,
+    "prompt_version": null,
+    "run": null,
+    "seed": 20261124,
+    "select_predictions": {
+      "bench_file": "bench_2024_M2.jsonl",
+      "bench_sha256": "312d290fb97da3f589e2aac7b857d1ce31ca7541e74416a7de32afb001d510ca",
+      "n_rows": 1291,
+      "pairs_without_prediction": 0,
+      "predictions_config": {
+        "base_url": "http://localhost:11434/v1",
+        "bench_sha256": "312d290fb97da3f589e2aac7b857d1ce31ca7541e74416a7de32afb001d510ca",
+        "mode": "cascade",
+        "model": "phi4-mini",
+        "passes": null,
+        "prompt": "v1"
+      },
+      "predictions_file": "bench_2024_M2__phi4-mini__v1__cascade.jsonl",
+      "split": "select",
+      "year": 2024
+    },
+    "split": "select",
+    "year": 2024
+  },
+  "n": 1291,
+  "uses": {
+    "both": {
+      "brier": {
+        "high": 0.032871811680947355,
+        "low": 0.0201783800579774,
+        "value": 0.026361500457376646
+      },
+      "l2": 0.1,
+      "log_loss": {
+        "high": 0.1377294952556272,
+        "low": 0.08248600708603515,
+        "value": 0.10908532790881773
+      },
+      "n_features": 20
+    },
+    "both_with_rank": {
+      "brier": {
+        "high": 0.03531367020654394,
+        "low": 0.021308727279098102,
+        "value": 0.028043010983258853
+      },
+      "l2": 0.1,
+      "log_loss": {
+        "high": 0.16325060637443758,
+        "low": 0.08831881628213314,
+        "value": 0.12364423330044762
+      },
+      "n_features": 21
+    },
+    "features": {
+      "brier": {
+        "high": 0.033894282669583005,
+        "low": 0.021323950531250867,
+        "value": 0.02752204210830771
+      },
+      "l2": 0.1,
+      "log_loss": {
+        "high": 0.15068122286016622,
+        "low": 0.0883931618593277,
+        "value": 0.11783223183918526
+      },
+      "n_features": 13
+    },
+    "model": {
+      "brier": {
+        "high": 0.17948610171783289,
+        "low": 0.1570247740373255,
+        "value": 0.16768343358959234
+      },
+      "l2": 0.001,
+      "log_loss": {
+        "high": 0.5341217423819224,
+        "low": 0.47404729018637654,
+        "value": 0.5026246333642502
+      },
+      "n_features": 7
+    }
+  }
+}
