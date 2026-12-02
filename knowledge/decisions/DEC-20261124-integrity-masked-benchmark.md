@@ -117,11 +117,33 @@ How to read it:
   the true prior first in 94.9% [92.8, 96.7] (2023 fit, M1), 95.1% [93.0, 96.7] (2023 fit, M2), 95.2% [92.9, 97.2] (2024 select, M1)
   and 95.5% [93.2, 97.5] (2024 select, M2) of positives (`ranks_ignoring_chain` in the same files).
 
+## Stage 2 results (2024 select year, M2, prompt v1, cascade; `phi4-mini`)
+
+File: `backend/integrity/bench/results/classify_2024_M2_phi4-mini_v1.json`, from clean commit `e382fca`, 1,291 pairs,
+no errors. Intervals are 95% bootstrap intervals clustered by new report. This is not a test result.
+
+- **The model's label on every pair:** precision 33.8% [31.6, 35.8], recall 83.3% [79.6, 86.8], false-link rate
+  72.3% [69.1, 75.5].
+- **As staging runs it** (top candidate, screen, label): precision 65.4% [61.0, 69.5], recall 75.8% [71.6, 80.0],
+  false-link rate 17.8% [15.1, 20.3].
+- **The old hand-weighted system as deployed:**
+  - 56.6% [51.9, 61.2] of true corrections linked automatically;
+  - 19.7% [15.9, 23.8] sent to review;
+  - false-link rate 6.6% [5.0, 8.3];
+  - 20.8% [16.3, 25.6] of its automatic links wrong.
+- **The best no-model rule** (`baselines_2024_M2.json`, top candidate only): precision 96.2% [93.9, 97.9], recall
+  88.9% [85.8, 92.0], false-link rate 1.6% [0.8, 2.5].
+- **Reading:** on 2024 the rule beats the model on every measure, and the intervals do not overlap. The research
+  answer so far is that the 3.8B model's label does not earn its place as the link decision on this operator's
+  corrections. Whether it adds anything as one feature is the WP-A3 ablation
+  ([DEC-20261202-integrity-calibration](DEC-20261202-integrity-calibration.md)). 2025 decides both.
+- The evidence log section 6 has the full tables.
+
 ## What has NOT been done
 
-- **No model run yet.** `phi4-mini` is not installed on the development machine. No stage 2 result (precision, recall, F1,
-  false-link rate, parse failures, seconds per pair, calls per pair) exists for any year, masking, prompt or mode.
-  No `classify_*.json` file is committed. The runner is tested with a fake model only.
+- **Stage 2 has run on 2024 only, for one prompt.** `phi4-mini` was installed on 2 December 2026, and 2024 M2 v1 is
+  committed (see "Stage 2 results" below). 2023 M2 v1 (fit-year answers for the calibration) and 2024 M2
+  v2-unannounced are running or queued. M1 has not been run with the model.
 - **No 2025 run.** No 2025 bench has been built. `test_split_log.jsonl` has no lines. No 2025 number exists.
   The 2025 FAA file was downloaded on 24 November 2026 with Shahmeer's approval and is kept unopened outside the build folder.
   Its SHA-256 is `1b2ca9bc234fb978a2e3494386621897d5bd0ecb4e5fff62da494e015adba7e7`. A 2025 run must use a file with this hash.
@@ -130,7 +152,7 @@ How to read it:
 - **The protocol note is not written.** The one-page protocol note is written only by Shahmeer, and it is still to be written
   before any 2025 number is produced. Until then nothing may be run on 2025.
 - **The 50-row hand check is not done.** The label noise of presumed negatives is therefore not estimated.
-- **v1 against v2-unannounced on 2024 has not been compared.** That needs the model.
+- **v1 against v2-unannounced on 2024 has not been compared yet.** The v2 run is queued after the 2023 run.
 - No prompt on staging has changed. The engine's behaviour is unchanged.
 
 ## Consequences
