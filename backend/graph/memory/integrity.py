@@ -237,3 +237,54 @@ class IntegrityMixin:
         return out
 
 
+
+    def list_citation_links(self) -> list[tuple[str, str]]:
+        """(citing id, cited id) of every SUPERSEDES link written by an explicit citation."""
+        links = []
+        for edge in self.edges:
+            if edge["type"] != "SUPERSEDES" or edge["properties"].get("method") != "explicit_citation":
+                continue
+            new, old = self._get_node(edge["source"]), self._get_node(edge["target"])
+            if new and old:
+                links.append((new["record_id"], old["record_id"]))
+        return sorted(links)
+
+    def list_rejected_links(self) -> list[tuple[str, str]]:
+        """(new id, old id) of every pair a reviewer rejected (NOT_SUPERSEDES)."""
+        links = []
+        for edge in self.edges:
+            if edge["type"] != "NOT_SUPERSEDES":
+                continue
+            new, old = self._get_node(edge["source"]), self._get_node(edge["target"])
+            if new and old:
+                links.append((new["record_id"], old["record_id"]))
+        return sorted(links)
+
+    def list_fault_case_ids(self) -> list[str]:
+        return sorted(n["case_id"] for n in self._find_nodes("FaultCase"))
+
+    def replace_fault_case(self, case_id: str, props: dict, member_ids: list[str]) -> None:
+        """One FaultCase node per case_id; its IN_CASE edges are replaced by the given members."""
+        node_id = f"fault-case:{case_id}"
+        if node_id in self.nodes:
+            self._update_node(node_id, dict(props))
+        else:
+            self._add_node("FaultCase", {"id": node_id, "case_id": case_id, **props})
+        self.edges = [e for e in self.edges if not (e["type"] == "IN_CASE" and e["target"] == node_id)]
+        for record_id in member_ids:
+            record_node = self._service_record_ids.get(record_id)
+            if record_node:
+                self._add_edge(record_node, node_id, "IN_CASE")
+
+    def delete_fault_cases(self, case_ids: list[str]) -> int:
+        return sum(1 for case_id in case_ids if self._delete_node(f"fault-case:{case_id}"))
+
+    def get_fault_case(self, case_id: str) -> dict | None:
+        node = self._get_node(f"fault-case:{case_id}")
+        if not node:
+            return None
+        members = sorted(
+            self._get_node(e["source"])["record_id"] for e in self.edges
+            if e["type"] == "IN_CASE" and e["target"] == node["id"]
+        )
+        return {**node, "members": members}

@@ -14,6 +14,8 @@ export const integrityAPI = {
   summary: () => api.get('/integrity/summary'),
   // Descriptive fault counts over every record. Reads the graph only; no model is called.
   insights: () => api.get('/integrity/insights'),
+  // Fault cases (citation chains), computed on read. No model call.
+  cases: (params) => api.get('/integrity/cases', { params }),
   calibration: () => api.get('/integrity/calibration'),
   queue: (params) => api.get('/integrity/queue', { params }),
   // One page of the workbench queue: { items, next_cursor, total }. No model call.

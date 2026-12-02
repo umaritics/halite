@@ -345,3 +345,84 @@ class IntegrityMixin:
         ]
 
 
+
+    def list_citation_links(self) -> list[tuple[str, str]]:
+        """(citing id, cited id) of every SUPERSEDES link written by an explicit citation."""
+        if self.is_memory:
+            return self.store.list_citation_links()
+        rows = self.store.run_query(
+            """
+            MATCH (new:ServiceRecord)-[r:SUPERSEDES]->(old:ServiceRecord)
+            WHERE r.method = 'explicit_citation'
+            RETURN new.record_id AS new_id, old.record_id AS old_id
+            """
+        )
+        return sorted((row["new_id"], row["old_id"]) for row in rows)
+
+    def list_rejected_links(self) -> list[tuple[str, str]]:
+        """(new id, old id) of every pair a reviewer rejected (NOT_SUPERSEDES)."""
+        if self.is_memory:
+            return self.store.list_rejected_links()
+        rows = self.store.run_query(
+            """
+            MATCH (new:ServiceRecord)-[:NOT_SUPERSEDES]->(old:ServiceRecord)
+            RETURN new.record_id AS new_id, old.record_id AS old_id
+            """
+        )
+        return sorted((row["new_id"], row["old_id"]) for row in rows)
+
+    def list_fault_case_ids(self) -> list[str]:
+        if self.is_memory:
+            return self.store.list_fault_case_ids()
+        rows = self.store.run_query("MATCH (c:FaultCase) RETURN c.case_id AS case_id ORDER BY case_id")
+        return [row["case_id"] for row in rows]
+
+    def replace_fault_case(self, case_id: str, props: dict, member_ids: list[str]) -> None:
+        """One FaultCase node per case_id; its IN_CASE edges are replaced by the given members."""
+        if self.is_memory:
+            return self.store.replace_fault_case(case_id, props, member_ids)
+        self.store.run_query(
+            """
+            MERGE (c:FaultCase {case_id: $case_id})
+            SET c += $props
+            WITH c
+            OPTIONAL MATCH (:ServiceRecord)-[old:IN_CASE]->(c)
+            DELETE old
+            """,
+            {"case_id": case_id, "props": props},
+        )
+        self.store.run_query(
+            """
+            MATCH (c:FaultCase {case_id: $case_id})
+            UNWIND $members AS rid
+            MATCH (r:ServiceRecord {record_id: rid})
+            MERGE (r)-[:IN_CASE]->(c)
+            """,
+            {"case_id": case_id, "members": list(member_ids)},
+        )
+
+    def delete_fault_cases(self, case_ids: list[str]) -> int:
+        if not case_ids:
+            return 0
+        if self.is_memory:
+            return self.store.delete_fault_cases(case_ids)
+        rows = self.store.run_query(
+            "MATCH (c:FaultCase) WHERE c.case_id IN $ids DETACH DELETE c RETURN count(*) AS n",
+            {"ids": list(case_ids)},
+        )
+        return int(rows[0]["n"]) if rows else 0
+
+    def get_fault_case(self, case_id: str) -> dict | None:
+        if self.is_memory:
+            return self.store.get_fault_case(case_id)
+        rows = self.store.run_query(
+            """
+            MATCH (c:FaultCase {case_id: $case_id})
+            OPTIONAL MATCH (r:ServiceRecord)-[:IN_CASE]->(c)
+            RETURN c, collect(r.record_id) AS members
+            """,
+            {"case_id": case_id},
+        )
+        if not rows or rows[0].get("c") is None:
+            return None
+        return {**dict(rows[0]["c"]), "members": sorted(rows[0]["members"])}
