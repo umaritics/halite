@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
+from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
@@ -404,9 +405,12 @@ async def intake_extract(
     if not getattr(groq_service, "is_live", False):
         raise HTTPException(503, "No live model is configured for extraction")
 
-    known_jasc, known_parts = intake.known_vocabulary(graph_repo)
+    # The graph read and the model call block; run them off the event loop so other requests keep flowing.
+    known_jasc, known_parts = await run_in_threadpool(intake.known_vocabulary, graph_repo)
     try:
-        result = intake.extract_fields(body, groq_service, known_jasc=known_jasc, known_parts=known_parts)
+        result = await run_in_threadpool(
+            intake.extract_fields, body, groq_service, known_jasc=known_jasc, known_parts=known_parts,
+        )
     except RuntimeError as exc:
         raise HTTPException(503, str(exc))
     return {
