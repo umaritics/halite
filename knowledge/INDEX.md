@@ -28,6 +28,7 @@ Use Ctrl/Cmd+F. Prefer exact code paths when searching.
 | mid1 umar audit, U1–U5 | docs/mid1/08_umar_progress.md (+ 09–13 handoffs) |
 | U1 audit, Jaccard, part_name ranker | context/modules/diagnostics_u1_audit.md |
 | masked benchmark, citation masking, M1, M2, candidate hit rate, presumed negatives, test-split lock, prompt v1 pin | decisions/DEC-20261124-integrity-masked-benchmark.md, backend/integrity/bench/README.md, context/modules/conflict_engine.md |
+| fleet insights, faults by month, ATA chapter, repeat faults, descriptive not a prediction | context/modules/conflict_engine.md, backend/integrity/insights.py |
 | integrity, SUPERSEDES link, NOT_SUPERSEDES, rule R1, citation, proposed_prior_id, review decision, validity | decisions/DEC-20261124-integrity-foundation.md, context/modules/conflict_engine.md, flows/FLOW-conflict-review.md, docs/plan/CONTRACTS.md |
 | conflict, analysis_state, unscored, needs_review, confidence gate, cascade, daily budget, migration | context/modules/conflict_engine.md, flows/FLOW-conflict-review.md, decisions/DEC-20261017-conflict-analysis-state.md, decisions/DEC-20261017-analysis-cost-cascade.md, docs/mid1/19_confidence_and_corrections_evidence.md, docs/mid1/21_analysis_cascade_evidence.md |
 | review queue empty, all confidence 1, legacy placeholder | decisions/DEC-20261017-conflict-analysis-state.md, docs/mid1/19_confidence_and_corrections_evidence.md |

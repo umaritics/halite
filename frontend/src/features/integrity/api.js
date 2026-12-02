@@ -12,6 +12,8 @@ export const integrityAPI = {
   proposal: (id) => api.get(`/maintenance/review-queue/${id}/proposal`),
   // Read-only dashboard endpoints (no model call).
   summary: () => api.get('/integrity/summary'),
+  // Descriptive fault counts over every record. Reads the graph only; no model is called.
+  insights: () => api.get('/integrity/insights'),
   calibration: () => api.get('/integrity/calibration'),
   queue: (params) => api.get('/integrity/queue', { params }),
   // One page of the workbench queue: { items, next_cursor, total }. No model call.
