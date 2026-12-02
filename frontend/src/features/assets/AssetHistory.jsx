@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { formatDate, dateValue } from '../../utils/format';
 import { describeLoadError } from '../../utils/loadError';
 import { EmptyState, ErrorCard, Skeleton } from '../../components/ui';
+import ThemeToggle from '../../components/ThemeToggle';
 
 // A record deep link looks like /app/asset-history/<asset>#<record_id>. The page
 // scrolls to that record and marks it, so "open the cited record" lands on the
@@ -85,7 +86,10 @@ export default function AssetHistory() {
   if (loading) {
     return (
       <div className="flex h-full flex-col p-6">
-        <BackLinks fromInvestigation={fromInvestigation} />
+        <div className="flex items-start justify-between gap-4">
+          <BackLinks fromInvestigation={fromInvestigation} />
+          <ThemeToggle />
+        </div>
         <div role="status" aria-label="Loading service history" className="space-y-4">
           <Skeleton variant="card" lines={2} />
           <Skeleton variant="card" lines={2} />
@@ -99,7 +103,10 @@ export default function AssetHistory() {
     const notFound = error.kind === 'not-found';
     return (
       <div className="flex h-full flex-col p-6">
-        <BackLinks fromInvestigation={fromInvestigation} />
+        <div className="flex items-start justify-between gap-4">
+          <BackLinks fromInvestigation={fromInvestigation} />
+          <ThemeToggle />
+        </div>
         <div className="max-w-xl">
           <ErrorCard
             message={
@@ -117,7 +124,10 @@ export default function AssetHistory() {
   if (records.length === 0) {
     return (
       <div className="flex h-full flex-col p-6">
-        <BackLinks fromInvestigation={fromInvestigation} />
+        <div className="flex items-start justify-between gap-4">
+          <BackLinks fromInvestigation={fromInvestigation} />
+          <ThemeToggle />
+        </div>
         <EmptyState title="No records for this asset yet." />
       </div>
     );
@@ -133,6 +143,7 @@ export default function AssetHistory() {
           <h2 className="font-brand text-xl text-primary">{tailNumber}</h2>
           <p className="font-sans text-sm text-secondary">{data.count ?? records.length} service records</p>
         </div>
+        <ThemeToggle />
       </header>
 
       {linkedRecordId && !linkedFound && (

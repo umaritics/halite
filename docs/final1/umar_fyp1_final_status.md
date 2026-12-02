@@ -8,10 +8,10 @@
 
 ## Brief verdict
 
-**Offline Suite B + B6 + RQ3 + latency evidence are done.**  
-**Product Must gap left for the panel:** Evaluation Lab + Evidence Search UI (**WP-U6**). Staging graph migrate (WP-U5) waits on your Neo4j backup. Human report / ~30 failure labels remain yours.
+**Offline Suite B + B6 + RQ3 + latency + WP-U6 UI are done.**  
+Aura logical backup taken 2026-12-02; **WP-U5 staging migrate** is the remaining engineering Must. Human report / ~30 failure labels remain yours.
 
-Rough share: **~70–80% of Must engineering done**; **panel-visible Must** still blocked mainly by WP-U6 pages.
+Rough share: **~90%+ of Must engineering done** once WP-U5 apply finishes.
 
 ---
 
@@ -24,8 +24,8 @@ Rough share: **~70–80% of Must engineering done**; **panel-visible Must** stil
 | **WP-U2** BM25 + harness core | Must | **Done** | Offline evaluation package; B2 on 2025 |
 | **WP-U3** Dense + B4 + B5 | Must | **Done** | B3–B5 (+ B4 ablation); 2025 committed under `docs/mid1/logs/` |
 | **WP-U4** `retrieval.service` + routes | Must | **Done** | `/summary`, `/search`, `/rank` + latency DEC (`p95≈276ms`) |
-| **WP-U5** Part/System/Model graph | Must | **Code ready** | Migration + memory + `?include=parts,systems`; **do not apply on staging Neo4j until you back up** |
-| **WP-U6** Evaluation Lab + Evidence Search | Must | **Not started** | **Next / largest panel gap** (`/evaluation/runs` API ready) |
+| **WP-U5** Part/System/Model graph | Must | **Backup done; applying** | Aura JSONL backup under VM `backups/wp_u5_neo4j/`; migrate next |
+| **WP-U6** Evaluation Lab + Evidence Search | Must | **Done** | Lab + Evidence Search + graph parts/systems toggle + theme toggle |
 | **WP-U7** B6 + RQ3 + replay + ablation | Should | **Mostly done** | B6 + RQ3 numbers committed; case-replay UI / breakdown still open |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |
 
@@ -42,10 +42,10 @@ Rough share: **~70–80% of Must engineering done**; **panel-visible Must** stil
 
 ## Suggested finish order
 
-1. **WP-U6** Evaluation Lab + Evidence Search (needs your visual review).  
-2. **WP-U5** apply migration on staging after Neo4j backup.  
-3. Your **error analysis** (~30 B5 failures) + report tables.  
-4. Case-replay polish in Lab (Should) if time remains.
+1. **WP-U5** apply Part/System/Model migration on Aura (backup already on VM).  
+2. Your **error analysis** (~30 B5 failures) + report tables.  
+3. Case-replay polish in Lab (Should) if time remains.  
+4. Vercel: frontend-only deploy (DEC-20261202); prune old deployments if storage still high.
 
 ---
 

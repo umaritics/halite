@@ -6,6 +6,7 @@ import { sessionsAPI } from './api';
 import { useAuth } from '../../context/AuthContext';
 import { GroundedReply } from './DecisionView';
 import SourceNarrative from './SourceNarrative';
+import ThemeToggle from '../../components/ThemeToggle';
 const MAX_IDS_PER_CHECK = 5;
 
 function QuickContents() {
@@ -102,7 +103,7 @@ function QuickContents() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <header className="border-b border-theme px-6 py-4">
+      <header className="flex items-center justify-between gap-4 border-b border-theme px-6 py-4">
         <div className="flex items-center gap-3">
           <MagnifyingGlassIcon className="h-5 w-5 text-accent" />
           <div>
@@ -112,6 +113,7 @@ function QuickContents() {
             </p>
           </div>
         </div>
+        <ThemeToggle />
       </header>
 
       <div className="mx-auto max-w-3xl space-y-6 p-6">

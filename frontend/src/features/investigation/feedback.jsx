@@ -1,3 +1,4 @@
+import ThemeToggle from '../../components/ThemeToggle';
 import { formatDetail } from '../../utils/diagnostics';
 
 export function investigationError(error) {
@@ -25,6 +26,9 @@ export function PageHeader({ title, description, children }) {
   return <header className="flex flex-wrap items-start justify-between gap-4 border-b border-theme pb-4">
     <div className="min-w-0 max-w-full"><h1 className="break-words font-brand text-2xl text-primary">{title}</h1>
       {description && <p className="mt-1 text-sm text-secondary">{description}</p>}</div>
-    {children}
+    <div className="flex shrink-0 flex-wrap items-center gap-3">
+      {children}
+      <ThemeToggle />
+    </div>
   </header>;
 }

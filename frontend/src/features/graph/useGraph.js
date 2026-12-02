@@ -4,7 +4,7 @@ import { describeLoadError } from '../../lib/errors';
 
 // `limit` is the most nodes the backend may return. The backend default is 200, which is only a
 // slice of the maintenance graph (about 2,200 nodes), so the caller passes an explicit limit.
-export function useGraph(limit) {
+export function useGraph(limit, include) {
   const [data, setData] = useState({ nodes: [], edges: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -13,7 +13,9 @@ export function useGraph(limit) {
     setLoading(true);
     setError(null);
     try {
-      const { data: graphData } = await graphAPI.overview(limit);
+      const { data: graphData } = include
+        ? await graphAPI.overview(limit, include)
+        : await graphAPI.overview(limit);
       setData({ nodes: graphData?.nodes ?? [], edges: graphData?.edges ?? [] });
     } catch (err) {
       console.error(err);
@@ -21,7 +23,7 @@ export function useGraph(limit) {
     } finally {
       setLoading(false);
     }
-  }, [limit]);
+  }, [limit, include]);
 
   useEffect(() => {
     fetchGraph();

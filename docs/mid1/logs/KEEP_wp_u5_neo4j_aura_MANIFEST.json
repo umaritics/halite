@@ -1,0 +1,36 @@
+{
+  "created_utc": "20261202T133709Z",
+  "database": "neo4j",
+  "files": [
+    "README.txt",
+    "nodes.jsonl",
+    "relationships.jsonl",
+    "MANIFEST.json"
+  ],
+  "keep": true,
+  "label_counts": {
+    "Asset": 118,
+    "Commit": 1,
+    "Component": 18,
+    "Decision": 9,
+    "Document": 1,
+    "KeepAlive": 1,
+    "ServiceRecord": 2079,
+    "Ticket": 1
+  },
+  "neo4j_uri_redacted": "neo4j+s://b0333cca.databases.neo4j.io",
+  "node_count": 2228,
+  "note": "Aura Free cannot neo4j-admin dump; this Bolt export is the VM-side rollback artifact.",
+  "purpose": "WP-U5 pre-migration Aura logical backup",
+  "relationship_count": 4477,
+  "relationship_type_counts": {
+    "ABOUT": 2093,
+    "DEPENDS_ON": 6,
+    "EXTRACTED_FROM": 5,
+    "MAY_INVALIDATE": 1,
+    "PRECEDED_BY": 1961,
+    "REFERENCED_IN": 1,
+    "RELATES_TO": 1,
+    "SUPERSEDES": 409
+  }
+}

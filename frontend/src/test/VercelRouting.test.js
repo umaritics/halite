@@ -6,22 +6,16 @@ const config = JSON.parse(
 );
 
 describe('Vercel routing', () => {
-  it('keeps API routing ahead of the frontend service', () => {
-    expect(config.rewrites[0]).toEqual({
-      source: '/api(/.*)?',
-      destination: {
-        type: 'service',
-        service: 'backend',
-      },
-    });
-    expect(config.rewrites[1].destination).toEqual({
-      type: 'service',
-      service: 'frontend',
-    });
+  it('hosts only the Vite SPA (no Python backend Functions)', () => {
+    expect(config.framework).toBe('vite');
+    expect(config.outputDirectory).toBe('frontend/dist');
+    expect(config.buildCommand).toContain('frontend');
+    expect(config.services).toBeUndefined();
+    expect(config.rewrites.some((rule) => String(rule.source).includes('/api'))).toBe(false);
   });
 
   it('serves the React entry point for direct auth and application routes only', () => {
-    expect(config.services.frontend.rewrites).toEqual([
+    expect(config.rewrites).toEqual([
       {
         source: '/login',
         destination: '/index.html',
@@ -44,6 +38,8 @@ describe('Vercel routing', () => {
       '/app/assets',
       '/app/records',
       '/app/graph',
+      '/app/search',
+      '/app/evaluation',
       '/app/team',
       '/app/asset-history/aircraft-uuid',
     ];

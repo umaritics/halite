@@ -12,6 +12,8 @@ Newest first. Status: `accepted` | `proposed` | `superseded`.
 
 | ID | Title | Status | Owners |
 | --- | --- | --- | --- |
+| [DEC-20261202-vercel-frontend-only](DEC-20261202-vercel-frontend-only.md) | Host only the Vite SPA on Vercel; API stays on staging VM (cuts Functions Storage) | accepted | Umar, Shahmeer |
+| [DEC-20261202-wp-u6-evaluation-search-ui](DEC-20261202-wp-u6-evaluation-search-ui.md) | WP-U6 Evaluation Lab, Evidence Search, Graph taxonomy toggle, and global header theme toggle | accepted | Umar |
 | [DEC-20261202-integrity-calibration](DEC-20261202-integrity-calibration.md) | Fitted confidence, risk-bounded policy, dry-run re-triage (code; not wired to the engine; candidate_rank left out as a proposal) | proposed | Shahmeer |
 | [DEC-20261201-retrieval-latency-mid-heuristic](DEC-20261201-retrieval-latency-mid-heuristic.md) | Offline mid_heuristic p95 276 ms (≤500 ms NFR) | accepted | Umar |
 | [DEC-20261201-b6-fit-collapses-to-bm25](DEC-20261201-b6-fit-collapses-to-bm25.md) | B6 2024 fit → pure BM25; keep B5 RRF as best hybrid on 2025 | accepted | Umar |

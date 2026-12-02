@@ -8,6 +8,8 @@ import { hasWebGL } from './webgl';
 import {
   EDGE_MEANING,
   MAINT_LABELS,
+  TAXONOMY_EDGE_MEANING,
+  TAXONOMY_LABELS,
   aircraftOptions,
   countBy,
   focusAircraft,
@@ -19,24 +21,48 @@ import {
 export const MAINT_GRAPH_LIMIT = 3000;
 // Above this many edges the whole-fleet view is slow to lay out and hard to read.
 const DENSE_EDGE_COUNT = 1500;
-const EDGE_SWATCH = { ABOUT: '#E8650A', PRECEDED_BY: '#E8650A', SUPERSEDES: '#E5A100' };
+const EDGE_SWATCH = {
+  ABOUT: '#E8650A',
+  PRECEDED_BY: '#E8650A',
+  SUPERSEDES: '#E5A100',
+  INVOLVES: '#0284C7',
+  CONCERNS: '#8B5CF6',
+};
 const NO_WEBGL_REASON =
   "The 3D graph needs WebGL, which this browser isn't providing. The same stored nodes and edges are listed below.";
 const VIEWER_FAILED_REASON = 'The 3D graph could not be drawn. The same stored nodes and edges are listed below.';
 
 export default function Graph() {
-  const { data, loading, error, refetch } = useGraph(MAINT_GRAPH_LIMIT);
+  const [showPartsSystems, setShowPartsSystems] = useState(false);
+  const { data, loading, error, refetch } = useGraph(
+    MAINT_GRAPH_LIMIT,
+    showPartsSystems ? 'parts,systems' : undefined,
+  );
   const [selectedNode, setSelectedNode] = useState(null);
   const [search, setSearch] = useState('');
-  const [typeFilters, setTypeFilters] = useState(() => Object.fromEntries(MAINT_LABELS.map((t) => [t, true])));
+  const [typeFilters, setTypeFilters] = useState(() =>
+    Object.fromEntries([...MAINT_LABELS, ...TAXONOMY_LABELS].map((t) => [t, true])),
+  );
   // undefined = not chosen yet (use the busiest aircraft); '' = whole fleet.
   const [chosenTail, setChosenTail] = useState(undefined);
   const webgl = useMemo(() => hasWebGL(), []);
 
-  const full = useMemo(() => maintenanceGraph(data), [data]);
+  const visibleLabels = useMemo(
+    () => (showPartsSystems ? [...MAINT_LABELS, ...TAXONOMY_LABELS] : MAINT_LABELS),
+    [showPartsSystems],
+  );
+  const visibleEdgeMeaning = useMemo(
+    () => (showPartsSystems ? { ...EDGE_MEANING, ...TAXONOMY_EDGE_MEANING } : EDGE_MEANING),
+    [showPartsSystems],
+  );
+
+  const full = useMemo(() => maintenanceGraph(data, showPartsSystems), [data, showPartsSystems]);
   const aircraft = useMemo(() => aircraftOptions(full), [full]);
   const tail = chosenTail === undefined ? aircraft[0]?.tail ?? '' : chosenTail;
-  const scoped = useMemo(() => focusAircraft(full, tail), [full, tail]);
+  const scoped = useMemo(
+    () => focusAircraft(full, tail, showPartsSystems),
+    [full, tail, showPartsSystems],
+  );
 
   const nodeCounts = useMemo(() => countBy(scoped.nodes, (n) => n.label), [scoped]);
   const edgeCounts = useMemo(() => countBy(scoped.edges, (e) => e.type), [scoped]);
@@ -86,7 +112,7 @@ export default function Graph() {
           </p>
         )}
         <ErrorBoundary
-          resetKey={tail}
+          resetKey={`${tail}:${showPartsSystems}`}
           fallback={failedFallback}
           onError={(err) => console.error('Graph render failed:', err)}
         >
@@ -163,9 +189,22 @@ export default function Graph() {
             ))}
           </select>
 
+          <label className="mt-4 flex cursor-pointer items-center gap-2 font-sans text-xs font-medium text-primary">
+            <input
+              type="checkbox"
+              checked={showPartsSystems}
+              onChange={(e) => {
+                setShowPartsSystems(e.target.checked);
+                setSelectedNode(null);
+              }}
+              className="rounded border-border-dark bg-black text-accent focus:ring-accent"
+            />
+            Show shared parts &amp; systems
+          </label>
+
           <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Filter by type</h3>
           <div className="mt-3 space-y-2">
-            {MAINT_LABELS.map((type) => (
+            {visibleLabels.map((type) => (
               <label key={type} className="flex cursor-pointer items-center gap-2 font-sans text-sm text-primary">
                 <input
                   type="checkbox"
@@ -181,7 +220,7 @@ export default function Graph() {
 
           <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Relationships</h3>
           <ul id="graph-edge-legend" className="mt-3 space-y-3">
-            {Object.keys(EDGE_MEANING).map((type) => (
+            {Object.keys(visibleEdgeMeaning).map((type) => (
               <li key={type} className="font-sans text-xs text-secondary">
                 <span className="flex items-center gap-2 text-primary">
                   <span
@@ -192,7 +231,7 @@ export default function Graph() {
                   {type}
                   <span className="ml-auto text-[#555555]">{edgeCounts[type] || 0}</span>
                 </span>
-                <span className="mt-1 block">{EDGE_MEANING[type]}</span>
+                <span className="mt-1 block">{visibleEdgeMeaning[type]}</span>
               </li>
             ))}
           </ul>

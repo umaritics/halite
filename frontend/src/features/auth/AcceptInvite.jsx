@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import HaliteLogo from '../../components/HaliteLogo';
 import BrandName from '../../components/BrandName';
+import ThemeToggle from '../../components/ThemeToggle';
 import { authAPI } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { formatDetail } from '../../utils/diagnostics';
@@ -87,9 +88,12 @@ export default function AcceptInvite() {
           <HaliteLogo className="h-8 w-8" />
           <BrandName className="text-xl text-accent" />
         </Link>
-        <Link to="/login" className="font-sans text-sm text-secondary hover:text-primary">
-          Sign in instead
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/login" className="font-sans text-sm text-secondary hover:text-primary">
+            Sign in instead
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 items-center px-6 py-12">

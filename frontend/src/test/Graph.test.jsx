@@ -200,6 +200,31 @@ describe('Graph page', () => {
     fireEvent.change(screen.getByLabelText('Aircraft'), { target: { value: '' } });
     expect(await screen.findByText(/too dense to read/)).toBeInTheDocument();
   });
+
+  it('requests parts and systems when the shared parts & systems toggle is enabled', async () => {
+    const extendedNodes = [
+      ...nodes,
+      { id: 'part:PUMP', label: 'Part', name: 'PUMP' },
+      { id: 'system:2900', label: 'System', jasc_code: '2900', ata_chapter: '29' },
+    ];
+    const extendedEdges = [
+      ...edges,
+      { source: 'r1', target: 'part:PUMP', type: 'INVOLVES' },
+      { source: 'r1', target: 'system:2900', type: 'CONCERNS' },
+    ];
+    overview
+      .mockResolvedValueOnce({ data: { nodes, edges } })
+      .mockResolvedValueOnce({ data: { nodes: extendedNodes, edges: extendedEdges } });
+    renderPage();
+    await screen.findByTestId('force-graph');
+    fireEvent.click(screen.getByLabelText(/Show shared parts & systems/i));
+    await waitFor(() => expect(overview).toHaveBeenCalledWith(MAINT_GRAPH_LIMIT, 'parts,systems'));
+    await waitFor(() =>
+      expect(fg.last.graphData.nodes.map((n) => n.displayName)).toEqual(
+        expect.arrayContaining(['PUMP', 'JASC 2900']),
+      ),
+    );
+  });
 });
 
 describe('GraphSidePanel', () => {

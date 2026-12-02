@@ -1,8 +1,17 @@
-"""Contract tests for retrieval search/rank and evaluation runs listing."""
-import json
-from pathlib import Path
-
+"""Contract tests for retrieval search/rank, evaluation APIs, and evaluation_runs table."""
+import importlib
 import pytest
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    from tests.conftest import _build_test_app
+
+    app = _build_test_app()
+    with TestClient(app, raise_server_exceptions=True) as tc:
+        yield tc
 
 
 def test_retrieval_rank_and_search_mid_heuristic(client):
@@ -14,6 +23,7 @@ def test_retrieval_rank_and_search_mid_heuristic(client):
             "asset_key": "NROUTE1",
             "occurred_at": "2024-01-01",
             "part_name": "PUMP",
+            "jasc_code": "2900",
             "text": "hydraulic pump leak",
             "status": "auto_accepted",
         }
@@ -27,28 +37,67 @@ def test_retrieval_rank_and_search_mid_heuristic(client):
     body = ranked.json()
     assert body["mode"] == "mid_heuristic"
     assert body["hypotheses"]
+
     searched = client.post(
         "/api/retrieval/search",
-        json={"query": "hydraulic pump leak", "asset_id": asset["id"], "k": 5},
+        json={
+            "query": "hydraulic pump leak",
+            "asset_id": asset["id"],
+            "k": 5,
+            "filters": {"scope": ["same_aircraft"], "jasc_code": "29"},
+        },
     )
     assert searched.status_code == 200
-    assert "took_ms" in searched.json()
-    assert searched.json()["hypotheses"]
+    payload = searched.json()
+    assert "took_ms" in payload
+    assert payload["hypotheses"]
+    assert payload["hits"]
+    hit = payload["hits"][0]
+    assert hit["asset_uuid"] == asset["id"]
+    assert hit["scope"] == "same_aircraft"
+    assert "combined" in hit["scores"]
 
 
-def test_evaluation_runs_lists_committed_logs(client):
-    response = client.get("/api/evaluation/runs")
-    assert response.status_code == 200
-    payload = response.json()
+def test_evaluation_runs_overview_summary_and_replay(client):
+    runs_resp = client.get("/api/evaluation/runs")
+    assert runs_resp.status_code == 200
+    payload = runs_resp.json()
     assert "runs" in payload
-    # Committed Suite B evidence should be visible from docs/mid1/logs
     names = {r["path"] for r in payload["runs"]}
-    assert any(name.startswith("suite_b_") for name in names) or payload["count"] >= 0
+    assert any(name.startswith("suite_b_") for name in names)
+
+    summary_resp = client.get("/api/evaluation/summary")
+    assert summary_resp.status_code == 200
+    summary = summary_resp.json()
+    assert summary["link"] == "/app/evaluation"
+    assert summary["committed_runs"] >= 1
+    assert summary["stats"]
+
+    overview_resp = client.get("/api/evaluation/overview")
+    assert overview_resp.status_code == 200
+    overview = overview_resp.json()
+    assert overview["suite_b_test"]
+    assert overview["rq3"]["test"]["suite"] == "RQ3"
+    assert overview["latency"]["target_p95_ms"] == 500
+
+    pairs_resp = client.get("/api/evaluation/pairs")
+    assert pairs_resp.status_code == 200
+    pairs_payload = pairs_resp.json()
+    if pairs_payload["available"] and pairs_payload["pairs"]:
+        pid = pairs_payload["pairs"][0]["pair_id"]
+        replay_resp = client.get(f"/api/evaluation/replay/{pid}")
+        assert replay_resp.status_code == 200
+        assert replay_resp.json()["pair"]["superseded_record_id"] == pid
+
+
+def test_evaluation_run_model_registered():
+    from db.models import Base, evaluation
+
+    assert hasattr(evaluation, "EvaluationRun")
+    assert "evaluation_runs" in Base.metadata.tables
 
 
 def test_graph_migration_memory_idempotent():
-    import importlib
-
     from graph.memory_store import MemoryGraphStore
 
     mig = importlib.import_module("graph.migrations.001_retrieval_part_system_model")

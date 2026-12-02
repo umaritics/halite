@@ -13,6 +13,8 @@ const CORRECTION_COLOR = '#E5A100';
 const NODE_COLORS = {
   Asset: '#FF9E5E',
   ServiceRecord: '#B34A00',
+  Part: '#0284C7',
+  System: '#8B5CF6',
 };
 const SUPERSEDED_COLOR = '#555555';
 const DEFAULT_NODE_COLOR = '#E8650A';
@@ -185,6 +187,8 @@ export function GraphSidePanel({ node, onClose, assetUuid }) {
 
   const isRecord = node.label === 'ServiceRecord';
   const isAsset = node.label === 'Asset';
+  const isPart = node.label === 'Part';
+  const isSystem = node.label === 'System';
 
   return (
     <div className="halite-card absolute right-4 top-4 z-10 max-h-[calc(100%-2rem)] w-80 overflow-y-auto p-4">
@@ -225,6 +229,17 @@ export function GraphSidePanel({ node, onClose, assetUuid }) {
             {node.tail_number && <p><span className="text-[#555555]">Tail number:</span> {node.tail_number}</p>}
             {(node.make || node.model) && <p><span className="text-[#555555]">Aircraft:</span> {[node.make, node.model].filter(Boolean).join(' ')}</p>}
             {node.serial_number && <p><span className="text-[#555555]">Serial:</span> {node.serial_number}</p>}
+          </div>
+        )}
+        {isPart && (
+          <div id="graph-part-details" className="space-y-1">
+            {node.name && <p><span className="text-[#555555]">Part:</span> {node.name}</p>}
+          </div>
+        )}
+        {isSystem && (
+          <div id="graph-system-details" className="space-y-1">
+            {node.jasc_code && <p><span className="text-[#555555]">JASC:</span> {node.jasc_code}</p>}
+            {node.ata_chapter && <p><span className="text-[#555555]">ATA chapter:</span> {node.ata_chapter}</p>}
           </div>
         )}
         {node.reasoning && <p className="whitespace-pre-wrap">{node.reasoning}</p>}

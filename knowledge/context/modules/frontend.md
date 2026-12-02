@@ -22,21 +22,20 @@ The software-domain screens still exist in the repo but are **not reachable** (s
 | Domain lock | `frontend/src/context/DomainContext.jsx` (fixed to `maintenance`) |
 | Navigation | `frontend/src/components/Sidebar.jsx` (maintenance destinations + admin `Team & Access` + user/sign-out footer) |
 | API adapter | `frontend/src/api/client.js` (`authAPI`, `adminAPI`, `maintenanceAPI`, single-flight 401 refresh interceptor) |
-| Pages | `features/auth/Login.jsx`, `features/auth/AcceptInvite.jsx`, `features/admin/TeamAccess.jsx`, `features/assets/Assets.jsx`, `AssetHistory.jsx`, `ServiceRecords.jsx`, `Diagnostics.jsx`, `ReviewQueue.jsx`, `MaintenanceIngest.jsx`, `Graph.jsx`, `Settings.jsx`, `Landing.jsx`; Copilot evidence details are rendered by `components/DiagnosticEvidenceInspector.jsx (removed 2026-11-24)` |
+| Pages | `features/auth/Login.jsx`, `features/auth/AcceptInvite.jsx`, `features/admin/TeamAccess.jsx`, `features/assets/Assets.jsx`, `AssetHistory.jsx`, `ServiceRecords.jsx`, `Diagnostics.jsx`, `ReviewQueue.jsx`, `MaintenanceIngest.jsx`, `Graph.jsx`, `Settings.jsx`, `Landing.jsx`, `features/retrieval/EvidenceSearchPage.jsx`, `features/evaluation/EvaluationLabPage.jsx`; Copilot evidence details are rendered by `components/DiagnosticEvidenceInspector.jsx (removed 2026-11-24)` |
 | Pure helpers | `frontend/src/utils/diagnostics.js` (error mapping, explanation recovery, `[UNVERIFIED]` split), `diagnosticEvidence.js` (exact aircraft provenance, discrepancy labels, deterministic evidence grouping), `diagnosticWorkspace.js` (versioned active-workspace persistence), `format.js` (dates), `loadError.js` |
 | Tests | `frontend/src/test/*` (Vitest, API mocked) |
 | Runtime target | `frontend/.env.development` (staging) · override with local `.env.local` |
-| Hosted routing | root `vercel.json` (API to backend service; `/app/*` SPA fallback inside the frontend service) |
+| Hosted routing | root `vercel.json` — **frontend SPA only** (`frontend/dist`); API is staging via `VITE_API_URL` ([DEC-20261202-vercel-frontend-only](../../decisions/DEC-20261202-vercel-frontend-only.md)) |
 
 ## Routes
 
 `/app` → `/app/assets`. Maintenance routes: `assets`, `asset-history/:uuid[#record_id]`, `records[?asset=<uuid>]`,
-`diagnostics`, `review-queue`, `maintenance-ingest`, `graph`, `settings`. `chat`, `decisions`, `ingest`, `alerts`
+`diagnostics`, `review-queue`, `maintenance-ingest`, `graph`, `search`, `evaluation`, `settings`. `chat`, `decisions`, `ingest`, `alerts`
 and unknown paths redirect to `/app/assets`.
 
-Vercel sends `/api/*` to the backend service before its frontend catch-all. Inside the frontend service, `/app/*`
-is rewritten to `index.html` so `BrowserRouter` can resolve direct links and browser refreshes. The scoped fallback does
-not capture `/api/*` or `/assets/*`.
+Vercel hosts only the Vite build. SPA routes (`/login`, `/accept-invite`, `/app/*`) rewrite to `index.html`.
+The browser calls `VITE_API_URL` (staging `https://dev1.corp.curatech.pk/halite-api/api`); there is no Python Function on Vercel.
 
 ## Contracts the UI relies on
 
@@ -80,6 +79,7 @@ not capture `/api/*` or `/assets/*`.
 | A nav badge's spoken label comes from its feature manifest (`badgeLabel(count)`); the shell's default is `<count> pending in <label>` | `components/Sidebar.jsx`, `src/app/README.md` |
 | Ingest writes only after an explicit confirm; counts are the backend's own numbers; failures are inline, never `alert()` | `MaintenanceIngest.jsx`, `CsvUploader.jsx`, `IngestResult.jsx`, [DEC-20261017-ingest-csv-upload-ui](../../decisions/DEC-20261017-ingest-csv-upload-ui.md) |
 | Graph shows only stored edges for one aircraft; counts are what is drawn; `SUPERSEDES` is styled apart; no invented edges | `Graph.jsx`, `features/graph/graphScope.js`, [DEC-20261017-graph-aircraft-focus](../../decisions/DEC-20261017-graph-aircraft-focus.md) |
+| Header dark/light theme toggle appears across all screen headers (`PageHeader`, `Navbar`, `Login`, `AcceptInvite`, `QuickDiagnose`, `AssetHistory`); safely no-ops outside `ThemeProvider` | `components/ThemeToggle.jsx`, `components/ui/PageHeader.jsx`, `features/investigation/feedback.jsx` |
 
 ## Performance
 
