@@ -58,6 +58,8 @@ Use Ctrl/Cmd+F. Prefer exact code paths when searching.
 | `backend/integrity/*` | modules/conflict_engine.md, FLOW-conflict-review.md, DEC-20261124-integrity-foundation.md |
 | `backend/integrity/{candidates,prompts,classify}.py` | modules/conflict_engine.md, DEC-20261124-integrity-masked-benchmark.md |
 | `backend/integrity/bench/*` | backend/integrity/bench/README.md, DEC-20261124-integrity-masked-benchmark.md |
+| Record Integrity evidence, old baseline 0.762, hand-weighted baseline, no-model rules, report and presentation evidence | ../docs/work/shahmeer/RECORD_INTEGRITY_EVIDENCE.md |
+| Record Integrity handoff, overnight prompts, live state, lock | ../docs/work/shahmeer/HANDOFF.md, ../docs/work/shahmeer/OVERNIGHT_PROMPT.md |
 | `backend/services/conflict_engine.py` | modules/conflict_engine.md, FLOW-conflict-review.md |
 | `backend/api/routes/maintenance.py` | modules/maintenance_api.md, FLOW-ingest.md, FLOW-conflict-review.md |
 | `backend/graph/schema.py`, `backend/graph/queries.py` | context/04_data_and_graph.md |

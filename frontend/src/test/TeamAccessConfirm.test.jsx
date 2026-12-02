@@ -86,6 +86,27 @@ describe('TeamAccess confirmations and audit states', () => {
     );
   });
 
+  it('asks before reactivating a user, and does nothing on cancel', async () => {
+    client.adminAPI.listUsers.mockResolvedValue({
+      data: [users[0], { ...users[1], is_active: false }],
+    });
+    render(<TeamAccess />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Reactivate' }));
+    expect(client.adminAPI.updateUser).not.toHaveBeenCalled();
+
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+    expect(client.adminAPI.updateUser).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/tech@halite.pk will be able to sign in again/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Reactivate' }));
+
+    await waitFor(() =>
+      expect(client.adminAPI.updateUser).toHaveBeenCalledWith('u-tech', { is_active: true }),
+    );
+  });
+
   it('asks before revoking an invitation', async () => {
     render(<TeamAccess />);
     fireEvent.click(await screen.findByRole('button', { name: 'Revoke' }));

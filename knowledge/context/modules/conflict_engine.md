@@ -44,6 +44,9 @@ The engine no longer holds its own candidate ranking, prompt text or vote logic.
 - `backend/integrity/classify.py` — `parse_classification`, the user prompt and `classify_pair`, the majority vote, without the
   engine's file cache.
 
+`confidence_signals` (in the engine) builds the evidence `score_confidence` adds up. It is a function of its own so the
+benchmark's hand-weighted baseline uses the exact signals staging computes.
+
 This was a refactor with no behaviour change. The point is that the benchmark calls the same code staging runs.
 `conflict_engine.py` imports these names, so existing callers still work.
 
@@ -73,6 +76,57 @@ WP-A3 replaces it.
 - `GET /maintenance/review-queue/{id}/proposal` returns the stored proposal and calls no model. A record with
   `proposed_prior_id` absent gets its prior recomputed from candidates; the mode it was scored in is inferred from
   `analysis_method` and `analysis_passes`. `python -m integrity.backfill [--dry-run]` stores the missing priors.
+
+## Fitted confidence and policy (WP-A3, code only)
+
+Not used by the engine yet: staging still routes with `score_confidence` and the 0.50 threshold. Switching is
+Shahmeer's decision ([DEC-20261202-integrity-calibration](../../decisions/DEC-20261202-integrity-calibration.md)).
+
+- `integrity/features.py`: one row of floats per (new, prior) pair, from masked text only (guide 4.5).
+  `candidate_rank` is left out of the primary fit, as a proposal, because the benchmark builds hard negatives below
+  rank 1.
+- `integrity/calibrate.py`: logistic regression fitted offline in pure Python, chosen on 2024 by log loss.
+  Metrics are reported against the hand-weighted score on the same pairs. Writes `calibration_*`, `ablation_*` and
+  the model JSON. The `calibration_models` table holds the model.
+- `integrity/policy.py`: `t_high` and `t_low` from `alpha` and `beta` (proposals 0.02 and 0.05), a Clopper-Pearson
+  bound, and the risk-coverage curve.
+- `integrity/retriage.py`: `--dry-run` only. It applies R1 then the policy, reads only, and opens the in-memory graph
+  unless `--allow-neo4j` is passed.
+
+## Integrity endpoints and pages (WP-A4)
+
+- `backend/integrity/dashboard.py` holds the read logic; `api/routes/integrity.py` stays thin.
+- `GET /api/integrity/summary` (contract 4.6) returns four live counts from the graph:
+  - Awaiting review;
+  - Linked by citation;
+  - Linked automatically;
+  - Decided by reviewers.
+
+  A hint appears only when a policy result file gives one.
+- **Awaiting review** means all three of:
+  - `analysis_state == needs_review`;
+  - `status` in (`needs_review`, `auto_accepted`), the statuses the accept and reject routes act on;
+  - not decided by a human.
+
+  A queued prior that another accept has superseded is therefore left out, because the routes would refuse it.
+- `GET /api/integrity/calibration` reads the newest `calibration_models` row, or else the committed `calibration_*`,
+  `policy_*` and `ablation_*` files. It prefers 2024 and M2, and labels a 2025 file as a held-out test result. It
+  returns `{available: false}` when nothing exists, and carries the rank-1 block `as_staging_scores_them`.
+- `GET /api/integrity/queue` returns the records awaiting review in a fixed order: closest to p = 0.5 first, then
+  newest, then by id.
+  - The cursor holds the sort key of the last item shown. Records decided between pages therefore never make the
+    next page skip any.
+  - Each item carries its stored prior and the changed fields. It makes no model call, and it never searches again
+    for a prior.
+- `POST /api/maintenance/assets` lets supervisors and admins register an aircraft. It returns 409 when the tail
+  number exists, comparing trimmed and upper-cased values.
+- Pages (`frontend/src/features/integrity/`):
+  - `IntegrityDashboard` at `/app/integrity`: counters, method mix, reliability diagram against the hand-weighted
+    score, and the risk-coverage curve with a threshold slider.
+  - `ReviewWorkbench` at `/app/integrity/review`: paginated, priority-ordered, the two reports side by side, and
+    decisions applied only after the server confirms. Shortcuts are j/k and the arrow keys; accept and reject use
+    Alt+A and Alt+R.
+  - `features/assets/RegisterAircraft`.
 
 ## Design constraints
 

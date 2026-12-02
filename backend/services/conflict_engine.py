@@ -327,6 +327,40 @@ def score_confidence(signals: dict) -> float:
     return max(0.0, min(1.0, score))
 
 
+def confidence_signals(
+    target: dict, best: dict, classification: dict, days_between, adapter, analysis_mode: str,
+) -> dict:
+    """The evidence score_confidence adds up for one pair.
+
+    A function of its own so the benchmark can score the hand-weighted baseline with the
+    exact signals staging computes, instead of a copy that could drift from it.
+    """
+    new_text_upper = target.get("text", "").upper()
+    return {
+        "explicit_supersession_language": "SUPPLEMENTAL REPORT FOR" in new_text_upper,
+        "classification_supersedes": classification.get("label") in (
+            "supersedes", "partial_supersedes"
+        ),
+        "recency_advantage": (
+            days_between is not None and days_between > 0
+        ),
+        "authority_advantage": (
+            adapter.source_authority(target) >= adapter.source_authority(best)
+        ),
+        "part_agreement": (
+            bool(target.get("part_name", "").strip())
+            and target.get("part_name", "").strip().lower()
+            == best.get("part_name", "").strip().lower()
+            and bool(target.get("jasc_code", "").strip())
+            and target.get("jasc_code", "").strip() == best.get("jasc_code", "").strip()
+        ),
+        "proximity_bonus": (days_between is not None and 0 < days_between <= 30),
+        "classification_vote_agreement": (
+            classification.get("vote_agreement") if analysis_mode == "cascade" else None
+        ),
+    }
+
+
 def route(record: dict, confidence: float, threshold: float, classification: dict = None) -> str:
     """
     Route a record based on classification and confidence.
@@ -633,34 +667,9 @@ def process_record(
     adjudication_result = adjudicate(target, best, classification, adapter)
 
     # 4. Build signals dict
-    new_occurred = target.get("occurred_at", "")
-    prior_occurred = best.get("occurred_at", "")
-    days_between = adjudication_result.get("days_between")
-
-    new_text_upper = target.get("text", "").upper()
-    signals = {
-        "explicit_supersession_language": "SUPPLEMENTAL REPORT FOR" in new_text_upper,
-        "classification_supersedes": classification.get("label") in (
-            "supersedes", "partial_supersedes"
-        ),
-        "recency_advantage": (
-            days_between is not None and days_between > 0
-        ),
-        "authority_advantage": (
-            adapter.source_authority(target) >= adapter.source_authority(best)
-        ),
-        "part_agreement": (
-            bool(target.get("part_name", "").strip())
-            and target.get("part_name", "").strip().lower()
-            == best.get("part_name", "").strip().lower()
-            and bool(target.get("jasc_code", "").strip())
-            and target.get("jasc_code", "").strip() == best.get("jasc_code", "").strip()
-        ),
-        "proximity_bonus": (days_between is not None and 0 < days_between <= 30),
-        "classification_vote_agreement": (
-            classification.get("vote_agreement") if analysis_mode == "cascade" else None
-        ),
-    }
+    signals = confidence_signals(
+        target, best, classification, adjudication_result.get("days_between"), adapter, analysis_mode,
+    )
 
     # 5. Score confidence
     confidence = score_confidence(signals)

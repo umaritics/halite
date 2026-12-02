@@ -7,6 +7,7 @@ Endpoints:
   POST  /api/maintenance/ingest           — ingest CSV or inline records
   POST  /api/maintenance/records          — process single record through conflict engine
   GET   /api/maintenance/assets           — list assets with record counts
+  POST  /api/maintenance/assets           — register an aircraft (supervisor or admin)
   GET   /api/maintenance/assets/{id}/history — chronological history
   GET   /api/maintenance/review-queue     — needs_review records, newest first
   POST  /api/maintenance/review-queue/{id}/accept
@@ -82,6 +83,28 @@ class RejectActionRequest(BaseModel):
         if not value:
             raise ValueError("rejection note must not be blank")
         return value
+
+
+class AssetCreateRequest(BaseModel):
+    tail_number: str
+    make: str = ""
+    model: str = ""
+    serial_number: str = ""
+
+    @field_validator("tail_number")
+    @classmethod
+    def tail_number_is_one_token(cls, value: str) -> str:
+        value = value.strip().upper()
+        if not value:
+            raise ValueError("tail_number must not be blank")
+        if any(ch.isspace() for ch in value):
+            raise ValueError("tail_number must not contain spaces")
+        return value
+
+    @field_validator("make", "model", "serial_number", mode="before")
+    @classmethod
+    def optional_text(cls, value):
+        return value.strip() if isinstance(value, str) else ("" if value is None else value)
 
 
 class AnalysisRunRequest(BaseModel):
@@ -344,6 +367,32 @@ def list_assets(graph_repo=Depends(get_graph_repo)):
 
 
 # ---------------------------------------------------------------------------
+# POST /api/maintenance/assets
+# ---------------------------------------------------------------------------
+
+@router.post("/assets", status_code=201)
+def register_asset(
+    body: AssetCreateRequest,
+    request: Request,
+    principal: AuthPrincipal = Depends(require_roles("supervisor", "admin")),
+    graph_repo=Depends(get_graph_repo),
+    rel_store=Depends(get_rel_store),
+):
+    """Register an aircraft. 409 when the tail number is already registered. Requires supervisor or admin role."""
+    if any(str(a.get("tail_number", "")).strip().upper() == body.tail_number for a in graph_repo.list_assets_with_counts()):
+        raise HTTPException(status_code=409, detail=f"Aircraft {body.tail_number!r} is already registered")
+    asset = graph_repo.find_or_create_asset(
+        body.tail_number,
+        {"make": body.make, "model": body.model, "serial_number": body.serial_number},
+    )
+    _write_audit(
+        rel_store, request, principal, "maintenance.asset.registered", asset.get("id") or body.tail_number,
+        {"tail_number": body.tail_number, "make": body.make, "model": body.model}, target_type="asset",
+    )
+    return asset
+
+
+# ---------------------------------------------------------------------------
 # GET /api/maintenance/assets/{asset_id}/history
 # ---------------------------------------------------------------------------
 
@@ -493,6 +542,7 @@ def corrections(
 
 def _write_audit(
     rel_store, request: Request, principal: AuthPrincipal | None, action: str, record_id: str, metadata: dict,
+    target_type: str = "service_record",
 ) -> None:
     """Best-effort audit event: a failure is logged and never fails the request."""
     if rel_store is None or not rel_store.is_available:
@@ -508,7 +558,7 @@ def _write_audit(
                 actor_user_id=principal.user_id if principal and principal.kind == "user" else None,
                 actor_email=getattr(principal, "email", None),
                 actor_role=getattr(principal, "role", None),
-                target_type="service_record",
+                target_type=target_type,
                 target_id=record_id,
                 metadata=metadata,
                 ip_address=get_client_ip(request),
