@@ -24,7 +24,7 @@ Rough share: **~90%+ of Must engineering done** once WP-U5 apply finishes.
 | **WP-U2** BM25 + harness core | Must | **Done** | Offline evaluation package; B2 on 2025 |
 | **WP-U3** Dense + B4 + B5 | Must | **Done** | B3–B5 (+ B4 ablation); 2025 committed under `docs/mid1/logs/` |
 | **WP-U4** `retrieval.service` + routes | Must | **Done** | `/summary`, `/search`, `/rank` + latency DEC (`p95≈276ms`) |
-| **WP-U5** Part/System/Model graph | Must | **Backup done; applying** | Aura JSONL backup under VM `backups/wp_u5_neo4j/`; migrate next |
+| **WP-U5** Part/System/Model graph | Must | **Done on staging Aura** | Backup + migrate 2026-12-02: 300 Part, 159 System, 13 AircraftModel; INVOLVES 2054 / CONCERNS 2079 / OF_MODEL 118 |
 | **WP-U6** Evaluation Lab + Evidence Search | Must | **Done** | Lab + Evidence Search + graph parts/systems toggle + theme toggle |
 | **WP-U7** B6 + RQ3 + replay + ablation | Should | **Mostly done** | B6 + RQ3 numbers committed; case-replay UI / breakdown still open |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |

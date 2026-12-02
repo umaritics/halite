@@ -136,14 +136,18 @@ def main() -> None:
         print(migrate_memory(store, dry_run=args.dry_run))
         return
 
-    from config import get_settings
+    from config import settings
     from graph.neo4j_client import Neo4jClient
 
-    settings = get_settings()
     if not settings.neo4j_configured:
         print("Neo4j not configured; pass --memory for local dry exercise.")
         sys.exit(1)
-    client = Neo4jClient(settings.NEO4J_URI, settings.NEO4J_USERNAME, settings.NEO4J_PASSWORD)
+    client = Neo4jClient(
+        settings.NEO4J_URI,
+        settings.NEO4J_USERNAME,
+        settings.NEO4J_PASSWORD,
+        database=settings.NEO4J_DATABASE,
+    )
     print(migrate_neo4j(client, dry_run=args.dry_run))
 
 
