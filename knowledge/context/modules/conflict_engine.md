@@ -188,6 +188,16 @@ The cascade’s offline evidence is in
 `docs/mid1/21_analysis_cascade_evidence.md`; live quality remains for the
 next round.
 
+## Fleet insights
+
+`GET /integrity/insights` (`backend/integrity/insights.py`, page `/app/integrity/insights`) describes past records:
+faults by month (empty months as 0), by ATA chapter (first two digits of the JASC code, "unknown" reported), repeat
+faults (same part, case and whitespace ignored, same aircraft, at least 3 times in any 365 days; constants
+`REPEAT_MIN` and `REPEAT_WINDOW_DAYS` come from guide 4.12; capped at 50 with the full total) and correction counts
+(same definitions as `/integrity/summary`). Records without a parseable date are counted in `records_without_date`
+and left out of the month and repeat views only. Reads the graph, no model call, no write; every figure is labelled
+"descriptive, not a prediction".
+
 ## Related
 
 [FLOW-conflict-review.md](../../flows/FLOW-conflict-review.md)

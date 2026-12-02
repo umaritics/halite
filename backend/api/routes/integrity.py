@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from api.deps import get_graph_repo, get_rel_store
-from integrity import dashboard
+from integrity import dashboard, insights
 
 router = APIRouter(prefix="/integrity", tags=["integrity"])
 
@@ -16,6 +16,12 @@ router = APIRouter(prefix="/integrity", tags=["integrity"])
 @router.get("/summary")
 def summary(graph_repo=Depends(get_graph_repo)):
     return dashboard.summary(graph_repo)
+
+
+@router.get("/insights")
+def fleet_insights(graph_repo=Depends(get_graph_repo)):
+    """Descriptive fault counts over every service record. Nothing is predicted and no model is called."""
+    return insights.fleet_insights(graph_repo)
 
 
 @router.get("/calibration")

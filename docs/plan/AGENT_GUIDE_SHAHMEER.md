@@ -339,6 +339,7 @@ become admin only. CSV upload stays open to technicians. Audit ingest and analys
 
 1. **Fleet insights page** (FR-32 to 35). Fault counts by month and by ATA chapter. Repeat faults: the same part on the
    same aircraft at least 3 times within 365 days. Correction counts. Every figure is labelled "descriptive, not a prediction".
+   Status: built (`GET /integrity/insights`, page `/app/integrity/insights`).
 2. **Free-text and PDF intake** (FR-09, 10, 12). Extract the twelve fields as JSON with the local model. `pypdf` is already
    a dependency for text PDFs. Validate each field (tail pattern, date parse, four-digit JASC present in the corpus,
    part name seen before). Return a status per field: `extracted`, `missing` or `ambiguous`. The user confirms in a form.
