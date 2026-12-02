@@ -379,7 +379,56 @@ Label counts for `systems.model`, from the same files:
    prompt for recall at no measurable precision cost on 2024. Adopting it on staging changes what staging decides, so it
    waits for Shahmeer and for 2025.
 
-### 6.4 What is still missing
+### 6.4 How good is the answer key? Blind label check of presumed negatives (2024)
+
+Source: `backend/integrity/bench/results/label_audit_2024_M2.json`. Rubric: `docs/work/shahmeer/LABEL_RUBRIC.md`.
+
+- **The pairs:** 57 in all, shuffled with a seed.
+  - The 50 presumed negatives in `presumed_negatives_check_2024_M2.csv`, a random sample made by the builder.
+  - The 7 presumed negatives that the fitted confidence scored at 0.95 or more (section 6.2).
+- **The raters:** two independent raters, blind to the model's scores and to which set a pair came from.
+  - **The raters were AI models (Claude Opus and Claude Sonnet), not people.** Shahmeer reads the disagreements and a
+    sample himself before presenting.
+  - Disagreements were settled by a third reader.
+
+| Measure | Value |
+| --- | --- |
+| Agreement between the two raters | 55 of 57 (96.5%), Cohen's kappa 0.87 |
+| Random 50: real corrections among the presumed negatives | 1 of 50, 2.0% (one-sided 95% upper bound 9.1%); 2 of 50 if the disputed pair P42 counts |
+| High-score 7: real corrections | 7 of 7 |
+
+**What it says, in plain words:**
+
+1. **The benchmark's negatives are mostly right.** About 2% of presumed negatives are really corrections, so the
+   2023 and 2024 numbers stand.
+2. **The highest-scoring "wrong links" are not model errors.** All 7 are real corrections the operator did not
+   announce, which is the case the system exists to find.
+3. **That does not license relabelling them.** They were checked *because* the model flagged them. Fixing only those
+   would flatter the model, so every headline number keeps the labels as built.
+   - The relabelled figures are a sensitivity check only (in the same file).
+   - At `alpha` 0.03 on 2024, the wrong-link share is 6 of 201 auto-accepted pairs (3.0%, upper bound 5.8%) as built,
+     and 0 of 201 (upper bound 1.5%) after the audit.
+4. **The 2025 test repeats this check by protocol, applied the same way to every operating point:**
+   - every auto-accepted presumed negative;
+   - plus a seeded random 50, drawn without looking at any score.
+
+### 6.5 The 2025 test is pre-registered
+
+Before the 2025 file was opened, the protocol was written and committed:
+- the note `docs/work/shahmeer/PROTOCOL_2025.md`;
+- its machine-readable copy `backend/integrity/bench/protocol_2025.json`;
+- the evaluator `python -m integrity.heldout`, which refuses an uncommitted or changed protocol.
+
+All of this was chosen on 2023 and 2024 and is frozen:
+- masking M2, prompt v1;
+- the fitted model `integrity-logreg-v1`;
+- the primary operating point `alpha` 0.03 (`t_high` 0.958, `t_low` 0.672) and the secondary point `alpha` 0.05;
+- the rule baseline;
+- the expected outcomes.
+
+`test_split_log.jsonl` records every opening.
+
+### 6.6 What is still missing
 
 The file each will produce:
 
@@ -387,7 +436,7 @@ The file each will produce:
 | --- | --- | --- |
 | Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
-| All of the above on 2025, once | Shahmeer's protocol note, then `--unlock-test` | `test_split_log.jsonl` entry and the 2025 files |
+| All of the above on 2025, once | the protocol (section 6.5), then `--unlock-test` | `test_split_log.jsonl` entry, `heldout_2025_M2.json` and the 2025 files |
 
 ---
 
@@ -410,13 +459,15 @@ The file each will produce:
 
 ## 8. Work only Shahmeer does
 
-- Decide the primary masking. Proposed: M2, the stricter one.
-- Decide `alpha` (the false-link limit) and `beta`. Proposed: `alpha = 0.02`.
-- Write the one-page protocol note before any 2025 run.
-- Mark the 50 presumed negatives by hand: `backend/data/processed/integrity_bench/presumed_negatives_check_2024_M2.csv`
-  (git-ignored; rebuilt by the builder), last column `is_really_a_correction`.
-- Read 30 model errors after stage 2 and say what a 3.8B model gets wrong.
-- Write the report chapter and present.
+On 3 December 2026 Shahmeer handed the reserved choices and the protocol to the coding agent. They are fixed in
+DEC-20261203-integrity-protocol-2025 and the protocol note. The 50-row and 7-row label checks were done by two blind
+AI raters (section 6.4). What still needs him:
+- **Read the label-check disagreements and a sample of the raters' answers**
+  (`backend/integrity/bench/results/label_audit_2024_M2.json`, with the texts in the git-ignored CSVs). He presents
+  them, so he should agree with them.
+- **Read 30 model errors** and say what a 3.8B model gets wrong. A written analysis prepared for him is in section 11
+  once it exists.
+- **Present.** The report chapter can be drafted for him, but he must be able to defend every line.
 
 ---
 
