@@ -516,6 +516,23 @@ same frozen outputs, opening logged. No model call was made and no threshold was
 - But it means **10.2% [5.7, 14.9] of all true corrections are dismissed without a person seeing them.**
 - At the secondary point: 10 of 362 dismissed (2.8%), which is 6.4% of true corrections.
 
+**Secondary: prompt `v2-unannounced` on 2025** (`classify_2025_M2_phi4-mini_v2-unannounced.json`, same commit and pairs,
+no errors). A change is claimed only where the intervals do not overlap.
+
+| As deployed (`deployed_end_to_end`) | v1 | v2-unannounced |
+| --- | --- | --- |
+| Precision | 62.9% [56.0, 70.2] | 63.7% [57.0, 70.3] |
+| Recall | 80.9% [74.7, 86.9] | 91.7% [87.0, 95.7] |
+| False-link rate | 20.7% [16.3, 25.2] | 22.6% [18.1, 27.2] |
+
+- **v2 again raises recall**, without overlap (barely), with no measurable change in precision or false links. The
+  pattern is the same as on 2024 (section 6.3).
+- **It still loses to the rule** on precision (96.6%) and false links (1.4%). Recall is now level with the rule's
+  91.7%.
+- **Through the old hand-weighted routing, v2 links more negatives.** The false-link rate is 13.8% [10.1, 17.5]
+  against 7.7% [5.1, 10.5], without overlap, and 35.2% of its automatic links are wrong.
+- **So v2 is not a drop-in improvement for the system as deployed.** Staging keeps `v1`.
+
 **What it says, in plain words:**
 
 1. **On data the method never saw, simple text rules beat the 3.8B model as a link decision** on every measure. That is
@@ -536,7 +553,7 @@ Limits:
 - one operator;
 - the raters are AI models;
 - 2025 has fewer pairs than 2024 (520 against 1,291);
-- the prompt `v2-unannounced` result on 2025 is secondary and is reported separately when its run ends.
+- the prompt `v2-unannounced` result on 2025 is secondary (above).
 
 ### 6.7 What is still missing
 
@@ -546,7 +563,6 @@ The file each will produce:
 | --- | --- | --- |
 | Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
-| Prompt v2 on 2025 (secondary) | the classify v2 run, running | `classify_2025_M2_phi4-mini_v2-unannounced.json` |
 
 ---
 
