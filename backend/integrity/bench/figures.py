@@ -332,6 +332,11 @@ def fig_risk_coverage(results, year, protocol):
     name, curve_path = ("policy_2024_M2.json", "curve") if year == 2024 else (f"heldout_{year}_M2.json", "curve_descriptive_only")
     doc = load(results, name)
     pts = [(i, r) for i, r in enumerate(doc[curve_path]) if r["auto_accepted"] and r["wrong_link_share"] is not None]
+
+    def share(r):
+        # x is the share of all pairs auto-accepted: it depends on t_high alone, unlike "coverage", which also counts
+        # pairs dismissed below whatever t_low the curve was computed with.
+        return r["auto_accepted"] / (r["auto_accepted"] + r["needs_review"] + r["no_action"])
     ops = protocol["operating_points"]
     y_max = max(o["alpha"] for o in ops) * 4  # the axis shows the part that matters; rows above it run off the top
 
@@ -340,42 +345,44 @@ def fig_risk_coverage(results, year, protocol):
 
     body = []
     axes(body, [(i / 4, pct(i / 4)) for i in range(5)], [(i / 4, pct(y_max * i / 4)) for i in range(5)],
-         "coverage", "wrong-link share among auto-accepted")
+         "share of all pairs auto-accepted", "wrong-link share among auto-accepted")
     slots = []
     for o in ops:
         body.append(line(PLOT_X, py(o["alpha"]), PLOT_X + PLOT, py(o["alpha"]), INK2, 1, "5 4"))
         slots.append([py(o["alpha"]), f"alpha {o['alpha']}"])
     for y, label in spread_labels(slots):
         body.append(text(PLOT_X + PLOT + 10, y + 4, label, 12, INK2))
-    coords = [(PLOT_X + r["coverage"] * PLOT, PLOT_Y + PLOT - r["wrong_link_share"] / y_max * PLOT)
+    coords = [(PLOT_X + share(r) * PLOT, PLOT_Y + PLOT - r["wrong_link_share"] / y_max * PLOT)
               for _, r in sorted(pts, key=lambda p: p[1]["t_high"])]
     clip = f"clip{year}"
     body.append(f'<clipPath id="{clip}"><rect x="{PLOT_X}" y="{PLOT_Y}" width="{PLOT}" height="{PLOT}"/></clipPath>')
     body.append(f'<polyline clip-path="url(#{clip})" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in coords)}" '
                 f'fill="none" stroke="{BLUE}" stroke-width="{LINE_W}"/>')
-    rows = [{"series": "curve", "t_high": r["t_high"], "coverage": r["coverage"], "wrong_link_share": r["wrong_link_share"],
+    rows = [{"series": "curve", "t_high": r["t_high"], "auto_accepted_share": share(r), "wrong_link_share": r["wrong_link_share"],
              "auto_accepted": r["auto_accepted"], "source": f"{name}:{curve_path}[{i}]"} for i, r in pts]
     for o in ops:
         i, r = min(pts, key=lambda p: abs(p[1]["t_high"] - o["t_high"]))
-        x, y = PLOT_X + r["coverage"] * PLOT, py(r["wrong_link_share"])
+        x, y = PLOT_X + share(r) * PLOT, py(r["wrong_link_share"])
         body.append(dot(x, y, BLUE, hollow=True))
-        body.append(text(x - 10, y - 12, f"{o['name']}: t_high {o['t_high']:.3f}", 12, INK, "end"))
+        # Right of and below the point: the curve rises steeply to the right above it, and the left edge clips.
+        body.append(text(x + 10, y + 16, f"{o['name']}: t_high {o['t_high']:.3f}", 12, INK, "start"))
         rows.append({"series": f"operating point {o['name']} (nearest curve row, t_high {r['t_high']})", "t_high": r["t_high"],
-                     "coverage": r["coverage"], "wrong_link_share": r["wrong_link_share"],
+                     "auto_accepted_share": share(r), "wrong_link_share": r["wrong_link_share"],
                      "auto_accepted": r["auto_accepted"], "source": f"{name}:{curve_path}[{i}]"})
     off = sum(1 for _, r in pts if r["wrong_link_share"] > y_max)
     caption = [
         f"Files: {name} ({curve_path}), protocol_2025.json (operating points, alpha). The vertical axis stops at {pct(y_max)}, "
         f"four times the larger alpha; {off} curve rows above it run off the top. Operating points sit on the curve row "
         "whose threshold is nearest the protocol's t_high, because the curve is on a coarser grid. Rows with no "
-        "auto-accepted pairs are skipped." + (" This curve is descriptive only." if year != 2024 else ""),
+        "auto-accepted pairs are skipped. The horizontal axis is the share of all pairs auto-accepted at each t_high "
+        "(auto_accepted / pairs in the row), which does not depend on the dismissal threshold." + (" This curve is descriptive only." if year != 2024 else ""),
     ]
     n = doc["meta"]["n_rows"]
-    return bundle(f"Risk against coverage, {year}", year, doc["meta"]["masking"], n, reports_for(n, calibration_pair_block(results, year)),
-                  protocol, [("line", BLUE, "Wrong-link share against coverage"), ("hollow", BLUE, "Protocol operating point"),
+    return bundle(f"Wrong links against the share auto-accepted, {year}", year, doc["meta"]["masking"], n, reports_for(n, calibration_pair_block(results, year)),
+                  protocol, [("line", BLUE, "Wrong-link share against share auto-accepted"), ("hollow", BLUE, "Protocol operating point"),
                              ("dash", INK2, "alpha")], "".join(body), PLOT + 48, caption, rows,
-                  ["series", "t_high", "coverage", "wrong_link_share", "auto_accepted", "source"],
-                  f"Wrong-link share against coverage as the auto-accept threshold moves, {year}, with the protocol's operating points.")
+                  ["series", "t_high", "auto_accepted_share", "wrong_link_share", "auto_accepted", "source"],
+                  f"Wrong-link share against the share auto-accepted as the auto-accept threshold moves, {year}, with the protocol's operating points.")
 
 
 # ---- label audit (figure 6) --------------------------------------------------------------------------

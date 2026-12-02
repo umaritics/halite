@@ -98,6 +98,8 @@ def test_every_tabled_number_equals_the_source_json(made):
                     expected = 1 - obj["value"]
                 elif column == "value" and "value" not in obj:
                     continue
+                elif column == "auto_accepted_share":  # derived from the row's own counts
+                    expected = obj["auto_accepted"] / (obj["auto_accepted"] + obj["needs_review"] + obj["no_action"])
                 else:
                     expected = obj[column]
                 assert abs(float(text) - expected) < 5e-5, (stem, row)
