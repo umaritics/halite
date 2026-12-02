@@ -39,7 +39,7 @@ The engine no longer holds its own candidate ranking, prompt text or vote logic.
   reports of an aircraft) and hands it to `rank_candidates`. Three orderings exist: `legacy` (score, date, id; legacy mode),
   `containment` (text overlap first; cascade mode, which staging runs) and `submission_gap` (benchmark only).
 - `backend/integrity/prompts.py` — the system prompts. `v1` is the staging prompt, byte for byte, and is pinned by a SHA-256
-  test (`test_prompt_v1_is_pinned_to_the_staging_bytes`). `v2-unannounced` is a draft for the benchmark only. Staging does not use it.
+  test (`test_prompt_v1_is_pinned_to_the_staging_bytes`). `v2-unannounced` is a draft for the benchmark only. Staging does not use it. On 2024 it raises recall as deployed (86.4% against 75.8%) with no measurable change in false links (evidence log section 6.3); switching staging is Shahmeer's decision.
   Changing the staging prompt needs Shahmeer's decision.
 - `backend/integrity/classify.py` — `parse_classification`, the user prompt and `classify_pair`, the majority vote, without the
   engine's file cache.
