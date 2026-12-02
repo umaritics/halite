@@ -249,6 +249,17 @@ class IntegrityMixin:
                 links.append((new["record_id"], old["record_id"]))
         return sorted(links)
 
+    def list_rejected_links(self) -> list[tuple[str, str]]:
+        """(new id, old id) of every pair a reviewer rejected (NOT_SUPERSEDES)."""
+        links = []
+        for edge in self.edges:
+            if edge["type"] != "NOT_SUPERSEDES":
+                continue
+            new, old = self._get_node(edge["source"]), self._get_node(edge["target"])
+            if new and old:
+                links.append((new["record_id"], old["record_id"]))
+        return sorted(links)
+
     def list_fault_case_ids(self) -> list[str]:
         return sorted(n["case_id"] for n in self._find_nodes("FaultCase"))
 

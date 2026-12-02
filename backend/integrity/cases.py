@@ -30,8 +30,9 @@ def _order_key(record: dict) -> tuple:
     return (parse_submitted(record.get("submitted_at")) or _LATE, record["record_id"])
 
 
-def citation_links(records: list[dict], stored_links=()) -> set[tuple[str, str]]:
-    """(citing id, cited id) pairs: explicit citations that hold under rule R1, plus stored citation links."""
+def citation_links(records: list[dict], stored_links=(), rejected=()) -> set[tuple[str, str]]:
+    """(citing id, cited id) pairs: explicit citations that hold under rule R1, plus stored citation links,
+    minus every pair a reviewer rejected (a NOT_SUPERSEDES edge): a person's decision outranks the text."""
     by_id = {record["record_id"]: record for record in records}
     links: set[tuple[str, str]] = set()
     for record in records:
@@ -42,7 +43,7 @@ def citation_links(records: list[dict], stored_links=()) -> set[tuple[str, str]]
     for new_id, old_id in stored_links:
         if new_id in by_id and old_id in by_id and new_id != old_id:
             links.add((new_id, old_id))
-    return links
+    return links - set(rejected)
 
 
 def _components(ids: list[str], links: set[tuple[str, str]]) -> list[list[str]]:
@@ -62,11 +63,11 @@ def _components(ids: list[str], links: set[tuple[str, str]]) -> list[list[str]]:
     return list(groups.values())
 
 
-def build_cases(records: list[dict], stored_links=()) -> list[dict]:
+def build_cases(records: list[dict], stored_links=(), rejected=()) -> list[dict]:
     """Every fault case in the records, ordered by case_id. Pure: nothing is read or written elsewhere."""
     unique = {record["record_id"]: record for record in records if record.get("record_id")}
     ordered = sorted(unique.values(), key=_order_key)
-    links = citation_links(ordered, stored_links)
+    links = citation_links(ordered, stored_links, rejected)
     linked = {i for pair in links for i in pair}
     cited = {old for _, old in links}
     cases = []
@@ -126,7 +127,7 @@ def case_counts(cases: list[dict]) -> dict:
 def load_cases(graph_repo) -> list[dict]:
     """Cases computed from the records and stored citation links as they are now."""
     records = list(_all_records(graph_repo))
-    return build_cases(records, graph_repo.list_citation_links())
+    return build_cases(records, graph_repo.list_citation_links(), graph_repo.list_rejected_links())
 
 
 def apply_cases(graph_repo, cases: list[dict], *, dry_run: bool = True, built_at: str | None = None) -> dict:

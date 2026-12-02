@@ -359,6 +359,18 @@ class IntegrityMixin:
         )
         return sorted((row["new_id"], row["old_id"]) for row in rows)
 
+    def list_rejected_links(self) -> list[tuple[str, str]]:
+        """(new id, old id) of every pair a reviewer rejected (NOT_SUPERSEDES)."""
+        if self.is_memory:
+            return self.store.list_rejected_links()
+        rows = self.store.run_query(
+            """
+            MATCH (new:ServiceRecord)-[:NOT_SUPERSEDES]->(old:ServiceRecord)
+            RETURN new.record_id AS new_id, old.record_id AS old_id
+            """
+        )
+        return sorted((row["new_id"], row["old_id"]) for row in rows)
+
     def list_fault_case_ids(self) -> list[str]:
         if self.is_memory:
             return self.store.list_fault_case_ids()

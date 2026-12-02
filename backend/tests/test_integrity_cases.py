@@ -122,6 +122,17 @@ def test_stored_explicit_citation_link_joins_a_case():
     assert len(found) == 1 and found[0]["status"] == "closed"
 
 
+def test_a_citation_a_reviewer_rejected_does_not_join_a_case():
+    records = [rec("AAA111", 1, OPEN), rec("BBB222", 2, cite("AAA111"))]
+    assert len(cases.build_cases(records)) == 1 and cases.build_cases(records)[0]["member_count"] == 2
+    found = cases.build_cases(records, rejected=[("BBB222", "AAA111")])
+    assert [(c["case_id"], c["status"], c["member_count"]) for c in found] == [("AAA111", "open", 1)]
+    repo = _repo(records)
+    repo.link_record_not_supersedes("BBB222", "AAA111", by="reviewer@example.invalid", at="2024-01-03T00:00:00+00:00")
+    assert repo.list_rejected_links() == [("BBB222", "AAA111")]
+    assert [(c["case_id"], c["member_count"]) for c in cases.load_cases(repo)] == [("AAA111", 1)]
+
+
 def test_cli_refuses_neo4j_without_the_flag(monkeypatch, capsys):
     monkeypatch.setattr(cases, "_neo4j_configured", lambda: True)
     opened = []

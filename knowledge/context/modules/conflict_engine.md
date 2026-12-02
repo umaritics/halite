@@ -220,8 +220,8 @@ other member, closed otherwise; a report with no citation in or out is not a cas
 (an open case of one). `GET /integrity/cases?status=open|closed|all&limit&offset` computes cases from the records on
 read (the migration need not have run), newest last activity first; page `/app/integrity/cases`. The migration
 `python -m integrity.cases --dry-run|--apply` writes `FaultCase` nodes and `IN_CASE` edges idempotently (previous
-edges replaced, vanished cases deleted); like retriage it opens the in-memory graph unless `--allow-neo4j`. Reviewer
-rejections of a citation pair (`NOT_SUPERSEDES`) are not consulted by the case builder. No model call.
+edges replaced, vanished cases deleted); like retriage it opens the in-memory graph unless `--allow-neo4j`. A pair a
+reviewer rejected (`NOT_SUPERSEDES`) never joins a case, even when the text cites it. No model call.
 
 ## Reviewer agreement
 
