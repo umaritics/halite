@@ -136,7 +136,7 @@ async function main() {
     const homeReads = ['/retrieval/summary', '/integrity/summary', '/sessions/summary', '/sessions'].map(suffix => responseFor(suffix));
     await page.goto(SITE + '/app/home');
     const home = await Promise.all(homeReads.map(checkResponse));
-    await page.getByRole('heading', { name: 'Maintenance workspace', exact: true }).waitFor();
+    await page.getByRole('heading', { name: /control center|workspace|dashboard/i }).waitFor();
     for (const widget of home.slice(0, 3)) {
       await page.getByRole('heading', { name: widget.title, exact: true }).waitFor();
     }

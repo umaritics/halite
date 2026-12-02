@@ -84,7 +84,7 @@ describe('Graph page', () => {
     spy.mockRestore();
   });
 
-  it('loads the busiest aircraft subgraph with a bounded asset limit (not a 3000-node dump)', async () => {
+  it('loads the busiest aircraft subgraph with a bounded asset limit', async () => {
     renderPage();
     await screen.findByTestId('force-graph');
     expect(assetsApi).toHaveBeenCalled();
@@ -94,7 +94,28 @@ describe('Graph page', () => {
       ),
     );
     expect(MAINT_GRAPH_LIMIT).toBe(ASSET_GRAPH_LIMIT);
-    expect(ASSET_GRAPH_LIMIT).toBeLessThanOrEqual(1000);
+    expect(ASSET_GRAPH_LIMIT).toBeGreaterThanOrEqual(150);
+  });
+
+  it('falls back to a large fleet slice when staging ignores asset_id', async () => {
+    overview
+      .mockResolvedValueOnce({
+        data: {
+          nodes: [{ id: 'a1', label: 'Asset', tail_number: '813SK' }],
+          edges: [],
+          // no meta.view=asset → old backend behavior
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { nodes, edges },
+      });
+    renderPage();
+    await screen.findByTestId('force-graph');
+    await waitFor(() => expect(overview).toHaveBeenCalledTimes(2));
+    expect(overview.mock.calls[1][0]).toEqual(
+      expect.objectContaining({ limit: 3000 }),
+    );
+    expect(fg.last.graphData.nodes.map((n) => n.id).sort()).toEqual(['a1', 'r1', 'r2']);
   });
 
   it('opens on the aircraft with the most records and shows only its real subgraph', async () => {

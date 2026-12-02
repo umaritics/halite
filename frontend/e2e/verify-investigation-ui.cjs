@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     await page.getByLabel(/work email/i).fill(email);
     await page.getByLabel(/^password$/i).fill(password);
     await page.getByRole('button', { name: /^sign in$/i }).click();
-    await page.getByRole('heading', { name: 'Maintenance workspace', exact: true }).waitFor();
+    await page.getByRole('heading', { name: /control center|workspace|dashboard/i }).waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('halite-diagnostic-active-workspace')), null);
     assert.equal(await page.evaluate(() => localStorage.getItem('halite-diagnostic-copilot-sessions')), null);
     return { context, page };

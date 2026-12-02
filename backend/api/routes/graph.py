@@ -12,8 +12,8 @@ def graph_overview(
     limit: int = Query(
         default=200,
         ge=1,
-        le=1000,
-        description="Max nodes returned. Cluster/asset views stay lean; fleet is an opt-in slice.",
+        le=5000,
+        description="Max nodes returned. Prefer asset_id scope; high limits are for fleet/legacy fallback only.",
     ),
     include: str | None = Query(
         default=None,

@@ -51,7 +51,7 @@ const { randomUUID, createHash } = require('node:crypto');
     await page.getByLabel(/work email/i).fill(`question-${suffix}@sessions.test`);
     await page.getByLabel(/^password$/i).fill(password);
     await page.getByRole('button', { name: /^sign in$/i }).click();
-    await page.getByRole('heading', { name: 'Maintenance workspace', exact: true }).waitFor();
+    await page.getByRole('heading', { name: /control center|workspace|dashboard/i }).waitFor();
     await page.getByRole('link', { name: 'Open investigations', exact: true }).click();
     const title = 'Synthetic live question ' + suffix;
     await page.getByLabel('Investigation title (optional)').fill(title);

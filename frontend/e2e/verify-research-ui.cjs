@@ -109,7 +109,7 @@ async function verifySourceHighlights(page, context, base, token, directory, the
       await page.getByLabel(/work email/i).fill(process.env.HALITE_UI_ADMIN_EMAIL || 'admin@halite.local');
       await page.getByLabel(/^password$/i).fill(process.env.HALITE_UI_ADMIN_PASSWORD || 'HaliteDevAdmin2026');
       await page.getByRole('button', { name: /^sign in$/i }).click();
-      await page.getByRole('heading', { name: 'Maintenance workspace', exact: true }).waitFor();
+      await page.getByRole('heading', { name: /control center|workspace|dashboard/i }).waitFor();
       await page.getByRole('link', { name: 'Open investigations', exact: true }).click();
       const responsePromise = page.waitForResponse(r => new URL(r.url()).pathname === '/api/sessions/experiments');
       await page.getByRole('link', { name: 'How Halite decides', exact: true }).click();

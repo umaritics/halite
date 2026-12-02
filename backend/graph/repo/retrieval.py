@@ -152,7 +152,8 @@ class RetrievalMixin:
         nodes = [asset]
         for row in record_rows:
             props = dict(row["props"] or {})
-            if not props.get("asset_key") and asset.get("tail_number"):
+            # Always pin asset_key to this Asset's tail so client filters stay consistent.
+            if asset.get("tail_number"):
                 props["asset_key"] = asset["tail_number"]
             nodes.append(project_node("ServiceRecord", props))
 

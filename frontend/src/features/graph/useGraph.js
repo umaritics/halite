@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { graphAPI } from '../../api/client';
 import { describeLoadError } from '../../lib/errors';
 
-/** Cluster hubs or one aircraft subgraph. Pass ``enabled: false`` to skip fetching. */
+/** Large unscoped slice used only when staging still ignores asset_id (pre-deploy). */
+export const LEGACY_FLEET_FALLBACK_LIMIT = 3000;
+
+/**
+ * Prefer aircraft-scoped overview. If the API ignores asset_id (old backend),
+ * fall back to a large fleet slice so the UI can client-filter to one plane.
+ */
 export function useGraph({
   assetId = null,
   include,
@@ -28,10 +34,32 @@ export function useGraph({
         assetId: assetId || undefined,
         view: assetId ? undefined : view,
       });
+
+      const scopedOk = !assetId || graphData?.meta?.view === 'asset';
+      if (scopedOk) {
+        setData({
+          nodes: graphData?.nodes ?? [],
+          edges: graphData?.edges ?? [],
+          meta: graphData?.meta ?? {},
+        });
+        return;
+      }
+
+      // Old staging ignored asset_id and returned a random LIMIT slice — too few
+      // records per aircraft after client filtering. Pull a large fleet page instead.
+      const { data: fleetData } = await graphAPI.overview({
+        limit: LEGACY_FLEET_FALLBACK_LIMIT,
+        include,
+      });
       setData({
-        nodes: graphData?.nodes ?? [],
-        edges: graphData?.edges ?? [],
-        meta: graphData?.meta ?? {},
+        nodes: fleetData?.nodes ?? [],
+        edges: fleetData?.edges ?? [],
+        meta: {
+          ...(fleetData?.meta ?? {}),
+          view: 'fleet-fallback',
+          asset_id: assetId,
+          truncated: (fleetData?.nodes?.length ?? 0) >= LEGACY_FLEET_FALLBACK_LIMIT,
+        },
       });
     } catch (err) {
       console.error(err);

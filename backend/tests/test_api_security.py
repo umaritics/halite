@@ -115,7 +115,10 @@ class TestPublicAllowlistAndAuthGate:
             headers={"X-Halite-Api-Key": TEST_API_KEY},
         )
         assert alias_ok.status_code == 200
-        assert isinstance(alias_ok.json(), list)
+        assets_body = alias_ok.json()
+        assert isinstance(assets_body, dict)
+        assert isinstance(assets_body.get("items"), list)
+        assert "total" in assets_body
 
     def test_ops_routes_still_require_ops_token_even_with_valid_client_api_key(
         self, prod_client: TestClient

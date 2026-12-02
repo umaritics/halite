@@ -17,8 +17,9 @@ import {
 } from './graphScope';
 
 export const CLUSTER_GRAPH_LIMIT = 200;
-export const ASSET_GRAPH_LIMIT = 400;
-/** @deprecated alias — asset subgraph cap (no longer a 3000-node fleet dump). */
+/** Dense aircraft (e.g. 813SK ≈ 153 records) must fit with room for parts/systems. */
+export const ASSET_GRAPH_LIMIT = 500;
+/** @deprecated alias — asset subgraph cap (no longer the default fleet dump). */
 export const MAINT_GRAPH_LIMIT = ASSET_GRAPH_LIMIT;
 
 const GraphViewer = lazy(() =>
@@ -138,6 +139,8 @@ export default function Graph() {
   const scoped = useMemo(() => {
     const full = maintenanceGraph(activeData, showPartsSystems && !!selectedAssetId);
     if (!selectedAssetId) return full;
+    // Backend asset scope already filtered; only client-filter for legacy fleet-fallback.
+    if (activeData?.meta?.view === 'asset') return full;
     return focusAircraft(full, tail, showPartsSystems);
   }, [activeData, showPartsSystems, selectedAssetId, tail]);
 
