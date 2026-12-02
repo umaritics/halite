@@ -59,13 +59,18 @@ describe('Assets error and empty states', () => {
   });
 
   it('shows an empty state when the search matches nothing', async () => {
-    client.maintenanceAPI.assets.mockResolvedValue({
-      data: [{ id: '1', tail_number: 'N123', record_count: 5 }],
+    client.maintenanceAPI.assets.mockImplementation((params = {}) => {
+      const q = (params.q || '').toLowerCase();
+      const all = [{ id: '1', tail_number: 'N123', record_count: 5 }];
+      const items = q ? all.filter((a) => a.tail_number.toLowerCase().includes(q)) : all;
+      return Promise.resolve({
+        data: { items, total: items.length, limit: params.limit ?? 18, offset: params.offset ?? 0 },
+      });
     });
     renderAssets();
     await screen.findByText('N123');
     fireEvent.change(screen.getByLabelText('Search assets by tail number'), { target: { value: 'ZZZ' } });
-    expect(screen.getByText('No assets match your search')).toBeInTheDocument();
+    expect(await screen.findByText('No assets match your search')).toBeInTheDocument();
     expect(screen.getByLabelText('Sort assets')).toBeInTheDocument();
   });
 });

@@ -31,7 +31,11 @@ function QuickContents() {
     alive.current = true;
     const abort = new AbortController();
     sessionsAPI.assets(abort.signal)
-      .then(res => { if (!abort.signal.aborted) setAssets(res.data); })
+      .then((res) => {
+        if (abort.signal.aborted) return;
+        const rows = Array.isArray(res.data) ? res.data : (res.data?.items ?? []);
+        setAssets(rows);
+      })
       .catch(() => { if (!abort.signal.aborted) setAssetError('Aircraft options could not be loaded. Reload this page to try again.'); });
     return () => { alive.current = false; abort.abort(); };
   }, []);

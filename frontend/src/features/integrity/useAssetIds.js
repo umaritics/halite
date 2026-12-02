@@ -16,10 +16,11 @@ export default function useAssetIds() {
 
   useEffect(() => {
     let cancelled = false;
-    maintenanceAPI.assets()
+    maintenanceAPI.assets({ limit: 200, sort: 'tail' })
       .then((res) => {
         const map = {};
-        (res.data ?? []).forEach((asset) => { map[asset.tail_number] = asset.id; });
+        const rows = Array.isArray(res.data) ? res.data : (res.data?.items ?? []);
+        rows.forEach((asset) => { map[asset.tail_number] = asset.id; });
         if (!cancelled) setIdByTail(map);
         deferred.current.resolve(map);
       })

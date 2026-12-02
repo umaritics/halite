@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { MagnifyingGlassIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { Button, EmptyState, ErrorBoundary, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
+import { maintenanceAPI } from '../../api/client';
+import { unwrapAssetsPage } from '../assets/assetsPage';
 import GraphFallback from './GraphFallback';
-import GraphViewer, { GraphSidePanel } from './GraphViewer';
 import { useGraph } from './useGraph';
 import { hasWebGL } from './webgl';
 import {
@@ -10,17 +11,23 @@ import {
   MAINT_LABELS,
   TAXONOMY_EDGE_MEANING,
   TAXONOMY_LABELS,
-  aircraftOptions,
   countBy,
   focusAircraft,
   maintenanceGraph,
 } from './graphScope';
 
-// The backend default (200) returns only a slice of the maintenance graph; ask for enough to
-// hold the whole thing (about 2,200 nodes on staging) and say so if the cap is reached.
-export const MAINT_GRAPH_LIMIT = 3000;
-// Above this many edges the whole-fleet view is slow to lay out and hard to read.
-const DENSE_EDGE_COUNT = 1500;
+export const CLUSTER_GRAPH_LIMIT = 200;
+export const ASSET_GRAPH_LIMIT = 400;
+/** @deprecated alias — asset subgraph cap (no longer a 3000-node fleet dump). */
+export const MAINT_GRAPH_LIMIT = ASSET_GRAPH_LIMIT;
+
+const GraphViewer = lazy(() =>
+  import('./GraphViewer').then((mod) => ({ default: mod.default })),
+);
+const GraphSidePanel = lazy(() =>
+  import('./GraphViewer').then((mod) => ({ default: mod.GraphSidePanel })),
+);
+
 const EDGE_SWATCH = {
   ABOUT: '#E8650A',
   PRECEDED_BY: '#E8650A',
@@ -32,20 +39,92 @@ const NO_WEBGL_REASON =
   "The 3D graph needs WebGL, which this browser isn't providing. The same stored nodes and edges are listed below.";
 const VIEWER_FAILED_REASON = 'The 3D graph could not be drawn. The same stored nodes and edges are listed below.';
 
+function hubsFromAssets(assets) {
+  return {
+    nodes: assets.map((a) => ({
+      id: a.id,
+      label: 'Asset',
+      tail_number: a.tail_number,
+      make: a.make,
+      model: a.model,
+      serial_number: a.serial_number,
+      record_count: a.record_count,
+      corrections: a.corrections || 0,
+    })),
+    edges: [],
+    meta: { view: 'cluster', truncated: false },
+  };
+}
+
 export default function Graph() {
   const [showPartsSystems, setShowPartsSystems] = useState(false);
-  const { data, loading, error, refetch } = useGraph(
-    MAINT_GRAPH_LIMIT,
-    showPartsSystems ? 'parts,systems' : undefined,
-  );
   const [selectedNode, setSelectedNode] = useState(null);
   const [search, setSearch] = useState('');
   const [typeFilters, setTypeFilters] = useState(() =>
     Object.fromEntries([...MAINT_LABELS, ...TAXONOMY_LABELS].map((t) => [t, true])),
   );
-  // undefined = not chosen yet (use the busiest aircraft); '' = whole fleet.
+  // undefined = pick busiest after assets load; '' = hubs-only.
   const [chosenTail, setChosenTail] = useState(undefined);
+  const [aircraft, setAircraft] = useState([]);
+  const [assetsError, setAssetsError] = useState(null);
+  const [assetsLoading, setAssetsLoading] = useState(true);
   const webgl = useMemo(() => hasWebGL(), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAssetsLoading(true);
+    maintenanceAPI
+      .assets({ limit: 200, sort: 'count' })
+      .then((res) => {
+        if (cancelled) return;
+        const page = unwrapAssetsPage(res.data);
+        setAircraft(
+          page.items.map((a) => ({
+            tail: a.tail_number,
+            id: a.id,
+            records: a.record_count || 0,
+            corrections: a.corrections || 0,
+          })),
+        );
+        setAssetsError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setAssetsError(err?.message || 'Could not load aircraft list');
+      })
+      .finally(() => {
+        if (!cancelled) setAssetsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const tail = chosenTail === undefined ? aircraft[0]?.tail ?? '' : chosenTail;
+  const selectedAssetId = useMemo(
+    () => aircraft.find((a) => a.tail === tail)?.id ?? null,
+    [aircraft, tail],
+  );
+  const include = showPartsSystems ? 'parts,systems' : undefined;
+
+  const { data, loading, error, refetch } = useGraph({
+    assetId: selectedAssetId,
+    include: selectedAssetId ? include : undefined,
+    limit: ASSET_GRAPH_LIMIT,
+    enabled: !assetsLoading && Boolean(selectedAssetId),
+  });
+
+  // Hubs-only uses the assets page payload (no ServiceRecord dump).
+  const activeData = useMemo(() => {
+    if (selectedAssetId) return data;
+    return hubsFromAssets(
+      aircraft.map((a) => ({
+        id: a.id,
+        tail_number: a.tail,
+        record_count: a.records,
+        corrections: a.corrections,
+      })),
+    );
+  }, [selectedAssetId, data, aircraft]);
 
   const visibleLabels = useMemo(
     () => (showPartsSystems ? [...MAINT_LABELS, ...TAXONOMY_LABELS] : MAINT_LABELS),
@@ -56,35 +135,36 @@ export default function Graph() {
     [showPartsSystems],
   );
 
-  const full = useMemo(() => maintenanceGraph(data, showPartsSystems), [data, showPartsSystems]);
-  const aircraft = useMemo(() => aircraftOptions(full), [full]);
-  const tail = chosenTail === undefined ? aircraft[0]?.tail ?? '' : chosenTail;
-  const scoped = useMemo(
-    () => focusAircraft(full, tail, showPartsSystems),
-    [full, tail, showPartsSystems],
-  );
+  const scoped = useMemo(() => {
+    const full = maintenanceGraph(activeData, showPartsSystems && !!selectedAssetId);
+    if (!selectedAssetId) return full;
+    return focusAircraft(full, tail, showPartsSystems);
+  }, [activeData, showPartsSystems, selectedAssetId, tail]);
 
   const nodeCounts = useMemo(() => countBy(scoped.nodes, (n) => n.label), [scoped]);
   const edgeCounts = useMemo(() => countBy(scoped.edges, (e) => e.type), [scoped]);
   const assetIdByTail = useMemo(() => new Map(aircraft.map((a) => [a.tail, a.id])), [aircraft]);
-  const hitCap = (data.nodes?.length ?? 0) >= MAINT_GRAPH_LIMIT;
-  const dense = !tail && scoped.edges.length > DENSE_EDGE_COUNT;
-
-  const toggleType = (type) => setTypeFilters((prev) => ({ ...prev, [type]: !prev[type] }));
+  const hitCap = Boolean(activeData?.meta?.truncated);
   const selectedAssetUuid =
     selectedNode?.label === 'Asset' ? selectedNode.id : assetIdByTail.get(selectedNode?.asset_key);
+  const busy = assetsLoading || (selectedAssetId ? loading : false);
+  const loadError = assetsError || error;
+
+  useEffect(() => {
+    setSelectedNode(null);
+  }, [tail, showPartsSystems]);
 
   const failedFallback = <GraphFallback data={scoped} tail={tail} reason={VIEWER_FAILED_REASON} />;
 
   function renderMain() {
-    if (error) {
+    if (loadError) {
       return (
         <div className="p-6">
-          <ErrorCard message={error} onRetry={refetch} />
+          <ErrorCard message={loadError} onRetry={refetch} />
         </div>
       );
     }
-    if (loading && !data.nodes?.length) {
+    if (busy && !scoped.nodes?.length) {
       return <Skeleton variant="card" lines={6} className="p-6" />;
     }
     if (!scoped.nodes.length) {
@@ -101,34 +181,25 @@ export default function Graph() {
       return <GraphFallback data={scoped} tail={tail} reason={NO_WEBGL_REASON} />;
     }
     return (
-      <>
-        {dense && (
-          <p
-            id="graph-density-warning"
-            className="absolute left-4 top-4 z-20 max-w-sm rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-400"
-          >
-            {scoped.edges.length} edges is too dense to read. Pick one aircraft to see its records and
-            corrections clearly.
-          </p>
-        )}
-        <ErrorBoundary
-          resetKey={`${tail}:${showPartsSystems}`}
-          fallback={failedFallback}
-          onError={(err) => console.error('Graph render failed:', err)}
-        >
+      <ErrorBoundary
+        resetKey={`${tail}:${showPartsSystems}:${selectedAssetId || 'cluster'}`}
+        fallback={failedFallback}
+        onError={(err) => console.error('Graph render failed:', err)}
+      >
+        <Suspense fallback={<Skeleton variant="card" lines={6} className="p-6" />}>
           <GraphViewer
             data={scoped}
             searchQuery={search}
             typeFilters={typeFilters}
             onNodeSelect={setSelectedNode}
           />
-        </ErrorBoundary>
-        <GraphSidePanel
-          node={selectedNode}
-          assetUuid={selectedAssetUuid}
-          onClose={() => setSelectedNode(null)}
-        />
-      </>
+          <GraphSidePanel
+            node={selectedNode}
+            assetUuid={selectedAssetUuid}
+            onClose={() => setSelectedNode(null)}
+          />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
@@ -140,12 +211,13 @@ export default function Graph() {
           description="Stored aircraft, service records and the relationships between them"
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              {!loading && !error && (
+              {!busy && !loadError && (
                 <span
                   id="graph-scope-chip"
                   className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent"
                 >
-                  {tail ? `Aircraft ${tail}` : 'Whole fleet'}: {scoped.nodes.length} nodes · {scoped.edges.length} edges
+                  {tail ? `Aircraft ${tail}` : 'Aircraft hubs'}: {scoped.nodes.length} nodes ·{' '}
+                  {scoped.edges.length} edges
                   {hitCap ? ' (loaded cap reached — graph may be incomplete)' : ''}
                 </span>
               )}
@@ -160,7 +232,7 @@ export default function Graph() {
                 />
               </div>
               <Button variant="ghost" onClick={refetch} aria-label="Refresh graph" title="Refresh">
-                <ArrowPathIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                <ArrowPathIcon className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
               </Button>
             </div>
           }
@@ -181,7 +253,7 @@ export default function Graph() {
             }}
             className="halite-input mt-2 w-full py-2 text-sm"
           >
-            <option value="">Whole fleet (dense)</option>
+            <option value="">Aircraft hubs only</option>
             {aircraft.map((a) => (
               <option key={a.id} value={a.tail}>
                 {a.tail} · {a.records} rec{a.corrections ? ` · ${a.corrections} corr.` : ''}
@@ -197,10 +269,16 @@ export default function Graph() {
                 setShowPartsSystems(e.target.checked);
                 setSelectedNode(null);
               }}
-              className="rounded border-border-dark bg-black text-accent focus:ring-accent"
+              disabled={!selectedAssetId}
+              className="rounded border-border-dark bg-black text-accent focus:ring-accent disabled:opacity-50"
             />
             Show shared parts &amp; systems
           </label>
+          {!selectedAssetId && (
+            <p className="mt-1 font-sans text-[11px] text-secondary">
+              Pick an aircraft to load its records (and optional parts/systems).
+            </p>
+          )}
 
           <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Filter by type</h3>
           <div className="mt-3 space-y-2">
@@ -209,7 +287,7 @@ export default function Graph() {
                 <input
                   type="checkbox"
                   checked={!!typeFilters[type]}
-                  onChange={() => toggleType(type)}
+                  onChange={() => setTypeFilters((prev) => ({ ...prev, [type]: !prev[type] }))}
                   className="rounded border-border-dark bg-black text-accent focus:ring-accent"
                 />
                 {type}

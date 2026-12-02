@@ -361,9 +361,21 @@ def process_single_record(
 # ---------------------------------------------------------------------------
 
 @router.get("/assets")
-def list_assets(graph_repo=Depends(get_graph_repo)):
-    """List assets and record counts using one repository aggregation."""
-    return graph_repo.list_assets_with_counts()
+def list_assets(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    q: str | None = Query(default=None, description="Case-insensitive tail_number substring"),
+    sort: str = Query(default="tail", pattern="^(tail|count)$"),
+    graph_repo=Depends(get_graph_repo),
+):
+    """Paginated Asset list with record counts (projected fields only)."""
+    page = graph_repo.list_assets_page(limit=limit, offset=offset, q=q, sort=sort)
+    return {
+        "items": page["items"],
+        "total": page["total"],
+        "limit": page["limit"],
+        "offset": page["offset"],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -379,7 +391,7 @@ def register_asset(
     rel_store=Depends(get_rel_store),
 ):
     """Register an aircraft. 409 when the tail number is already registered. Requires supervisor or admin role."""
-    if any(str(a.get("tail_number", "")).strip().upper() == body.tail_number for a in graph_repo.list_assets_with_counts()):
+    if graph_repo.get_asset_by_tail(body.tail_number):
         raise HTTPException(status_code=409, detail=f"Aircraft {body.tail_number!r} is already registered")
     asset = graph_repo.find_or_create_asset(
         body.tail_number,

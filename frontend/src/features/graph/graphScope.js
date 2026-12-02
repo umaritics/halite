@@ -31,8 +31,8 @@ export function maintenanceGraph(data, includePartsSystems = false) {
   return { nodes, edges };
 }
 
-// Aircraft in the graph, most records first (ties by tail number). `corrections` counts the
-// stored SUPERSEDES edges whose newer record belongs to the aircraft.
+// Aircraft hubs for the selector. Prefer server-projected record_count/corrections
+// (cluster view); fall back to counting ServiceRecords when a full subgraph is loaded.
 export function aircraftOptions(graph) {
   const counts = new Map();
   const keyById = new Map();
@@ -53,8 +53,10 @@ export function aircraftOptions(graph) {
     .map((a) => ({
       tail: a.tail_number,
       id: a.id,
-      records: counts.get(a.tail_number) || 0,
-      corrections: corrections.get(a.tail_number) || 0,
+      records: Number.isFinite(a.record_count) ? a.record_count : counts.get(a.tail_number) || 0,
+      corrections: Number.isFinite(a.corrections)
+        ? a.corrections
+        : corrections.get(a.tail_number) || 0,
     }))
     .sort((x, y) => y.records - x.records || x.tail.localeCompare(y.tail));
 }

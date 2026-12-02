@@ -89,8 +89,11 @@ export default function ServiceRecords() {
 
   useEffect(() => {
     let cancelled = false;
-    maintenanceAPI.assets()
-      .then(({ data }) => { if (!cancelled) setAssets(Array.isArray(data) ? data : []); })
+    maintenanceAPI.assets({ limit: 200, sort: 'tail' })
+      .then(({ data }) => {
+        if (cancelled) return;
+        setAssets(Array.isArray(data) ? data : (data?.items ?? []));
+      })
       .catch((err) => { if (!cancelled) setAssetsError(describeLoadError(err)); });
     return () => { cancelled = true; };
   }, []);

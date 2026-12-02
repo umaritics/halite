@@ -9,14 +9,30 @@ router = APIRouter(prefix="/graph", tags=["graph"])
 
 @router.get("/overview")
 def graph_overview(
-    limit: int = Query(default=200, ge=1, le=5000),
+    limit: int = Query(
+        default=200,
+        ge=1,
+        le=1000,
+        description="Max nodes returned. Cluster/asset views stay lean; fleet is an opt-in slice.",
+    ),
     include: str | None = Query(
         default=None,
         description="Comma list: parts,systems,models (default off)",
     ),
+    asset_id: str | None = Query(
+        default=None,
+        description="Scope to one Asset UUID (preferred scalable path for the Knowledge Graph page)",
+    ),
+    view: str = Query(
+        default="cluster",
+        pattern="^(cluster|fleet)$",
+        description="cluster=Asset hubs only; fleet=projected multi-label slice (explicit)",
+    ),
     graph_repo=Depends(get_graph_repo),
 ):
-    return graph_repo.graph_overview(limit, include=include)
+    return graph_repo.graph_overview(
+        limit, include=include, asset_id=asset_id, view=view
+    )
 
 
 @router.get("/component/{component_id}")

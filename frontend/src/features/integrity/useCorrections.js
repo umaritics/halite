@@ -26,8 +26,10 @@ export default function useCorrections() {
   const generation = useRef(0);
 
   useEffect(() => {
-    maintenanceAPI.assets()
-      .then(({ data: rows }) => setAssets(rows || []))
+    maintenanceAPI.assets({ limit: 200, sort: 'tail' })
+      .then(({ data }) => {
+        setAssets(Array.isArray(data) ? data : (data?.items ?? []));
+      })
       .catch(() => {});
   }, []);
 

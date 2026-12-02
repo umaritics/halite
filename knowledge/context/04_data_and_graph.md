@@ -56,6 +56,10 @@ separate: `unscored`, `scored`, `needs_review`, `reviewed`. Review queue remains
 - List fleet records/history/corrections: maintenance routes use store-level
   filtering and deterministic pagination; corrected-by data is derived from
   incoming `SUPERSEDES` edges.
+- Assets list: `GET /api/maintenance/assets?limit&offset&q&sort` returns projected
+  rows + `total` (not a bare array).
+- Graph overview: default cluster hubs; product UI scopes with `asset_id` and
+  projected properties (`graph/projections.py`). Avoid `RETURN n` for lists.
 - Diagnostic context: Umar `asset_history_context`, `similar_symptom_records`, `build_diagnostic_context`.
 - Always bound limits on dense assets (e.g. history `limit`).
 

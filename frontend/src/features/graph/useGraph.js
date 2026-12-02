@@ -2,28 +2,44 @@ import { useCallback, useEffect, useState } from 'react';
 import { graphAPI } from '../../api/client';
 import { describeLoadError } from '../../lib/errors';
 
-// `limit` is the most nodes the backend may return. The backend default is 200, which is only a
-// slice of the maintenance graph (about 2,200 nodes), so the caller passes an explicit limit.
-export function useGraph(limit, include) {
-  const [data, setData] = useState({ nodes: [], edges: [] });
-  const [loading, setLoading] = useState(true);
+/** Cluster hubs or one aircraft subgraph. Pass ``enabled: false`` to skip fetching. */
+export function useGraph({
+  assetId = null,
+  include,
+  view = 'cluster',
+  limit = 200,
+  enabled = true,
+} = {}) {
+  const [data, setData] = useState({ nodes: [], edges: [], meta: {} });
+  const [loading, setLoading] = useState(Boolean(enabled));
   const [error, setError] = useState(null);
 
   const fetchGraph = useCallback(async () => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const { data: graphData } = include
-        ? await graphAPI.overview(limit, include)
-        : await graphAPI.overview(limit);
-      setData({ nodes: graphData?.nodes ?? [], edges: graphData?.edges ?? [] });
+      const { data: graphData } = await graphAPI.overview({
+        limit,
+        include,
+        assetId: assetId || undefined,
+        view: assetId ? undefined : view,
+      });
+      setData({
+        nodes: graphData?.nodes ?? [],
+        edges: graphData?.edges ?? [],
+        meta: graphData?.meta ?? {},
+      });
     } catch (err) {
       console.error(err);
       setError(describeLoadError(err).message);
     } finally {
       setLoading(false);
     }
-  }, [limit, include]);
+  }, [limit, include, assetId, view, enabled]);
 
   useEffect(() => {
     fetchGraph();

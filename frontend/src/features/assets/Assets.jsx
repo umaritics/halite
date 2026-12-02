@@ -1,21 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { maintenanceAPI } from '../../api/client';
 import { describeLoadError } from '../../utils/loadError';
 import { EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import RegisterAircraft from './RegisterAircraft';
+import { unwrapAssetsPage } from './assetsPage';
 
 const ASSETS_PAGE_SIZE = 18;
-
-function visibleAssets(assets, search, sort) {
-  const needle = search.toLowerCase();
-  const matches = assets.filter((a) => (a.tail_number || '').toLowerCase().includes(needle));
-  if (sort === 'count') {
-    return matches.sort((a, b) => b.record_count - a.record_count);
-  }
-  return matches.sort((a, b) => (a.tail_number || '').localeCompare(b.tail_number || ''));
-}
 
 function AssetCard({ asset }) {
   return (
@@ -37,8 +29,8 @@ function AssetCard({ asset }) {
   );
 }
 
-function AssetList({ assets, filtered, search }) {
-  if (assets.length === 0) {
+function AssetList({ items, total, search }) {
+  if (total === 0 && !search) {
     return (
       <EmptyState
         title="No assets yet"
@@ -46,7 +38,7 @@ function AssetList({ assets, filtered, search }) {
       />
     );
   }
-  if (filtered.length === 0) {
+  if (items.length === 0) {
     return (
       <EmptyState
         title="No assets match your search"
@@ -56,7 +48,7 @@ function AssetList({ assets, filtered, search }) {
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {filtered.map((asset) => (
+      {items.map((asset) => (
         <AssetCard key={asset.id} asset={asset} />
       ))}
     </div>
@@ -64,9 +56,11 @@ function AssetList({ assets, filtered, search }) {
 }
 
 export default function Assets() {
-  const [assets, setAssets] = useState([]);
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState('count'); // count or tail
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [sort, setSort] = useState('count');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -74,13 +68,31 @@ export default function Assets() {
   const { hasRole } = useAuth();
 
   useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, sort]);
+
+  useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    const offset = (page - 1) * ASSETS_PAGE_SIZE;
     maintenanceAPI
-      .assets()
+      .assets({
+        limit: ASSETS_PAGE_SIZE,
+        offset,
+        sort,
+        ...(debouncedSearch ? { q: debouncedSearch } : {}),
+      })
       .then((res) => {
-        if (!cancelled) setAssets(Array.isArray(res.data) ? res.data : []);
+        if (cancelled) return;
+        const pageData = unwrapAssetsPage(res.data);
+        setItems(pageData.items);
+        setTotal(pageData.total);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -93,18 +105,10 @@ export default function Assets() {
     return () => {
       cancelled = true;
     };
-  }, [attempt]);
+  }, [attempt, page, debouncedSearch, sort]);
 
-  const filtered = useMemo(() => visibleAssets(assets, search, sort), [assets, search, sort]);
-  useEffect(() => {
-    setPage(1);
-  }, [search, sort]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ASSETS_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / ASSETS_PAGE_SIZE) || 1);
   const safePage = Math.min(page, totalPages);
-  const paged = useMemo(
-    () => filtered.slice((safePage - 1) * ASSETS_PAGE_SIZE, safePage * ASSETS_PAGE_SIZE),
-    [filtered, safePage],
-  );
 
   let body;
   if (loading) {
@@ -124,11 +128,11 @@ export default function Assets() {
   } else {
     body = (
       <div className="space-y-5">
-        <AssetList assets={assets} filtered={paged} search={search} />
+        <AssetList items={items} total={total} search={debouncedSearch} />
         <Pagination
           page={safePage}
           pageSize={ASSETS_PAGE_SIZE}
-          total={filtered.length}
+          total={total}
           onPageChange={setPage}
           itemLabel="aircraft"
         />

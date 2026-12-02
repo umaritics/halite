@@ -1,14 +1,22 @@
 import api from '../../api/http';
 
 export const graphAPI = {
-  // `limit` is the maximum number of nodes returned; the backend default is only 200.
-  // Up to 3,000 nodes from a CPU-only staging server: allow longer than the 30 s default.
-  overview: (limit, include) => {
+  /**
+   * Lean graph overview.
+   * @param {object} [opts]
+   * @param {number} [opts.limit]
+   * @param {string} [opts.include] parts,systems,models
+   * @param {string} [opts.assetId] scope to one Asset UUID
+   * @param {'cluster'|'fleet'} [opts.view]
+   */
+  overview: (opts = {}) => {
     const params = {};
-    if (limit) params.limit = limit;
-    if (include) params.include = include;
+    if (opts.limit != null) params.limit = opts.limit;
+    if (opts.include) params.include = opts.include;
+    if (opts.assetId) params.asset_id = opts.assetId;
+    if (opts.view) params.view = opts.view;
     return api.get('/graph/overview', {
-      timeout: 120000,
+      timeout: 60000,
       ...(Object.keys(params).length ? { params } : {}),
     });
   },

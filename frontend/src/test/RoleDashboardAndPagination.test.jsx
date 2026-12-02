@@ -132,7 +132,18 @@ describe('Assets & AssetHistory pagination', () => {
       tail_number: `N${String(i + 1).padStart(3, '0')}`,
       record_count: 20 - i,
     }));
-    maintenanceAPI.assets.mockResolvedValue({ data: many });
+    maintenanceAPI.assets.mockImplementation((params = {}) => {
+      const limit = params.limit ?? 18;
+      const offset = params.offset ?? 0;
+      return Promise.resolve({
+        data: {
+          items: many.slice(offset, offset + limit),
+          total: many.length,
+          limit,
+          offset,
+        },
+      });
+    });
     render(
       <MemoryRouter>
         <Assets />

@@ -33,8 +33,8 @@ def main():
         proof['initial_health'] = health
         ingest = admin.post('/api/maintenance/ingest', json={'csv_path': fixture})
         ingest.raise_for_status()
-        assets = admin.get('/api/maintenance/assets').json()
-        # Existing maintenance response is a list, unchanged by the sessions API.
+        assets_page = admin.get('/api/maintenance/assets').json()
+        assets = assets_page['items'] if isinstance(assets_page, dict) else assets_page
         asset = next(a for a in assets if a['tail_number'] == 'N-CI-123')
         credentials = {}
         for name in ['owner', 'other']:

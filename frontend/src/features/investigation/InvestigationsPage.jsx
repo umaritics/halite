@@ -34,8 +34,10 @@ function InvestigationList({ user, status, mine }) {
   useEffect(() => {
     let active = true;
     const abort = new AbortController();
-    sessionsAPI.assets(abort.signal).then(({ data }) => { if (active) setAssets(data); })
-      .catch(() => { if (active) setAssetError(true); });
+    sessionsAPI.assets(abort.signal).then(({ data }) => {
+      if (!active) return;
+      setAssets(Array.isArray(data) ? data : (data?.items ?? []));
+    }).catch(() => { if (active) setAssetError(true); });
     return () => { active = false; abort.abort(); };
   }, []);
   useEffect(() => { clearLegacyInvestigations(); return () => { clearLegacyInvestigations(); }; }, []);

@@ -398,7 +398,10 @@ def test_a_supervisor_registers_an_aircraft(env):
     assert resp.status_code == 201
     asset = resp.json()
     assert (asset["tail_number"], asset["make"], asset["model"], asset["serial_number"]) == ("N123AB", "Airbus", "A321", "SN9")
-    assert any(a["tail_number"] == "N123AB" for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json())
+    assert any(
+        a["tail_number"] == "N123AB"
+        for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json()["items"]
+    )
     with env["app"].state.rel_store.session_scope() as db:
         events = [e for e in db.scalars(select(AuditEvent)) if e.action == "maintenance.asset.registered"]
     assert len(events) == 1 and events[0].target_type == "asset" and events[0].target_id == asset["id"]
@@ -413,13 +416,16 @@ def test_registering_a_tail_number_twice_is_a_conflict_whatever_its_case(env):
     assert _post_asset(env, "sup", tail_number="N777").status_code == 201
     again = _post_asset(env, "sup", tail_number="n777", make="Boeing")
     assert again.status_code == 409
-    assert [a["make"] for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json()
+    assert [a["make"] for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json()["items"]
             if a["tail_number"] == "N777"] == [""]
 
 
 def test_a_technician_cannot_register_an_aircraft(env):
     assert _post_asset(env, "tech", tail_number="N888").status_code == 403
-    assert not any(a["tail_number"] == "N888" for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json())
+    assert not any(
+        a["tail_number"] == "N888"
+        for a in env["tc"].get("/api/maintenance/assets", headers=env["sup"]).json()["items"]
+    )
 
 
 @pytest.mark.parametrize("body", [{"tail_number": ""}, {"tail_number": "   "}, {"tail_number": "N 12"}, {}])

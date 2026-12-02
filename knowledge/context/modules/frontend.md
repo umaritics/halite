@@ -27,6 +27,7 @@ The software-domain screens still exist in the repo but are **not reachable** (s
 | Tests | `frontend/src/test/*` (Vitest, API mocked) |
 | Runtime target | `frontend/.env.development` (staging) · override with local `.env.local` |
 | Hosted routing | root `vercel.json` — **frontend SPA only** (`frontend/dist`); API is staging via `VITE_API_URL` ([DEC-20261202-vercel-frontend-only](../../decisions/DEC-20261202-vercel-frontend-only.md)) |
+| Scalable lists / graph | Assets use server `limit/offset/q`; Knowledge Graph loads one `asset_id` subgraph + lazy WebGL ([DEC-20261202-graph-assets-scalable-pagination](../../decisions/DEC-20261202-graph-assets-scalable-pagination.md)) |
 
 ## Routes
 

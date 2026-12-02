@@ -76,7 +76,8 @@ def main():
         secrets.extend([token, refresh])
         actor = login['user']['id']
         stage('select-existing-aircraft')
-        assets = request('GET', '/maintenance/assets', token=token)
+        assets_page = request('GET', '/maintenance/assets', token=token)
+        assets = assets_page['items'] if isinstance(assets_page, dict) else assets_page
         asset = max(assets, key=lambda item: item['record_count'])
         assert asset['record_count'] > 0
         proof['asset_id'], proof['asset_tail'] = asset['id'], asset['tail_number']

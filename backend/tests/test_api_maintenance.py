@@ -110,10 +110,14 @@ class TestHealthMaintenance:
 # ---------------------------------------------------------------------------
 
 class TestAssetsEmpty:
-    def test_returns_empty_list(self, client):
+    def test_returns_empty_page(self, client):
         resp = client.get("/api/maintenance/assets")
         assert resp.status_code == 200
-        assert resp.json() == []
+        body = resp.json()
+        assert body["items"] == []
+        assert body["total"] == 0
+        assert body["limit"] == 50
+        assert body["offset"] == 0
 
     def test_unknown_asset_history_is_404(self, client):
         resp = client.get("/api/maintenance/assets/nonexistent-id/history")
@@ -180,7 +184,9 @@ class TestIngestAndQuery:
         )
         resp = c.get("/api/maintenance/assets")
         assert resp.status_code == 200
-        assets = resp.json()
+        body = resp.json()
+        assets = body["items"]
+        assert body["total"] == 1
         assert len(assets) == 1
         assert assets[0]["tail_number"] == "NSEED1"
         assert assets[0]["record_count"] == 2

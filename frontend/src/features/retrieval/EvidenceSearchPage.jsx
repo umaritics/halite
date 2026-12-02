@@ -68,7 +68,9 @@ export default function EvidenceSearchPage() {
     retrievalAPI
       .assets(controller.signal)
       .then(({ data }) => {
-        if (!controller.signal.aborted) setAssets(Array.isArray(data) ? data : []);
+        if (controller.signal.aborted) return;
+        const items = Array.isArray(data) ? data : (data?.items ?? []);
+        setAssets(items);
       })
       .catch((err) => {
         if (!controller.signal.aborted) setAssetsError(describeLoadError(err).message);

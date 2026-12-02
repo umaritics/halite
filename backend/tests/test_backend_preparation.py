@@ -95,4 +95,11 @@ def test_split_preserves_cross_mixin_calls_and_ingest_idempotency():
     assert repo.list_corrections_page()["total"] == 1
     repo.update_service_record("NEW", {"analysis_state": "reviewed"})
     assert repo.analysis_status()["reviewed"] == 1
-    assert len(repo.graph_overview()["nodes"]) == 3
+    cluster = repo.graph_overview()
+    assert cluster["meta"]["view"] == "cluster"
+    assert len(cluster["nodes"]) == 1
+    assert cluster["nodes"][0]["label"] == "Asset"
+    scoped = repo.graph_overview(asset_id=asset["id"])
+    assert scoped["meta"]["view"] == "asset"
+    assert {n["label"] for n in scoped["nodes"]} >= {"Asset", "ServiceRecord"}
+    assert len(scoped["nodes"]) == 3

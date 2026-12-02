@@ -5,7 +5,8 @@ const idPath = (id) => `/sessions/${encodeURIComponent(id)}`;
 
 // Reuse the shared authenticated instance, including single-flight JWT refresh.
 export const sessionsAPI = {
-  assets: (signal) => api.get('/maintenance/assets', readOptions(signal)),
+  assets: (signal) =>
+    api.get('/maintenance/assets', { ...readOptions(signal), params: { limit: 200, sort: 'tail' } }),
   list: (params = {}, signal) => api.get('/sessions', { params, ...readOptions(signal) }),
   get: (id, signal) => api.get(idPath(id), readOptions(signal)),
   create: (payload) => api.post('/sessions', payload, { timeout: 15000 }),

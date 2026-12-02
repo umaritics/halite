@@ -179,20 +179,68 @@ class MemoryGraphStore(RetrievalMixin, IntegrityMixin, LegacyMixin):
         """Count ServiceRecord nodes without materializing record dictionaries."""
         return sum(1 for node in self.nodes.values() if node.get("label") == "ServiceRecord")
 
-    def list_assets_with_counts(self) -> list[dict]:
-        """Return assets and record counts with one pass over ABOUT edges."""
+    def list_assets_with_counts(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        q: str | None = None,
+        sort: str = "tail",
+    ) -> list[dict]:
+        """Return assets and record counts (optional page slice)."""
+        return self.list_assets_page(limit=limit, offset=offset, q=q, sort=sort)["items"]
+
+    def list_assets_page(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        q: str | None = None,
+        sort: str = "tail",
+    ) -> dict:
+        """Paginated projected assets list for the memory store."""
+        from graph.projections import project_props
+
         assets = self._find_nodes("Asset")
         counts = {asset["id"]: 0 for asset in assets}
         for edge in self.edges:
             if edge["type"] == "ABOUT" and edge["target"] in counts:
                 counts[edge["target"]] += 1
 
-        result = [
-            {**asset, "record_count": counts[asset["id"]]}
-            for asset in assets
-        ]
-        result.sort(key=lambda asset: asset.get("tail_number", ""))
-        return result
+        needle = (q or "").strip().lower()
+        rows = []
+        for asset in assets:
+            if needle and needle not in str(asset.get("tail_number", "")).lower():
+                continue
+            item = project_props("Asset", asset)
+            item["record_count"] = counts[asset["id"]]
+            rows.append(item)
+
+        if sort == "count":
+            rows.sort(
+                key=lambda a: (-int(a.get("record_count") or 0), a.get("tail_number", ""))
+            )
+        else:
+            rows.sort(key=lambda a: a.get("tail_number", ""))
+
+        total = len(rows)
+        start = max(0, int(offset))
+        if limit is None:
+            items = rows[start:]
+        else:
+            items = rows[start : start + max(1, int(limit))]
+        return {"items": items, "total": total, "limit": limit, "offset": start}
+
+    def get_asset_by_tail(self, tail_number: str) -> dict | None:
+        from graph.projections import project_props
+
+        tail = (tail_number or "").strip().upper()
+        if not tail:
+            return None
+        for asset in self._find_nodes("Asset"):
+            if str(asset.get("tail_number", "")).strip().upper() == tail:
+                return project_props("Asset", asset)
+        return None
 
     def list_asset_history(self, asset_id: str, limit: int = 50) -> list[dict]:
         """Return ServiceRecords linked to asset_id, ascending by occurred_at."""

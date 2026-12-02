@@ -150,10 +150,11 @@ def main() -> None:
     require(health["maintenance_record_count"] >= 3, health)
     proof["loaded_health"] = health
 
-    status, assets = api("GET", "/api/maintenance/assets")
+    status, assets_page = api("GET", "/api/maintenance/assets")
     require(status == 200, f"assets returned HTTP {status}")
+    assets = assets_page["items"] if isinstance(assets_page, dict) else assets_page
     asset = next((item for item in assets if item.get("tail_number") == "N-CI-123"), None)
-    require(asset is not None, assets)
+    require(asset is not None, assets_page)
     require(asset["record_count"] == 3, asset)
     proof["asset"] = asset
 

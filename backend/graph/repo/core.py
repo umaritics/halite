@@ -153,22 +153,107 @@ class GraphRepository(RetrievalMixin, IntegrityMixin, LegacyMixin):
         )
         return int(rows[0]["record_count"]) if rows else 0
 
-    def list_assets_with_counts(self) -> list[dict]:
-        """Return every Asset with its ServiceRecord count in one graph query."""
+    def list_assets_with_counts(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        q: str | None = None,
+        sort: str = "tail",
+    ) -> list[dict]:
+        """Return Asset rows with ServiceRecord counts (projected; optional page slice)."""
+        page = self.list_assets_page(limit=limit, offset=offset, q=q, sort=sort)
+        return page["items"]
+
+    def list_assets_page(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+        q: str | None = None,
+        sort: str = "tail",
+    ) -> dict:
+        """Paginated assets list with total count. Projection omits unused Asset fields."""
+        from graph.projections import project_props
+
         if self.is_memory:
-            return self.store.list_assets_with_counts()
+            return self.store.list_assets_page(limit=limit, offset=offset, q=q, sort=sort)
+
+        needle = (q or "").strip()
+        order = (
+            "record_count DESC, a.tail_number ASC"
+            if sort == "count"
+            else "a.tail_number ASC"
+        )
+        where = ""
+        params: dict = {"offset": max(0, int(offset))}
+        if needle:
+            where = "WHERE toLower(coalesce(a.tail_number, '')) CONTAINS toLower($q)"
+            params["q"] = needle
+
+        total_rows = self.store.run_query(
+            f"""
+            MATCH (a:Asset)
+            {where}
+            RETURN count(a) AS total
+            """,
+            params,
+        )
+        total = int(total_rows[0]["total"]) if total_rows else 0
+
+        limit_clause = ""
+        if limit is not None:
+            params["limit"] = max(1, int(limit))
+            limit_clause = "LIMIT $limit"
+
+        rows = self.store.run_query(
+            f"""
+            MATCH (a:Asset)
+            {where}
+            OPTIONAL MATCH (sr:ServiceRecord)-[:ABOUT]->(a)
+            WITH a, count(sr) AS record_count
+            RETURN a{{.id, .tail_number, .make, .model, .serial_number, .created_at, .updated_at}} AS props,
+                   record_count
+            ORDER BY {order}
+            SKIP $offset
+            {limit_clause}
+            """,
+            params,
+        )
+        items = []
+        for row in rows:
+            props = dict(row["props"] or {})
+            item = project_props("Asset", props)
+            item["record_count"] = int(row["record_count"])
+            items.append(item)
+        return {
+            "items": items,
+            "total": total,
+            "limit": limit,
+            "offset": int(params["offset"]),
+        }
+
+    def get_asset_by_tail(self, tail_number: str) -> dict | None:
+        """Lookup one Asset by tail (case-insensitive)."""
+        from graph.projections import project_props
+
+        tail = (tail_number or "").strip().upper()
+        if not tail:
+            return None
+        if self.is_memory:
+            return self.store.get_asset_by_tail(tail)
         rows = self.store.run_query(
             """
             MATCH (a:Asset)
-            OPTIONAL MATCH (sr:ServiceRecord)-[:ABOUT]->(a)
-            RETURN a, count(sr) AS record_count
-            ORDER BY a.tail_number
-            """
+            WHERE toUpper(trim(coalesce(a.tail_number, ''))) = $tail
+            RETURN a{.id, .tail_number, .make, .model, .serial_number} AS props
+            LIMIT 1
+            """,
+            {"tail": tail},
         )
-        return [
-            {**dict(row["a"]), "record_count": int(row["record_count"])}
-            for row in rows
-        ]
+        if not rows:
+            return None
+        return project_props("Asset", rows[0]["props"])
 
     def list_asset_history(self, asset_id: str, limit: int = 50) -> list[dict]:
         """Return ServiceRecords for an asset ordered ascending by occurred_at."""
