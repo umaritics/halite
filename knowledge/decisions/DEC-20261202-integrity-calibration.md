@@ -71,6 +71,22 @@ The numbers come later, from step N6, when the `phi4-mini` predictions on 2023 a
 - Whether the model label stays after the ablation.
 - Whether and when staging switches to the policy, and the staging re-triage itself.
 
+## Results (N6, 2 December 2026)
+
+Fit on 2023 M2 v1 (the fit year), selected on 2024 M2 v1 (the select year). **Not a test result.** Source files in
+`backend/integrity/bench/results/`: `integrity-logreg-v1.json`, `calibration_2024_M2.json`, `ablation_2024_M2.json`,
+`policy_2024_M2.json`. Intervals are 95% bootstrap, clustered by new report. Full tables are in the evidence log, section 6.3.
+
+- **Fitted confidence against hand-weighted, rank 1 only:** calibration error 4.7% against 30.8%; Brier 0.035 against
+  0.364; log loss 0.147 against 1.409.
+- **Ablation:** adding the model label to the text features does not beat features alone beyond noise (log loss −0.009
+  [−0.020, +0.002]). The model label alone is poorly calibrated (log loss 0.503). Whether it stays is Shahmeer's decision.
+- **Policy at the proposed limits (`alpha` 0.02, `beta` 0.05, both proposals):**
+  - no threshold keeps the wrong-link share within alpha, so nothing is auto-accepted;
+  - `t_low` 0.67 dismisses 912 pairs, 4.9% of them true corrections;
+  - review load 29%, against 15% for the old system.
+- **Engine not changed.** Staging's decisions are the same as before this change. Switching is Shahmeer's decision.
+
 ## Consequences
 
 - With few auto-accepted pairs the Clopper-Pearson bound is wide; the result file says so.
