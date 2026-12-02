@@ -75,7 +75,7 @@ The numbers come later, from step N6, when the `phi4-mini` predictions on 2023 a
 
 Fit on 2023 M2 v1 (the fit year), selected on 2024 M2 v1 (the select year). **Not a test result.** Source files in
 `backend/integrity/bench/results/`: `integrity-logreg-v1.json`, `calibration_2024_M2.json`, `ablation_2024_M2.json`,
-`policy_2024_M2.json`. Intervals are 95% bootstrap, clustered by new report. Full tables are in the evidence log, section 6.3.
+`policy_2024_M2.json`. Intervals are 95% bootstrap, clustered by new report. Full tables are in the evidence log, section 6.2.
 
 - **Fitted confidence against hand-weighted, rank 1 only:** calibration error 4.7% against 30.8%; Brier 0.035 against
   0.364; log loss 0.147 against 1.409.
@@ -84,7 +84,9 @@ Fit on 2023 M2 v1 (the fit year), selected on 2024 M2 v1 (the select year). **No
 - **Policy at the proposed limits (`alpha` 0.02, `beta` 0.05, both proposals):**
   - no threshold keeps the wrong-link share within alpha, so nothing is auto-accepted;
   - `t_low` 0.67 dismisses 912 pairs, 4.9% of them true corrections;
-  - review load 29%, against 15% for the old system.
+  - review load 29%, against 15% for the old system;
+  - the 7 highest-scoring "wrong" links (p ≥ 0.95) are all presumed negatives, none in the 50-row hand check. They may
+    be real unannounced corrections (label noise); reading them decides whether the 2% floor is real.
 - **Engine not changed.** Staging's decisions are the same as before this change. Switching is Shahmeer's decision.
 
 ## Consequences
