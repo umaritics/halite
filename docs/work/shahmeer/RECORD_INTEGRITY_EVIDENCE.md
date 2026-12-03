@@ -235,6 +235,8 @@ Counts by kind (from the same file):
      1.8% against 72.3%.
    - The rule's thresholds were chosen on 2023 and 2024 (section 5.2), so this is a select-year comparison.
      2025 decides it.
+   - This holds under masking M2. Under M1, which leaves wording that gives the label away, the pipeline's recall is
+     higher than the rule's (section 6.7).
 5. **So the answer on 2024 is that a 3.8B model's label does not beat simple text rules on this operator's
    corrections.** This is a valid answer to the research question (guide section 4.6). Whether the label still adds
    anything as one feature among others is what the ablation in WP-A3 measures, once the 2023 run exists.
@@ -555,12 +557,90 @@ Limits:
 - 2025 has fewer pairs than 2024 (520 against 1,291);
 - the prompt `v2-unannounced` result on 2025 is secondary (above).
 
-### 6.7 What is still missing
+### 6.7 Masking M1 against M2 (2024, prompt v1)
+
+Source: `backend/integrity/bench/results/classify_2024_M1_phi4-mini_v1.json`, read against `classify_2024_M2_phi4-mini_v1.json`
+(section 6.1). The rule numbers come from `baselines_2024_M1.json` and `baselines_2024_M2.json`.
+
+How the M1 run was done:
+- finished on 3 December 2026 at 01:20 UTC;
+- clean `main` commit `e382fca`, the same commit as the M2 run;
+- the same 1,291 pairs (pair IDs checked identical): 396 positives, 499 hard negatives, 396 presumed negatives;
+- no errors and no parse failures;
+- paused for the 2025 run and then resumed from its saved predictions.
+
+The difference between the two:
+- **M1** removes the citation only.
+- **M2** also removes the "supplemental report will be submitted" wording and the OPEN and CLOSED markers. These tell
+  the reader where a report is in its life, so they can give the label away (`backend/integrity/bench/masking.py`).
+
+The intervals are 95% bootstrap intervals clustered by new report. **This is the select year, not a test result.**
+
+| System | M2 precision | M1 precision | M2 recall | M1 recall | M2 false-link rate | M1 false-link rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `systems.model` (the label alone, every pair) | 33.8% [31.6, 35.8] | 36.6% [34.7, 38.6] | 83.3% [79.6, 86.8] | 98.2% [96.8, 99.3] | 72.3% [69.1, 75.5] | 75.2% [72.3, 78.2] |
+| `systems.cascade_as_deployed` | 55.0% [51.4, 58.6] | 58.6% [55.2, 62.0] | 82.8% [78.9, 86.4] | 97.7% [96.1, 99.0] | 29.9% [26.5, 33.2] | 30.5% [27.1, 33.8] |
+| `systems.deployed_end_to_end` | 65.4% [61.0, 69.5] | 69.3% [65.2, 73.1] | 75.8% [71.6, 80.0] | 90.2% [87.3, 93.0] | 17.8% [15.1, 20.3] | 17.7% [15.2, 20.4] |
+| Rule `same_date_containment_0.95_new_longer`, top candidate only | 96.2% [93.9, 97.9] | 96.2% [93.8, 98.0] | 88.9% [85.8, 92.0] | 82.1% [78.1, 86.0] | 1.6% [0.8, 2.5] | 1.5% [0.8, 2.3] |
+| The same rule, every pair | 95.9% [93.8, 97.7] | 95.6% [93.3, 97.5] | 94.9% [92.6, 96.9] | 88.1% [84.8, 91.1] | 1.8% [1.0, 2.8] | 1.8% [1.0, 2.7] |
+
+The old system as staging runs it (`handweighted_v0.as_deployed`):
+
+| Outcome | M2 | M1 |
+| --- | --- | --- |
+| True corrections linked automatically | 56.6% [51.9, 61.2] | 68.7% [64.1, 73.5] |
+| True corrections dismissed | 23.7% [19.7, 27.9] | 9.6% [6.7, 12.4] |
+| False-link rate | 6.6% [5.0, 8.3] | 6.3% [4.8, 7.9] |
+| Wrong among its automatic links | 20.8% [16.3, 25.6] | 17.1% [13.3, 21.4] |
+
+Counts for the deployed pipeline:
+- M2: 300 corrections found, 96 missed, 159 false links.
+- M1: 357 corrections found, 39 missed, 158 false links.
+
+**What it says, in plain words:**
+
+1. **The wording M2 hides helps the model find corrections, and changes nothing else.**
+   - With that wording left in, the pipeline finds 57 more of the 396 corrections: recall goes from 75.8% to 90.2%,
+     and the intervals do not overlap.
+   - Its false links stay the same: 159 against 158, a false-link rate of 17.8% against 17.7%.
+   - A cue that raises "yes" on true corrections only is what label leakage looks like. So M1 overstates what the
+     model can do on a correction that nobody announced. This is why M2 is the headline masking and why the 2025
+     protocol fixed M2.
+2. **The rule moves the other way.** Its recall falls from 88.9% to 82.1% (top candidate only) under M1, and its
+   precision does not change.
+   - A local check of the bench files explains it. The bench files are not committed because they hold FAA text.
+   - The corrections the rule loses fail mainly on its "new text at least 20 characters longer" test. The wording M1
+     leaves in makes the earlier report longer.
+   - So this is an artefact of the masking, not something the rule gets wrong about the reports.
+3. **Under M1 one cell of the 2024 comparison flips: recall.**
+   - Under M1 the pipeline's recall of 90.2% [87.3, 93.0] is above the rule's 82.1% [78.1, 86.0], and the intervals
+     do not overlap.
+   - The rule still wins clearly on the measures that decide whether a link can be trusted. Its precision is 96.2%
+     against 69.3%, and its false-link rate is 1.5% against 17.7%.
+   - The conclusion in section 6.1, "the rule beats the model on every measure", holds under M2 only. Under M1 the
+     honest version is that the model finds more corrections and links about one in six negatives, and the rule finds
+     fewer but is almost never wrong.
+4. **The old system also gains under M1.** It dismisses 9.6% of true corrections instead of 23.7%. The hand-weighted
+   score uses the model's label, so the same leakage reaches it.
+
+For the panel: if someone asks whether M2 removes too much and handicaps the model, this table is the answer. Removing
+the extra wording costs the model recall and changes none of its false links. That pattern is what you expect from a
+cue that gives the answer away, not from losing real evidence. A real unannounced correction does not say that a
+supplemental report will follow.
+
+Limits:
+- this is 2024 only;
+- the explanation of the rule's drop comes from a local check, not a committed file.
+
+### 6.8 What is still missing
 
 The file each will produce:
 
 | Comparison | Needs | File |
 | --- | --- | --- |
+| Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
+
+--- | --- | --- |
 | Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
 | Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
 
@@ -606,7 +686,8 @@ AI raters (section 6.4). What still needs him:
 5. The bar: the best rule against the old system and the model on the same pairs (sections 5.2 and 6), then the fitted
    confidence and the queue cut from 494 (pending).
 
-Questions to expect: why a masked announced correction stands in for an unannounced one; why one operator; how noisy the
+Questions to expect: why a masked announced correction stands in for an unannounced one; why masking M2 and not M1
+(section 6.7); why one operator; how noisy the
 presumed negatives are; why the rule thresholds were chosen on 2023 and 2024 and not 2025.
 
 ---

@@ -128,6 +128,9 @@ At the frozen primary operating point (`alpha` 0.03), on 2025 [6.6]:
 
 - **One operator.** Every announcement in 2023 to 2025 comes from operator AALA.
 - **Masked announced corrections stand in for unannounced ones.** They may differ in ways masking cannot remove.
+- **The result depends on how much is masked.** On 2024, the lighter masking M1 leaves wording that gives the label
+  away. Under M1 the model's recall rises above the rule's (90.2% against 82.1%), with the same false links. The
+  pre-registered M2 removes that wording (evidence log section 6.7).
 - **Presumed negatives are presumed.** Noise is about 2 to 4%, concentrated where the model is most confident, and the
   labels were checked by AI raters.
 - **The wrong-link bound rests on 75 automatic links.**

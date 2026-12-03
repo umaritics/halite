@@ -156,3 +156,13 @@ def test_no_hand_typed_floats_in_the_module():
     tree = ast.parse(Path(figures.__file__).read_text())
     floats = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
     assert all(v in (0.0, 1.0) for v in floats), floats
+
+
+def test_a_comparison_across_maskings_names_both_in_the_subtitle(made):
+    out, done = made
+    assert "masking_m1_m2_2024" in done["made"]
+    md = (out / "masking_m1_m2_2024.md").read_text()
+    assert "masking M2 and M1" in md
+    assert "masking M2 ·" not in md
+    # A comparison within one masking keeps the single name.
+    assert "masking M2 ·" in (out / "prompt_v1_v2_2024.md").read_text()
