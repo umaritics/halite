@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import CopilotMarkdown from '../../components/CopilotMarkdown';
 import { Badge } from '../../components/ui';
@@ -62,7 +62,8 @@ export function DecisionBadge({ response }) {
   );
 }
 
-export function BeliefBars({ beliefs, previousBeliefs }) {
+export const BeliefBars = memo(BeliefBarsImpl);
+function BeliefBarsImpl({ beliefs, previousBeliefs }) {
   const [expanded, setExpanded] = useState(false);
   const [hoveredName, setHoveredName] = useState(null);
 
@@ -438,7 +439,8 @@ const LEVEL_TEXT = {
   unrated: 'text-secondary',
 };
 
-export function GroundedReply({ reply, grounding, onCitationFocus, onSentenceFocus }) {
+export const GroundedReply = memo(GroundedReplyImpl);
+function GroundedReplyImpl({ reply, grounding, onCitationFocus, onSentenceFocus }) {
   if (!grounding?.sentences?.length) {
     return (
       <div className="space-y-2 text-sm leading-relaxed text-primary">

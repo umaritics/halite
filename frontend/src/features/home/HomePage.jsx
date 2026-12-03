@@ -19,6 +19,14 @@ import { evaluationAPI } from '../evaluation/api';
 import { integrityAPI } from '../integrity/api';
 import { sessionsAPI } from '../investigation/api';
 import {
+  clearQueryCache,
+  deleteCached,
+  getCached,
+  invalidateScopePrefix,
+  setCached,
+  userScopeKey,
+} from '../investigation/queryCache';
+import {
   DashboardMotionStyles,
   DecisionResearchSpotlight,
   FleetTelemetrySection,
@@ -216,39 +224,66 @@ function safeCall(fn, ...args) {
   }
 }
 
+const SUMMARY_TTL_MS = 60_000;
+const STATIC_TTL_MS = 300_000;
+
 function HomeContents({ user }) {
   const role = ROLE_META[user?.role] ? user.role : 'technician';
   const meta = ROLE_META[role];
   const isSupervisorOrAdmin = role === 'supervisor' || role === 'admin';
+  const scope = userScopeKey(user);
 
-  const [widgets, setWidgets] = useState([]);
-  const [recent, setRecent] = useState([]);
-  const [teamOpen, setTeamOpen] = useState([]);
-  const [evalSummary, setEvalSummary] = useState(null);
-  const [evalOverview, setEvalOverview] = useState(null);
-  const [publication, setPublication] = useState(null);
+  const initialWidgets = getCached(scope, 'home:summary', SUMMARY_TTL_MS);
+  const initialRecent = getCached(scope, 'home:recent', SUMMARY_TTL_MS);
+  const initialTeamOpen = isSupervisorOrAdmin
+    ? getCached(scope, 'home:teamOpen', SUMMARY_TTL_MS)
+    : { hit: false, value: undefined };
+  const initialEvalSummary = isSupervisorOrAdmin
+    ? getCached(scope, 'home:evalSummary', STATIC_TTL_MS)
+    : { hit: false, value: undefined };
+  const initialEvalOverview = getCached(scope, 'home:evalOverview', STATIC_TTL_MS);
+  const initialPublication = getCached(scope, 'home:experimentsSummary', STATIC_TTL_MS);
+  const initialHealth = role === 'admin'
+    ? getCached(scope, 'home:health', SUMMARY_TTL_MS)
+    : { hit: false, value: undefined };
+
+  const [widgets, setWidgets] = useState(() => (initialWidgets.hit ? initialWidgets.value : []));
+  const [recent, setRecent] = useState(() => (initialRecent.hit ? initialRecent.value : []));
+  const [teamOpen, setTeamOpen] = useState(() => (initialTeamOpen.hit ? initialTeamOpen.value : []));
+  const [evalSummary, setEvalSummary] = useState(() => (initialEvalSummary.hit ? initialEvalSummary.value : null));
+  const [evalOverview, setEvalOverview] = useState(() => (initialEvalOverview.hit ? initialEvalOverview.value : null));
+  const [publication, setPublication] = useState(() => (initialPublication.hit ? initialPublication.value : null));
   const [insights, setInsights] = useState(null);
-  const [health, setHealth] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [health, setHealth] = useState(() => (initialHealth.hit ? initialHealth.value : null));
+  const [loading, setLoading] = useState(!initialWidgets.hit);
   const [allFailed, setAllFailed] = useState(false);
   const [recentFailed, setRecentFailed] = useState(false);
-  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentLoading, setRecentLoading] = useState(!initialRecent.hit);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const abort = new AbortController();
-    setLoading(true);
+    const isExplicitReload = reload > 0;
+    if (isExplicitReload) {
+      invalidateScopePrefix(scope, 'home:');
+      setLoading(true);
+      setRecentLoading(true);
+      setWidgets([]);
+      setRecent([]);
+      setTeamOpen([]);
+      setEvalSummary(null);
+      setEvalOverview(null);
+      setPublication(null);
+      setHealth(null);
+    } else {
+      const warmWidgets = getCached(scope, 'home:summary', SUMMARY_TTL_MS);
+      const warmRecent = getCached(scope, 'home:recent', SUMMARY_TTL_MS);
+      setLoading(!warmWidgets.hit);
+      setRecentLoading(!warmRecent.hit);
+    }
     setAllFailed(false);
     setRecentFailed(false);
-    setRecentLoading(true);
-    setWidgets([]);
-    setRecent([]);
-    setTeamOpen([]);
-    setEvalSummary(null);
-    setEvalOverview(null);
-    setPublication(null);
     setInsights(null);
-    setHealth(null);
 
     Promise.allSettled(
       SUMMARY_PATHS.map((path) => api.get(path, { signal: abort.signal, timeout: 15000 })),
@@ -260,6 +295,8 @@ function HomeContents({ user }) {
           .map((result) => result.value.data);
         setWidgets(good);
         setAllFailed(good.length === 0);
+        if (good.length > 0) setCached(scope, 'home:summary', good);
+        else deleteCached(scope, 'home:summary');
       })
       .finally(() => {
         if (!abort.signal.aborted) setLoading(false);
@@ -269,10 +306,19 @@ function HomeContents({ user }) {
     if (recentReq) {
       recentReq
         .then((res) => {
-          if (!abort.signal.aborted && res?.data) setRecent(res.data.items || []);
+          if (abort.signal.aborted) return;
+          if (res?.data) {
+            const items = res.data.items || [];
+            setRecent(items);
+            setCached(scope, 'home:recent', items);
+          }
         })
         .catch(() => {
-          if (!abort.signal.aborted) setRecentFailed(true);
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:recent');
+            setRecent([]);
+            setRecentFailed(true);
+          }
         })
         .finally(() => {
           if (!abort.signal.aborted) setRecentLoading(false);
@@ -284,39 +330,89 @@ function HomeContents({ user }) {
     if (isSupervisorOrAdmin) {
       safeCall(sessionsAPI?.list, { status: 'open', mine: false, limit: 6 }, abort.signal)
         ?.then((res) => {
-          if (!abort.signal.aborted && res?.data?.items) setTeamOpen(res.data.items);
+          if (abort.signal.aborted) return;
+          if (res?.data?.items) {
+            setTeamOpen(res.data.items);
+            setCached(scope, 'home:teamOpen', res.data.items);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:teamOpen');
+            setTeamOpen([]);
+          }
+        });
 
       safeCall(evaluationAPI?.summary, abort.signal)
         ?.then((res) => {
-          if (!abort.signal.aborted && res?.data) setEvalSummary(res.data);
+          if (abort.signal.aborted) return;
+          if (res?.data) {
+            setEvalSummary(res.data);
+            setCached(scope, 'home:evalSummary', res.data);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:evalSummary');
+            setEvalSummary(null);
+          }
+        });
     }
 
     if (Object.prototype.hasOwnProperty.call(evaluationAPI || {}, 'overview')) {
       safeCall(evaluationAPI?.overview, abort.signal)
         ?.then((res) => {
-          if (!abort.signal.aborted && res?.data?.suite_b_test) setEvalOverview(res.data);
+          if (abort.signal.aborted) return;
+          if (res?.data?.suite_b_test) {
+            setEvalOverview(res.data);
+            setCached(scope, 'home:evalOverview', res.data);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:evalOverview');
+            setEvalOverview(null);
+          }
+        });
     }
 
-    if (Object.prototype.hasOwnProperty.call(sessionsAPI || {}, 'experiments')) {
-      safeCall(sessionsAPI?.experiments, abort.signal)
+    const expFn = Object.prototype.hasOwnProperty.call(sessionsAPI || {}, 'experimentsSummary')
+      ? sessionsAPI.experimentsSummary
+      : Object.prototype.hasOwnProperty.call(sessionsAPI || {}, 'experiments')
+        ? sessionsAPI.experiments
+        : null;
+    if (expFn) {
+      safeCall(expFn, abort.signal)
         ?.then((res) => {
-          if (!abort.signal.aborted && res?.data?.state === 'available') setPublication(res.data);
+          if (abort.signal.aborted) return;
+          if (res?.data?.state === 'available') {
+            setPublication(res.data);
+            setCached(scope, 'home:experimentsSummary', res.data);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:experimentsSummary');
+            setPublication(null);
+          }
+        });
     }
 
     if (role === 'admin') {
       safeCall(healthAPI?.check)
         ?.then((res) => {
-          if (!abort.signal.aborted && res?.data) setHealth(res.data);
+          if (abort.signal.aborted) return;
+          if (res?.data) {
+            setHealth(res.data);
+            setCached(scope, 'home:health', res.data);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) {
+            deleteCached(scope, 'home:health');
+            setHealth(null);
+          }
+        });
     }
 
     if (Object.prototype.hasOwnProperty.call(integrityAPI || {}, 'insights')) {
@@ -328,7 +424,7 @@ function HomeContents({ user }) {
     }
 
     return () => abort.abort();
-  }, [isSupervisorOrAdmin, reload, role]);
+  }, [isSupervisorOrAdmin, reload, role, scope]);
 
   const orderedWidgets = useMemo(
     () => orderWidgets(widgets, meta.widgetOrder),
@@ -680,6 +776,9 @@ function HomeContents({ user }) {
 
 export default function HomePage() {
   const { user } = useAuth();
+  useEffect(() => {
+    if (!user) clearQueryCache();
+  }, [user]);
   if (!user) return <p className="p-6 text-primary">Sign in to open the maintenance workspace.</p>;
   return <HomeContents key={`${user.id}:${user.organization_id}:${user.role}`} user={user} />;
 }

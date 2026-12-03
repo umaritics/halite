@@ -20,6 +20,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 import tempfile
 import uuid
@@ -96,6 +97,12 @@ class CopilotTurnRequest(BaseModel):
 # Cache helpers (reuse pattern from conflict_engine.py)
 # ---------------------------------------------------------------------------
 
+MAX_DIAG_CACHE_ENTRIES = 256
+_DIAG_CACHE_LOCK = threading.Lock()
+_DIAG_CACHE_MEM: dict[str, dict] = {}
+_DIAG_CACHE_STAT: dict[str, tuple[int, int]] = {}
+
+
 def _cache_path() -> Path:
     from config import settings
     return Path(settings.MAINT_DATA_DIR) / "diag_cache" / "cache.json"
@@ -112,24 +119,47 @@ def _cache_key(asset_id: str, symptom: str, model: str, *, record_count: int = 0
 
 def _load_cache() -> dict:
     p = _cache_path()
-    if p.exists():
-        try:
-            with open(p, encoding="utf-8") as f:
-                payload = json.load(f)
-                return payload if isinstance(payload, dict) else {}
-        except Exception:
-            pass
+    key = str(p)
+    try:
+        st = p.stat()
+    except OSError:
+        return {}
+    sig = (st.st_mtime_ns, st.st_size)
+    with _DIAG_CACHE_LOCK:
+        if _DIAG_CACHE_STAT.get(key) == sig and key in _DIAG_CACHE_MEM:
+            return dict(_DIAG_CACHE_MEM[key])
+    try:
+        with open(p, encoding="utf-8") as f:
+            payload = json.load(f)
+            if isinstance(payload, dict):
+                with _DIAG_CACHE_LOCK:
+                    _DIAG_CACHE_MEM[key] = payload
+                    _DIAG_CACHE_STAT[key] = sig
+                return dict(payload)
+    except Exception:
+        pass
     return {}
 
 
 def _save_cache(cache: dict) -> None:
     p = _cache_path()
+    key = str(p)
+    trimmed = dict(cache)
+    while len(trimmed) > MAX_DIAG_CACHE_ENTRIES:
+        trimmed.pop(next(iter(trimmed)))
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=p.parent, delete=False) as f:
-            temporary = Path(f.name)
-            json.dump(cache, f, indent=2)
-        temporary.replace(p)
+        with _DIAG_CACHE_LOCK:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=p.parent, delete=False) as f:
+                temporary = Path(f.name)
+                json.dump(trimmed, f, separators=(",", ":"))
+            temporary.replace(p)
+            try:
+                st = p.stat()
+                _DIAG_CACHE_MEM[key] = trimmed
+                _DIAG_CACHE_STAT[key] = (st.st_mtime_ns, st.st_size)
+            except OSError:
+                pass
     except OSError as exc:
         logger.warning("Diagnostic cache unavailable; continuing without persistence: %s", exc)
 
@@ -465,11 +495,35 @@ def diagnose(
     allowed_ids.update(rid for item in ranked[:5] for rid in item.get('evidence_record_ids', [])[:3])
     citation_result = validate_citations(explanation_text, graph_repo, allowed_ids=allowed_ids)
 
-    # 8. Collect evidence records
+    # 8. Collect evidence & rare-case records (reuse already-fetched context records before batch lookup)
     all_cited_ids = citation_result["valid"]
+    rare_case_ids = llm_json.get("rare_cases", [])
+    if not isinstance(rare_case_ids, list):
+        rare_case_ids = []
+    known_records = {
+        str(rec["record_id"]): rec
+        for rec in [*context.get("asset_history", []), *context.get("fleet_matches", [])]
+        if rec.get("record_id")
+    }
+    wanted_ids = list(dict.fromkeys([
+        *all_cited_ids[:10],
+        *(rid for rid in rare_case_ids if rid in allowed_ids),
+    ]))
+    missing_ids = [rid for rid in wanted_ids if rid not in known_records]
+    if missing_ids:
+        if hasattr(graph_repo, "get_service_records_by_ids"):
+            for rec in graph_repo.get_service_records_by_ids(missing_ids):
+                if rec and rec.get("record_id"):
+                    known_records[str(rec["record_id"])] = rec
+        else:
+            for rid in missing_ids:
+                rec = graph_repo.get_service_record(rid)
+                if rec:
+                    known_records[str(rid)] = rec
+
     evidence = []
     for rid in all_cited_ids[:10]:
-        rec = graph_repo.get_service_record(rid)
+        rec = known_records.get(rid)
         if rec:
             evidence.append({
                 "record_id":    rid,
@@ -481,14 +535,11 @@ def diagnose(
             })
 
     # 9. Rare cases
-    rare_case_ids = llm_json.get("rare_cases", [])
-    if not isinstance(rare_case_ids, list):
-        rare_case_ids = []
     rare_cases = []
     for rid in rare_case_ids:
         if rid not in allowed_ids:
             continue
-        rec = graph_repo.get_service_record(rid)
+        rec = known_records.get(rid)
         if rec:
             rare_cases.append({
                 "record_id":   rid,
@@ -555,7 +606,6 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
         req.case_state.model_dump() if req.case_state else None
     )
     rank_mode = normalize_mode(getattr(settings, "RETRIEVAL_MODE", None) if settings else None)
-    previous_context = build_copilot_context(graph_repo, req.asset_id, previous_state)
     previous_ranked = []
     if any(previous_state[field] for field in _CASE_FIELDS):
         prev = rank_via_port(

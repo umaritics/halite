@@ -3,10 +3,14 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import threading
 from investigation.experiments.frozen_policy import POLICY, PROTOCOL
 from investigation.policy import PolicyParameters
 
 ROOT = Path(__file__).parent / 'experiments/results'
+_RESULTS_CACHE_LOCK = threading.Lock()
+_RESULTS_CACHE: dict[tuple, tuple[bytes, bytes]] = {}
+_MAX_CACHE_ENTRIES = 4
 FILES = {
     'question_selection': 'question_selection_2024_v2/results.json',
     'decision_selection': 'decision_selection_2024_v2/selection.json',
@@ -222,40 +226,125 @@ def validate_completed(contents, entries):
     return policy, {**selected,'tables':[r for r in selected['tables'] if r['g_min']==policy['parameters']['g_min']]}
 
 
-def load_results(root=None):
+def _freeze_fingerprint(backend_root=None):
+    backend_root = Path(backend_root) if backend_root is not None else Path(__file__).resolve().parents[1]
+    policy_path = backend_root / POLICY.removeprefix('backend/')
+    protocol_path = backend_root / PROTOCOL.removeprefix('backend/')
+    policy = json.loads(policy_path.read_bytes())
+    hashes = [
+        ('policy', hashlib.sha256(policy_path.read_bytes()).hexdigest()),
+        ('protocol', hashlib.sha256(protocol_path.read_bytes()).hexdigest()),
+    ]
+    for relative in sorted(policy.get('frozen_files_sha256', {})):
+        if relative.startswith('backend/'):
+            path = (backend_root / relative.removeprefix('backend/')).resolve()
+            if not path.is_relative_to(backend_root.resolve()):
+                raise ResultsUnavailable('A packaged frozen research input changed.')
+            hashes.append((relative, hashlib.sha256(path.read_bytes()).hexdigest()))
+    return tuple(hashes)
+
+
+def _compact_json_bytes(payload) -> bytes:
+    return json.dumps(payload, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+
+
+def _build_summary_payload(full: dict) -> dict:
+    policy = full['selected_policy']
+    ig_row = next(
+        (
+            row
+            for row in full['held_out']['stopping']
+            if row['cohort'] == 'all_attributes'
+            and row['availability'] == 'primary_all'
+            and row['stratum'] == 'all'
+            and row['strategy'] == 'information_gain'
+        ),
+        None,
+    )
+    return {
+        'schema_version': 'investigation-results-v2',
+        'state': 'available',
+        'view': 'summary',
+        'publication_sha256': full['publication_sha256'],
+        'selected_policy': {
+            'parameters': policy['parameters'],
+            'user_decision': policy['user_decision'],
+            'selection_year': policy['selection_year'],
+        },
+        'held_out': {
+            'year': full['held_out']['year'],
+            'case_counts': full['held_out']['case_counts'],
+            'stopping': [ig_row] if ig_row else [],
+        },
+    }
+
+
+def load_results_json_bytes(root=None, *, view='full') -> bytes:
+    if view not in ('full', 'summary'):
+        raise ResultsUnavailable('Unknown publication view requested.')
     root = Path(root) if root is not None else ROOT
+    resolved_root = root.resolve()
     try:
         manifest = root / 'publication.json'
         if manifest.stat().st_size > 16384:
             raise ResultsUnavailable('Publication manifest is too large.')
         raw_manifest = manifest.read_bytes()
+        manifest_sha = hashlib.sha256(raw_manifest).hexdigest()
         publication = json.loads(raw_manifest)
         if publication['schema_version'] != 'investigation-publication-v2':
             raise ResultsUnavailable('Unknown publication version.')
         entries = publication['artifacts']
         if entries == []:
-            return {'schema_version': 'investigation-results-v2', 'state': 'empty', 'artifacts': []}
+            empty_payload = {'schema_version': 'investigation-results-v2', 'state': 'empty', 'artifacts': []}
+            return _compact_json_bytes(empty_payload)
         if len(entries) != len(FILES) or {r['id'] for r in entries} != set(FILES):
             raise ResultsUnavailable('Publication artifacts are incomplete or duplicated.')
-        contents = {}
+        raw_artifacts = {}
+        artifact_digests = []
         for entry in entries:
             relative = FILES[entry['id']]
             if entry['path'] != relative:
                 raise ResultsUnavailable('Only the fixed published artifact paths are allowed.')
             path = root / relative
-            if not path.resolve().is_relative_to(root.resolve()) or path.stat().st_size > 8 * 1024 * 1024:
+            if not path.resolve().is_relative_to(resolved_root) or path.stat().st_size > 8 * 1024 * 1024:
                 raise ResultsUnavailable('Artifact path or size is invalid.')
             raw = path.read_bytes()
-            if hashlib.sha256(raw).hexdigest() != entry['sha256']:
+            actual_sha = hashlib.sha256(raw).hexdigest()
+            if actual_sha != entry['sha256']:
                 raise ResultsUnavailable('Published experiment checksum changed.')
-            contents[entry['id']] = json.loads(raw)
+            raw_artifacts[entry['id']] = raw
+            artifact_digests.append((entry['id'], actual_sha))
+        freeze_key = _freeze_fingerprint()
+        cache_key = (str(resolved_root), manifest_sha, tuple(artifact_digests), freeze_key)
+        with _RESULTS_CACHE_LOCK:
+            cached = _RESULTS_CACHE.get(cache_key)
+        if cached is not None:
+            return cached[1] if view == 'summary' else cached[0]
+
+        contents = {aid: json.loads(raw) for aid, raw in raw_artifacts.items()}
         validate(contents['question_selection'], contents['decision_selection'])
-        policy, selection = validate_completed(contents,entries)
+        policy, selection = validate_completed(contents, entries)
         contents['stopping_selection'] = selection
-        return {'schema_version': 'investigation-results-v2', 'state': 'available',
-                'publication_sha256': hashlib.sha256(raw_manifest).hexdigest(),
-                'artifacts': entries, 'selected_policy':policy, **contents}
+        full_payload = {
+            'schema_version': 'investigation-results-v2',
+            'state': 'available',
+            'publication_sha256': manifest_sha,
+            'artifacts': entries,
+            'selected_policy': policy,
+            **contents,
+        }
+        full_bytes = _compact_json_bytes(full_payload)
+        summary_bytes = _compact_json_bytes(_build_summary_payload(full_payload))
+        with _RESULTS_CACHE_LOCK:
+            if len(_RESULTS_CACHE) >= _MAX_CACHE_ENTRIES:
+                _RESULTS_CACHE.pop(next(iter(_RESULTS_CACHE)))
+            _RESULTS_CACHE[cache_key] = (full_bytes, summary_bytes)
+        return summary_bytes if view == 'summary' else full_bytes
     except ResultsUnavailable:
         raise
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError) as exc:
         raise ResultsUnavailable('Published experiment cannot be verified.') from exc
+
+
+def load_results(root=None):
+    return json.loads(load_results_json_bytes(root, view='full'))

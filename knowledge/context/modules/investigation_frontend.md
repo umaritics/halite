@@ -24,8 +24,15 @@ supplies JWT/refresh behavior; feature reads have 15s timeouts, model calls 300s
 
 Component instances are keyed by account/organisation and session ID. Reads abort
 on scope changes; late writes cannot render after unmount. The old unowned local
-workspace/session keys are cleared, never imported. The new feature saves no
-investigation text, history or draft in localStorage. Global login/logout cleanup
+workspace/session keys are cleared, never imported. The new feature saves no investigation text, history or draft in localStorage.
+Route views (`HomePage`, `InvestigationsPage`, `InvestigationWorkspace`, `QuickDiagnose`,
+`ResearchPage`) are code-split via `React.lazy` in their manifests, while read-only
+metadata and summaries (`assets`, `sessions/summary`, `home` summaries,
+`experiments?view=summary`, and `ResearchPage` full publication) use a bounded,
+account/org/role-scoped in-memory SWR cache (`queryCache.js`) with in-flight request
+deduplication, mutation invalidation, failure eviction, and full wipe on sign-out.
+`InvestigationWorkspace` isolates composer draft state inside `ObservationComposer`
+and memoizes charts and evidence panels (`React.memo`). Global login/logout cleanup
 is also enforced by AuthContext on the separate integration review branch.
 
 On a stale/uncertain write, the user must reload before sending again. Drafts are

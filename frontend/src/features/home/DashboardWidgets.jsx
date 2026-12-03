@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Area,
@@ -55,7 +55,8 @@ export function formatShortDate(value) {
   return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function SystemStatusStrip({ health }) {
+export const SystemStatusStrip = memo(SystemStatusStripImpl);
+function SystemStatusStripImpl({ health }) {
   if (!health?.graph_mode) return null;
   const items = [
     {
@@ -108,7 +109,8 @@ const INTEGRITY_SEGMENTS = [
   { label: 'Decided by reviewers', short: 'Reviewed', color: '#059669' },
 ];
 
-export function IntegrityDonutCard({ stats = [] }) {
+export const IntegrityDonutCard = memo(IntegrityDonutCardImpl);
+function IntegrityDonutCardImpl({ stats = [] }) {
   const [hovered, setHovered] = useState(null);
   const byLabel = new Map(stats.map((s) => [s.label, Number(s.value)]));
   const segments = INTEGRITY_SEGMENTS
@@ -201,7 +203,8 @@ export function IntegrityDonutCard({ stats = [] }) {
   );
 }
 
-export function SessionsDonutCard({ stats = [], detail }) {
+export const SessionsDonutCard = memo(SessionsDonutCardImpl);
+function SessionsDonutCardImpl({ stats = [], detail }) {
   const [hovered, setHovered] = useState(null);
   const byLabel = new Map(stats.map((s) => [s.label, Number(s.value)]));
   const open = Number.isFinite(Number(detail?.open))
@@ -294,7 +297,8 @@ export function SessionsDonutCard({ stats = [], detail }) {
   );
 }
 
-export function RetrievalBenchmarkVisual({ widget, evaluationOverview }) {
+export const RetrievalBenchmarkVisual = memo(RetrievalBenchmarkVisualImpl);
+function RetrievalBenchmarkVisualImpl({ widget, evaluationOverview }) {
   const runs = (evaluationOverview?.suite_b_test || []).filter(
     (r) => typeof r?.top1_accuracy === 'number',
   );
@@ -348,7 +352,8 @@ export function RetrievalBenchmarkVisual({ widget, evaluationOverview }) {
   );
 }
 
-export function DecisionResearchSpotlight({ publication }) {
+export const DecisionResearchSpotlight = memo(DecisionResearchSpotlightImpl);
+function DecisionResearchSpotlightImpl({ publication }) {
   const held = publication?.held_out;
   const policy = publication?.selected_policy;
   const igRow = held?.stopping?.find(
@@ -440,7 +445,8 @@ export function DecisionResearchSpotlight({ publication }) {
 
 const AXIS_STYLE = { fill: 'currentColor', fontSize: 11 };
 
-export function FleetTelemetrySection({ insights }) {
+export const FleetTelemetrySection = memo(FleetTelemetrySectionImpl);
+function FleetTelemetrySectionImpl({ insights }) {
   if (!insights || !insights.n_records) return null;
 
   const monthly = (insights.by_month || []).slice(-24);
@@ -704,7 +710,8 @@ export function FleetTelemetrySection({ insights }) {
   );
 }
 
-export function InvestigationSummaryRow({ item }) {
+export const InvestigationSummaryRow = memo(InvestigationSummaryRowImpl);
+function InvestigationSummaryRowImpl({ item }) {
   const isClosed = item.status === 'closed';
   const dateLabel = formatShortDate(item.updated_at || item.created_at);
   return (

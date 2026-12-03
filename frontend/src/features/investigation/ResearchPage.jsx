@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { Badge } from '../../components/ui';
@@ -6,6 +6,13 @@ import ResearchChart, { decimal, percentage } from '../../components/ui/Research
 import { EmptyState, ErrorCard, PageHeader } from '../../components/ui/ResearchPrimitives';
 import { useAuth } from '../../context/AuthContext';
 import { sessionsAPI } from './api';
+import {
+  clearQueryCache,
+  deleteCached,
+  getCached,
+  setCached,
+  userScopeKey,
+} from './queryCache';
 import {
   acceptedScope,
   decisionSeries,
@@ -106,19 +113,46 @@ function Results({ publication }) {
   };
 
   const showAccepted = acceptedScope(policy, group, cohortKey);
-  const stoppingRows = publication.stopping_selection.tables.filter(
-    (row) => row.cohort === group && row.stratum === cohortKey,
+  const { stoppingRows, heldRows, heldIG, heldDefaultIG } = useMemo(() => {
+    const sRows = publication.stopping_selection.tables.filter(
+      (row) => row.cohort === group && row.stratum === cohortKey,
+    );
+    const hRows = held.stopping.filter(
+      (row) => row.cohort === group && row.stratum === cohortKey && row.availability === availability,
+    );
+    return {
+      stoppingRows: sRows,
+      heldRows: hRows,
+      heldIG: hRows.find((row) => row.strategy === 'information_gain'),
+      heldDefaultIG: held.stopping.find(
+        (row) =>
+          row.cohort === 'all_attributes' &&
+          row.availability === 'primary_all' &&
+          row.stratum === 'all' &&
+          row.strategy === 'information_gain',
+      ),
+    };
+  }, [publication, held, group, cohortKey, availability]);
+
+  const questionSeriesData = useMemo(() => questionSeries(cohort, metric), [cohort, metric]);
+  const accuracySeriesData = useMemo(
+    () =>
+      isHeld
+        ? frozenSeries(heldRows, decisionMetric, showAccepted)
+        : isLegacy
+          ? decisionSeries(selection, decisionMetric)
+          : stoppingSeries(stoppingRows, decisionMetric, policy, showAccepted),
+    [isHeld, isLegacy, heldRows, decisionMetric, showAccepted, selection, stoppingRows, policy],
   );
-  const heldRows = held.stopping.filter(
-    (row) => row.cohort === group && row.stratum === cohortKey && row.availability === availability,
+  const unsupportedSeriesData = useMemo(
+    () =>
+      isHeld
+        ? frozenSeries(heldRows, 'unsupported_suggestion_rate', showAccepted)
+        : isLegacy
+          ? decisionSeries(selection, 'unsupported_suggestion_rate')
+          : stoppingSeries(stoppingRows, 'unsupported_suggestion_rate', policy, showAccepted),
+    [isHeld, isLegacy, heldRows, showAccepted, selection, stoppingRows, policy],
   );
-  const heldIG = heldRows.find((row) => row.strategy === 'information_gain');
-  const series = (key) =>
-    isHeld
-      ? frozenSeries(heldRows, key, showAccepted)
-      : isLegacy
-        ? decisionSeries(selection, key)
-        : stoppingSeries(stoppingRows, key, policy, showAccepted);
   const decisionSample = isLegacy
     ? {
         year: question.year,
@@ -128,13 +162,6 @@ function Results({ publication }) {
       }
     : sample;
   const ece = isHeld ? heldIG.named_top_ece : null;
-  const heldDefaultIG = held.stopping.find(
-    (row) =>
-      row.cohort === 'all_attributes' &&
-      row.availability === 'primary_all' &&
-      row.stratum === 'all' &&
-      row.strategy === 'information_gain',
-  );
 
   return (
     <>
@@ -308,7 +335,7 @@ function Results({ publication }) {
           xDomain={[0, Math.max(...cohort.policies.information_gain.map((row) => row.after_questions))]}
           xTicks={cohort.policies.information_gain.map((row) => row.after_questions)}
           yDomain={metric === 'entropy' ? [0, 'auto'] : [0, 1]}
-          series={questionSeries(cohort, metric)}
+          series={questionSeriesData}
           caption={`${GROUP_LABELS[group]}. Simulated answers use only original-report attributes; missing answers remain “not sure”. These fixed-budget curves are separate from the stopping-policy measurements below. Intervals cluster pairs sharing an original report; more questions need not improve accuracy.`}
         />
         <p className="halite-card p-4 text-sm text-secondary" data-testid="paired-difference">
@@ -356,7 +383,7 @@ function Results({ publication }) {
             {...decisionSample}
             xLabel="Coverage"
             yLabel={decisionMetric === 'accuracy_top1' ? 'Top-1 accuracy' : 'Top-3 accuracy'}
-            series={series(decisionMetric)}
+            series={accuracySeriesData}
             caption="Coverage is answered cases divided by all eligible cases. Accuracy is measured only among answered cases and is undefined with no answers. Horizontal and vertical whiskers retain the saved 95% intervals. The values table preserves undefined points instead of plotting zero. Resamples with no answers cannot define answered accuracy; valid-draw counts appear in the fixed-test comparison table."
           />
           <ResearchChart
@@ -364,7 +391,7 @@ function Results({ publication }) {
             {...decisionSample}
             xLabel="Coverage"
             yLabel="Unsupported proxy"
-            series={series('unsupported_suggestion_rate')}
+            series={unsupportedSeriesData}
             caption="Answered cases whose top three parts omit the recorded correction key, divided by all eligible cases. This is an outcome-key proxy, not a sentence hallucination or safety rate. Empty rankings cannot answer even with abstention off."
           />
         </div>
@@ -434,29 +461,45 @@ function Results({ publication }) {
   );
 }
 
-function ResearchLoader() {
-  const [publication, setPublication] = useState(null);
+const RESEARCH_TTL_MS = 300_000;
+
+function ResearchLoader({ user }) {
+  const scope = userScopeKey(user);
+  const warm = getCached(scope, 'research:full', RESEARCH_TTL_MS);
+  const [publication, setPublication] = useState(() => (warm.hit ? warm.value : null));
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    setPublication(null);
+    if (attempt > 0) {
+      deleteCached(scope, 'research:full');
+      setPublication(null);
+    } else {
+      const cached = getCached(scope, 'research:full', RESEARCH_TTL_MS);
+      setPublication(cached.hit ? cached.value : null);
+    }
     setError(null);
     sessionsAPI
       .experiments(controller.signal)
       .then(({ data }) => {
-        if (!controller.signal.aborted) setPublication(publicationData(data));
+        if (!controller.signal.aborted) {
+          const parsed = publicationData(data);
+          setPublication(parsed);
+          setCached(scope, 'research:full', parsed);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
+          deleteCached(scope, 'research:full');
+          setPublication(null);
           setError(
             'Research results could not be verified or loaded. Try again; no substitute measurements are shown.',
           );
         }
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, scope]);
 
   if (error) return <ErrorCard message={error} onRetry={() => setAttempt((value) => value + 1)} />;
   if (!publication) {
@@ -478,6 +521,9 @@ function ResearchLoader() {
 
 export default function ResearchPage() {
   const { user } = useAuth();
+  useEffect(() => {
+    if (!user) clearQueryCache();
+  }, [user]);
   return (
     <div className="h-full overflow-y-auto p-4 sm:p-6">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -497,7 +543,7 @@ export default function ResearchPage() {
           </Link>
         </PageHeader>
         {user ? (
-          <ResearchLoader key={`${user.id}:${user.organization_id}`} />
+          <ResearchLoader key={`${user.id}:${user.organization_id}`} user={user} />
         ) : (
           <p className="text-primary">Sign in to view research results.</p>
         )}

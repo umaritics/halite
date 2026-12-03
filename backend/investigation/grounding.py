@@ -123,14 +123,33 @@ def fitted_parts():
     return tuple(data['parts']),digest
 
 
+@lru_cache(maxsize=1)
+def fitted_part_tokens():
+    frozen, digest = fitted_parts()
+    mapping = {
+        str(part).strip().lower(): frozenset(TOKEN.findall(str(part).strip().lower()))
+        for part in frozen
+        if str(part).strip()
+    }
+    return mapping, digest
+
+
 def check_reply(text, evidence, *, parameters=None, embedder=None, part_vocabulary=None):
     sentences=split_sentences(text)
     by_id={str(r['record_id']):r for r in evidence}
     if len(by_id)!=len(evidence):
         raise ValueError('Grounding evidence IDs must be unique.')
-    frozen,vocabulary_sha=fitted_parts() if part_vocabulary is None else (part_vocabulary,'explicit-test-or-caller-vocabulary')
-    parts=({str(p).strip().lower() for p in frozen}|{str(r.get('part_name') or '').strip().lower() for r in evidence})-{''}
-    part_tokens={part:frozenset(TOKEN.findall(part)) for part in parts}
+    if part_vocabulary is None:
+        base_part_tokens, vocabulary_sha = fitted_part_tokens()
+        part_tokens = dict(base_part_tokens)
+        for record in evidence:
+            part = str(record.get('part_name') or '').strip().lower()
+            if part and part not in part_tokens:
+                part_tokens[part] = frozenset(TOKEN.findall(part))
+    else:
+        vocabulary_sha = 'explicit-test-or-caller-vocabulary'
+        parts = ({str(p).strip().lower() for p in part_vocabulary} | {str(r.get('part_name') or '').strip().lower() for r in evidence}) - {''}
+        part_tokens = {part: frozenset(TOKEN.findall(part)) for part in parts}
     embeddings=None
     embedding_status='not_requested'
     if sentences and parameters is not None and parameters.lexical_weight < 1:

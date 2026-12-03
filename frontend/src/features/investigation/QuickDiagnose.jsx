@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftIcon,
@@ -12,13 +12,24 @@ import { describeDiagnosticError, extractExplanation, splitUnverified } from '..
 import { sessionsAPI } from './api';
 import { GroundedReply } from './DecisionView';
 import SourceNarrative from './SourceNarrative';
+import {
+  clearQueryCache,
+  dedupeInFlight,
+  deleteCached,
+  getCached,
+  setCached,
+  userScopeKey,
+} from './queryCache';
 
 const MAX_IDS_PER_CHECK = 5;
+const ASSETS_TTL_MS = 120_000;
 
-function QuickContents() {
+function QuickContents({ user }) {
   const alive = useRef(true);
   const navigate = useNavigate();
-  const [assets, setAssets] = useState([]);
+  const scope = userScopeKey(user);
+  const warmAssets = getCached(scope, 'assets:200', ASSETS_TTL_MS);
+  const [assets, setAssets] = useState(() => (warmAssets.hit ? warmAssets.value : []));
   const [assetError, setAssetError] = useState(null);
   const [assetSearch, setAssetSearch] = useState('');
   const [assetDropdownOpen, setAssetDropdownOpen] = useState(false);
@@ -35,28 +46,39 @@ function QuickContents() {
 
   useEffect(() => {
     alive.current = true;
-    const abort = new AbortController();
-    sessionsAPI
-      .assets(abort.signal)
-      .then((res) => {
-        if (abort.signal.aborted) return;
-        const rows = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
+    dedupeInFlight(scope, 'assets:200', () =>
+      sessionsAPI.assets().then((res) => (Array.isArray(res.data) ? res.data : res.data?.items ?? [])),
+    )
+      .then((rows) => {
+        if (!alive.current) return;
         setAssets(rows);
+        setAssetError(null);
+        setCached(scope, 'assets:200', rows);
       })
       .catch(() => {
-        if (!abort.signal.aborted) {
+        if (alive.current) {
+          deleteCached(scope, 'assets:200');
+          setAssets([]);
           setAssetError('Aircraft options could not be loaded. Reload this page to try again.');
         }
       });
     return () => {
       alive.current = false;
-      abort.abort();
     };
+  }, [scope]);
+
+  const filteredAssets = useMemo(() => {
+    const query = assetSearch.toLowerCase();
+    return assets.filter((a) => a.tail_number.toLowerCase().includes(query));
+  }, [assets, assetSearch]);
+
+  const handleCitationFocus = useCallback((id) => {
+    setGroundingFocus(id);
   }, []);
 
-  const filteredAssets = assets.filter((a) =>
-    a.tail_number.toLowerCase().includes(assetSearch.toLowerCase()),
-  );
+  const handleSentenceFocus = useCallback((id, sentence) => {
+    setGroundingSentence({ recordId: id, sentence });
+  }, []);
 
   const runDiagnostic = async (asset, symptomText) => {
     if (loading) return;
@@ -472,8 +494,8 @@ function QuickContents() {
                       <GroundedReply
                         reply={explanation.text}
                         grounding={result.grounding}
-                        onCitationFocus={setGroundingFocus}
-                        onSentenceFocus={(_, sentence) => setGroundingSentence(sentence)}
+                        onCitationFocus={handleCitationFocus}
+                        onSentenceFocus={handleSentenceFocus}
                       />
                     ) : (
                       <p className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-primary">
@@ -643,6 +665,9 @@ function QuickContents() {
 
 export default function QuickDiagnose() {
   const { user } = useAuth();
+  useEffect(() => {
+    if (!user) clearQueryCache();
+  }, [user]);
   if (!user) return <p className="p-6 text-primary">Sign in to run a quick diagnosis.</p>;
-  return <QuickContents key={`${user.id}:${user.organization_id}`} />;
+  return <QuickContents key={`${user.id}:${user.organization_id}`} user={user} />;
 }

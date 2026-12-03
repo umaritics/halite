@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeftIcon, PaperAirplaneIcon, PrinterIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import ThemeToggle from '../../components/ThemeToggle';
@@ -10,6 +10,12 @@ import { BeliefBars, DecisionBadge, GroundedReply, QuestionCard } from './Decisi
 import { ErrorCard, investigationError } from './feedback';
 import SavedEvidencePanel, { TurnDeltaStrip } from './LiveRankingPanel';
 import { clearLegacyInvestigations } from './privacy';
+import {
+  clearQueryCache,
+  deleteCached,
+  invalidateScopePrefix,
+  userScopeKey,
+} from './queryCache';
 
 const STARTER_PROMPTS = [
   'Hydraulic pressure drop observed during taxi with caution light illuminated.',
@@ -17,15 +23,106 @@ const STARTER_PROMPTS = [
   'Cabin bleed air overheat indication after engine start.',
 ];
 
+// Isolating composer draft state avoids re-rendering chat history, Recharts
+// donut charts, and saved evidence panels on every keystroke.
+const ObservationComposer = memo(function ObservationComposer({
+  pending,
+  needsReload,
+  draftSeed,
+  lastTurnText,
+  onSendText,
+}) {
+  const [text, setText] = useState('');
+  const prevSeedNonce = useRef(0);
+
+  useEffect(() => {
+    if (draftSeed?.nonce && draftSeed.nonce !== prevSeedNonce.current) {
+      prevSeedNonce.current = draftSeed.nonce;
+      setText(draftSeed.text || '');
+    }
+  }, [draftSeed]);
+
+  useEffect(() => {
+    if (lastTurnText && text.trim() && lastTurnText === text.trim()) {
+      setText('');
+    }
+  }, [lastTurnText, text]);
+
+  const submit = async () => {
+    const trimmed = text.trim();
+    if (!trimmed || pending || needsReload) return;
+    const sent = await onSendText(trimmed);
+    if (sent) setText('');
+  };
+
+  return (
+    <div className="shrink-0 border-t border-theme bg-page px-4 py-3 sm:px-6">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <label htmlFor="investigation-message" className="sr-only">
+          Symptom, observation or check result
+        </label>
+        <div className="rounded-2xl border border-theme bg-surface p-2.5 transition focus-within:border-accent">
+          <textarea
+            id="investigation-message"
+            rows={2}
+            maxLength={4000}
+            placeholder="Message Halite with a symptom, observation, or completed check…"
+            value={text}
+            disabled={pending}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+            onChange={(event) => setText(event.target.value)}
+            className="w-full resize-none bg-transparent px-1.5 py-1 text-sm text-primary placeholder:text-secondary focus:outline-none disabled:opacity-55"
+          />
+          <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-theme/60 pt-2">
+            <span className="font-mono text-[11px] text-secondary">
+              {text.length}/4000 · Enter to send
+            </span>
+            <button
+              className="halite-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50"
+              disabled={!text.trim() || pending || needsReload}
+            >
+              <PaperAirplaneIcon className="h-3.5 w-3.5" />
+              {pending ? 'Saving turn…' : 'Send observation'}
+            </button>
+          </div>
+        </div>
+        {needsReload && (
+          <p role="status" className="mt-2 text-xs text-amber-500">
+            Reload the saved investigation before sending another observation.
+          </p>
+        )}
+        {pending && (
+          <p role="status" className="mt-2 text-xs text-secondary">
+            The server is processing and saving this turn. Keep this page open.
+          </p>
+        )}
+      </form>
+      <p className="mt-2 text-[11px] text-secondary">
+        Decision support only. Approved maintenance documentation and qualified personnel remain authoritative.
+      </p>
+    </div>
+  );
+});
+
 function Workspace({ sessionId, user }) {
+  const scope = userScopeKey(user);
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [needsReload, setNeedsReload] = useState(false);
-  const messageRef = useRef('');
   const chatEndRef = useRef(null);
   const [error, setError] = useState(null);
-  const [message, setMessage] = useState('');
+  const [draftSeed, setDraftSeed] = useState({ text: '', nonce: 0 });
   const [closeOpen, setCloseOpen] = useState(false);
   const [closeError, setCloseError] = useState(null);
   const [selectedTurnId, setSelectedTurnId] = useState(null);
@@ -48,10 +145,6 @@ function Workspace({ sessionId, user }) {
       .then(({ data }) => {
         if (!abort.signal.aborted) {
           setSession(data);
-          if (messageRef.current.trim() && data.turns?.at(-1)?.user_text === messageRef.current.trim()) {
-            setMessage('');
-            messageRef.current = '';
-          }
         }
       })
       .catch((err) => {
@@ -82,39 +175,52 @@ function Workspace({ sessionId, user }) {
     }
   }, [turns.length]);
 
-  async function send(answer) {
-    const text = answer ? `Answer to ${answer.attribute}: ${answer.value}` : message.trim();
-    if (!text || pending || needsReload || !canWrite) return;
-    setPending(true);
-    setError(null);
-    try {
-      const { data } = await sessionsAPI.turn(sessionId, {
-        message: text,
-        ...(answer ? { answer } : {}),
-      });
-      if (!alive.current) return;
-      setSession((previous) => ({
-        ...previous,
-        turn_count: data.turn_index,
-        turns: [
-          ...previous.turns,
-          { id: data.turn_id, idx: data.turn_index, user_text: text, response: data },
-        ],
-      }));
-      setMessage('');
-      messageRef.current = '';
-      setSelectedTurnId(data.turn_id);
-      setHighlighted(null);
-      setSourceSelection(null);
-    } catch (err) {
-      if (alive.current) {
-        setError(investigationError(err));
-        setNeedsReload(!err?.response || err.response.status === 409 || err.response.status >= 500);
+  const submitTurn = useCallback(
+    async ({ answer = null, messageText = '' }) => {
+      const text = answer ? `Answer to ${answer.attribute}: ${answer.value}` : messageText.trim();
+      if (!text || pending || needsReload || !canWrite) return false;
+      setPending(true);
+      setError(null);
+      try {
+        const { data } = await sessionsAPI.turn(sessionId, {
+          message: text,
+          ...(answer ? { answer } : {}),
+        });
+        if (!alive.current) return false;
+        setSession((previous) => ({
+          ...previous,
+          turn_count: data.turn_index,
+          turns: [
+            ...previous.turns,
+            { id: data.turn_id, idx: data.turn_index, user_text: text, response: data },
+          ],
+        }));
+        invalidateScopePrefix(scope, 'home:');
+        deleteCached(scope, 'sessions:summary');
+        setSelectedTurnId(data.turn_id);
+        setHighlighted(null);
+        setSourceSelection(null);
+        return true;
+      } catch (err) {
+        if (alive.current) {
+          setError(investigationError(err));
+          setNeedsReload(!err?.response || err.response.status === 409 || err.response.status >= 500);
+        }
+        return false;
+      } finally {
+        if (alive.current) setPending(false);
       }
-    } finally {
-      if (alive.current) setPending(false);
-    }
-  }
+    },
+    [canWrite, needsReload, pending, scope, sessionId],
+  );
+
+  const sendAnswer = useCallback((answer) => submitTurn({ answer }), [submitTurn]);
+  const sendText = useCallback((messageText) => submitTurn({ messageText }), [submitTurn]);
+
+  const handleHighlight = useCallback((id) => {
+    setHighlighted(id);
+    setSourceSelection(null);
+  }, []);
 
   async function close(outcome) {
     if (!canWrite || pending || needsReload) return;
@@ -124,6 +230,8 @@ function Workspace({ sessionId, user }) {
       const { data } = await sessionsAPI.close(sessionId, outcome);
       if (!alive.current) return;
       setSession((previous) => ({ ...previous, ...data, can_write: false }));
+      invalidateScopePrefix(scope, 'home:');
+      deleteCached(scope, 'sessions:summary');
       setCloseOpen(false);
     } catch (err) {
       if (alive.current) {
@@ -294,10 +402,9 @@ function Workspace({ sessionId, user }) {
                         <button
                           key={sample}
                           type="button"
-                          onClick={() => {
-                            setMessage(sample);
-                            messageRef.current = sample;
-                          }}
+                          onClick={() =>
+                            setDraftSeed((prev) => ({ text: sample, nonce: prev.nonce + 1 }))
+                          }
                           className="rounded-xl border border-theme bg-surface/60 px-3 py-2 text-left text-xs text-primary transition hover:border-accent"
                         >
                           {sample}
@@ -409,7 +516,7 @@ function Workspace({ sessionId, user }) {
                   key={latest.turn_id}
                   question={latest.question}
                   disabled={pending || needsReload}
-                  onAnswer={send}
+                  onAnswer={sendAnswer}
                 />
               )}
 
@@ -417,64 +524,13 @@ function Workspace({ sessionId, user }) {
             </div>
 
             {canWrite && (
-              <div className="shrink-0 border-t border-theme bg-page px-4 py-3 sm:px-6">
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    send();
-                  }}
-                >
-                  <label htmlFor="investigation-message" className="sr-only">
-                    Symptom, observation or check result
-                  </label>
-                  <div className="rounded-2xl border border-theme bg-surface p-2.5 transition focus-within:border-accent">
-                    <textarea
-                      id="investigation-message"
-                      rows={2}
-                      maxLength={4000}
-                      placeholder="Message Halite with a symptom, observation, or completed check…"
-                      value={message}
-                      disabled={pending}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' && !event.shiftKey) {
-                          event.preventDefault();
-                          send();
-                        }
-                      }}
-                      onChange={(event) => {
-                        setMessage(event.target.value);
-                        messageRef.current = event.target.value;
-                      }}
-                      className="w-full resize-none bg-transparent px-1.5 py-1 text-sm text-primary placeholder:text-secondary focus:outline-none disabled:opacity-55"
-                    />
-                    <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-theme/60 pt-2">
-                      <span className="font-mono text-[11px] text-secondary">
-                        {message.length}/4000 · Enter to send
-                      </span>
-                      <button
-                        className="halite-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50"
-                        disabled={!message.trim() || pending || needsReload}
-                      >
-                        <PaperAirplaneIcon className="h-3.5 w-3.5" />
-                        {pending ? 'Saving turn…' : 'Send observation'}
-                      </button>
-                    </div>
-                  </div>
-                  {needsReload && (
-                    <p role="status" className="mt-2 text-xs text-amber-500">
-                      Reload the saved investigation before sending another observation.
-                    </p>
-                  )}
-                  {pending && (
-                    <p role="status" className="mt-2 text-xs text-secondary">
-                      The server is processing and saving this turn. Keep this page open.
-                    </p>
-                  )}
-                </form>
-                <p className="mt-2 text-[11px] text-secondary">
-                  Decision support only. Approved maintenance documentation and qualified personnel remain authoritative.
-                </p>
-              </div>
+              <ObservationComposer
+                pending={pending}
+                needsReload={needsReload}
+                draftSeed={draftSeed}
+                lastTurnText={turns.at(-1)?.user_text || ''}
+                onSendText={sendText}
+              />
             )}
 
             {!canWrite && (
@@ -556,10 +612,7 @@ function Workspace({ sessionId, user }) {
               <SavedEvidencePanel
                 response={selectedResponse}
                 highlighted={highlighted}
-                onHighlight={(id) => {
-                  setHighlighted(id);
-                  setSourceSelection(null);
-                }}
+                onHighlight={handleHighlight}
                 sourceSelection={sourceSelection?.turnId === selectedTurn?.id ? sourceSelection : null}
               />
             )}
@@ -583,6 +636,9 @@ export default function InvestigationWorkspace({ sessionId: suppliedId }) {
   const { user } = useAuth();
   const { id } = useParams();
   const sessionId = suppliedId || id;
+  useEffect(() => {
+    if (!user) clearQueryCache();
+  }, [user]);
   if (!user) return <p className="p-6 text-primary">Sign in to view this investigation.</p>;
   return <Workspace key={`${user.id}:${user.organization_id}:${sessionId}`} user={user} sessionId={sessionId} />;
 }

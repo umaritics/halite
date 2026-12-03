@@ -2,7 +2,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
 from api.deps import get_graph_repo, get_groq_service, get_rel_store, get_settings
@@ -72,15 +72,15 @@ def summary(store=Depends(get_rel_store), principal=Depends(get_current_principa
 
 
 @router.get('/experiments')
-def experiments(principal=Depends(get_current_principal)):
+def experiments(view: Literal['full', 'summary'] = 'full', principal=Depends(get_current_principal)):
     if principal.kind != 'user':
         raise HTTPException(403, 'Sign in to view the investigation research results.')
-    from investigation.research_results import ResultsUnavailable, load_results
+    from investigation.research_results import ResultsUnavailable, load_results_json_bytes
     try:
-        result = load_results()
+        payload = load_results_json_bytes(view=view)
     except ResultsUnavailable as exc:
         raise HTTPException(503, 'Research results are unavailable; no substitute measurements were generated.') from exc
-    return JSONResponse(result, headers={'Cache-Control': 'private, no-store'})
+    return Response(content=payload, media_type='application/json', headers={'Cache-Control': 'private, no-store'})
 
 
 @router.post('', status_code=201)

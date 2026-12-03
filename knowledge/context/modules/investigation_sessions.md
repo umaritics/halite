@@ -20,9 +20,20 @@ sessions in their organisation; supervisors/admins can read all sessions in that
 organisation and change only their own. Invisible IDs return 404. Readable but
 non-owned sessions reject mutations with 403. Closed sessions are read only.
 Summary responses for service/demo callers preserve the preparation endpoint's
-empty statistics; real users receive counts from their visible session scope,
-preserving `stats` (`Open investigations`, `Closed investigations`) and adding a
-`detail` breakdown (`open`, `closed`, `turns`, `with_outcome`).
+empty statistics; real users receive counts from their visible session scope in a
+single SQL aggregate query, preserving `stats` (`Open investigations`, `Closed
+investigations`) and adding a `detail` breakdown (`open`, `closed`, `turns`,
+`with_outcome`).
+
+`GET /api/sessions/experiments` supports `?view=summary` (~1.5 KB spotlight payload
+for the home dashboard) alongside the default `?view=full` (~1.25 MB publication),
+backed by `load_results_json_bytes` which caches pre-encoded UTF-8 JSON bytes while
+re-verifying manifest, artifact, and frozen-file SHA-256 digests on every call.
+`diagnostics.py` eliminates an unused graph scan per Copilot turn, resolves cited
+evidence from context or batch lookup without N+1 queries, and keeps diagnostic disk
+cache bounded to 256 entries with an mtime-synchronized memory mirror; `grounding.py`
+caches pre-tokenized frozen part guards and `GroqService` pools `httpx.Client`
+keep-alive connections.
 
 ## Durable turns
 
