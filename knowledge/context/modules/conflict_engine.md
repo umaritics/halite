@@ -28,7 +28,8 @@ Detect whether a new/updated `ServiceRecord` conflicts with or supersedes prior 
 1. **Candidate pairing** — same-asset history, positive heuristic score, cap (`MAINT_MAX_CANDIDATES`, often 25). Score-zero records are not candidates. A prior is eligible only if it was submitted before the target (`integrity/timeutil.py`, timezone-aware; occurrence date decides only when a submission time is missing). Pairs a reviewer rejected are skipped.
 2. **Classify** — LLM JSON label (`supersedes`, `partial_supersedes`, `contradicts`, `no_conflict`, `scope_disjoint`) with cache.
 3. **Adjudicate + confidence** — evidence signals (citation language, recency, authority, part/JASC agreement).
-4. **Route** — high-risk labels → `needs_review`; else confidence vs `MAINT_CONFIDENCE_THRESHOLD`.
+4. **Route** — with `INTEGRITY_POLICY=handweighted` (the default): high-risk labels → `needs_review`; else confidence vs
+   `MAINT_CONFIDENCE_THRESHOLD`. With `INTEGRITY_POLICY=calibrated`: see "The calibrated policy in the engine" below.
 
 ## Candidates, prompt and votes live in `integrity/`
 
@@ -77,10 +78,32 @@ WP-A3 replaces it.
   `proposed_prior_id` absent gets its prior recomputed from candidates; the mode it was scored in is inferred from
   `analysis_method` and `analysis_passes`. `python -m integrity.backfill [--dry-run]` stores the missing priors.
 
-## Fitted confidence and policy (WP-A3, code only)
+## The calibrated policy in the engine (INTEGRITY_POLICY)
 
-Not used by the engine yet: staging still routes with `score_confidence` and the 0.50 threshold. Switching is
-Shahmeer's decision ([DEC-20261202-integrity-calibration](../../decisions/DEC-20261202-integrity-calibration.md)).
+`integrity/live_policy.py`, decided in
+[DEC-20261204-integrity-december-decisions](../../decisions/DEC-20261204-integrity-december-decisions.md).
+- **Off by default.** `INTEGRITY_POLICY=handweighted` keeps `score_confidence` and the 0.50 threshold, and the stored
+  fields stay exactly as before. An unknown value raises `PolicyConfigError` before anything is written.
+- **`INTEGRITY_POLICY=calibrated`:**
+  - loads the model named in `bench/protocol_2025.json` and refuses it unless its sha256 matches;
+  - takes the primary operating point (`alpha_0.03`);
+  - reads features with masking `M1`, as the re-triage does, and routes with `policy.decide`.
+- **Screen and vote split:** a pair the cascade screen keeps from the model is `no_action` with `integrity_p` null. A
+  vote split still goes to review.
+- **Linking:** an accepted pair is linked, with partial scope when the model said `partial_supersedes`.
+- **Unscored pairs:** a pair that cannot be scored (a missing time, or a supplemental phrase without an ID) goes to
+  review with `integrity_p` null and `integrity_unscored_reason`.
+- **Stored version:** `integrity_model_version` is `integrity-logreg-v1@protocol-2025-v1/alpha_0.03`, so the queue and
+  `review_decisions` can tell calibrated scores apart.
+- **What the rules cost:** `python -m integrity.bench.live_check` measures the kept rules against the tested policy on
+  a select year (`results/live_check_2024_M2.json`).
+- **Re-triage:** `python -m integrity.retriage --dry-run --protocol` calls the same scorer, so its table shows what
+  switching would do.
+
+## Fitted confidence and policy (WP-A3)
+
+The engine uses these only under `INTEGRITY_POLICY=calibrated` (above); the default is unchanged
+([DEC-20261202-integrity-calibration](../../decisions/DEC-20261202-integrity-calibration.md)).
 
 - `integrity/features.py`: one row of floats per (new, prior) pair, from masked text only (guide 4.5).
   `candidate_rank` is left out of the primary fit, as a proposal, because the benchmark builds hard negatives below
@@ -90,8 +113,8 @@ Shahmeer's decision ([DEC-20261202-integrity-calibration](../../decisions/DEC-20
   the model JSON. The `calibration_models` table holds the model.
 - `integrity/policy.py`: `t_high` and `t_low` from `alpha` and `beta` (proposals 0.02 and 0.05), a Clopper-Pearson
   bound, and the risk-coverage curve.
-- `integrity/retriage.py`: `--dry-run` only. It applies R1 then the policy, reads only, and opens the in-memory graph
-  unless `--allow-neo4j` is passed.
+- `integrity/retriage.py`: `--dry-run` only. It applies R1 then the policy (`--protocol` for the engine's own, or
+  `--model` with `--policy`), reads only, and opens the in-memory graph unless `--allow-neo4j` is passed.
 
 ## Integrity endpoints and pages (WP-A4)
 

@@ -533,6 +533,11 @@ def process_record(
     if analysis_mode not in ("legacy", "cascade"):
         raise ValueError(f"Unknown maintenance analysis mode: {analysis_mode!r}")
 
+    # INTEGRITY_POLICY=calibrated: the fitted confidence and the protocol's primary thresholds decide instead
+    # of the hand-weighted score. Loaded first, so a bad setting or a changed model file fails before any write.
+    from integrity import live_policy
+    policy = live_policy.load() if live_policy.enabled() else None
+
     target = graph_repo.get_service_record(record_id)
     if target is None:
         raise ValueError(f"process_record: record {record_id!r} not found in graph")
@@ -673,15 +678,36 @@ def process_record(
 
     # 5. Score confidence
     confidence = score_confidence(signals)
+    integrity_p, model_version, unscored_reason = confidence, INTEGRITY_MODEL_VERSION, None
 
     # 6. Route
-    routing_decision = route(target, confidence, threshold, classification)
+    if policy is None:
+        routing_decision = route(target, confidence, threshold, classification)
+    elif classification.get("method") == "screen":
+        # The screen keeps the model away from pairs with too little overlap, as staging does today. The fitted
+        # model was never given a screen's label, so the pair is not scored: it is no action, as before.
+        routing_decision, integrity_p, model_version = "no_action", None, policy["version"]
+    else:
+        n_all = len(find_candidate_pairs(graph_repo, record_id, max_candidates=None, analysis_mode=analysis_mode))
+        scored = live_policy.score(target, best, classification, n_all, policy)
+        model_version, unscored_reason = policy["version"], scored["reason"]
+        if scored["outcome"] is None:
+            routing_decision, integrity_p = "needs_review", None  # cannot be scored: a person decides
+        else:
+            routing_decision, integrity_p = scored["outcome"], scored["p"]
+            confidence = scored["p"]
     if analysis_mode == "cascade" and classification.get("vote_split"):
         routing_decision = "needs_review"
 
     # 7. Apply to graph on confirmed supersession
     action = adjudication_result.get("action")
-    links_best = routing_decision == "auto_accepted" and action in ("supersedes", "partial_supersedes")
+    if policy is not None:
+        # The tested policy links whatever it accepts; the model's label only sets full or partial scope.
+        links_best = routing_decision == "auto_accepted"
+        if links_best:
+            action = live_policy.link_scope(classification)
+    else:
+        links_best = routing_decision == "auto_accepted" and action in ("supersedes", "partial_supersedes")
     if not dry_run:
         apply.drop_stale_model_links(
             graph_repo, record_id, {best["record_id"]} if links_best else set(), audit=audit,
@@ -694,7 +720,7 @@ def process_record(
                 confidence=confidence,
                 rationale=classification.get("rationale", ""),
                 method="model",
-                model_version=INTEGRITY_MODEL_VERSION,
+                model_version=model_version,
                 audit=audit,
             )
         status_applied = "auto_accepted"
@@ -723,8 +749,9 @@ def process_record(
             "analysis_total_tokens": classification.get("total_tokens"),
             "analysed_at": classification.get("timestamp") or scored_at,
             "proposed_prior_id": best["record_id"],
-            "integrity_p": confidence,
-            "integrity_model_version": INTEGRITY_MODEL_VERSION,
+            "integrity_p": integrity_p,
+            "integrity_model_version": model_version,
+            **({"integrity_unscored_reason": unscored_reason or ""} if policy is not None else {}),
         }, force=force, audit=audit)
 
     result = {
@@ -741,7 +768,11 @@ def process_record(
         "parse_failures": parse_failures,
         "status_applied": status_applied,
         "analysis_method": classification.get("method", "llm"),
+        "integrity_p": integrity_p,
+        "integrity_model_version": model_version,
     }
+    if unscored_reason:
+        result["integrity_unscored_reason"] = unscored_reason
     if citation_ineligible is not None:
         result["citation_ineligible"] = citation_ineligible
     return result

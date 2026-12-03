@@ -19,6 +19,8 @@ updated: 2026-11-24
    without an LLM call.
    When explicitly configured, cascade mode first applies the deterministic
    text/scope screen, then uses adaptive 2-or-5-pass model voting.
+   Routing uses the hand-weighted score and `MAINT_CONFIDENCE_THRESHOLD` by default. With `INTEGRITY_POLICY=calibrated`
+   it uses the protocol's fitted model and thresholds (`integrity/live_policy.py`); screened pairs stay `no_action`.
 4. `needs_review` rows appear in `GET /maintenance/review-queue`. The review screen reads
    `GET /maintenance/review-queue/{id}/proposal`, which returns the stored proposal and calls no model.
    `Accept` or `Reject` requires `supervisor` or `admin` role (`403` for `technician`),
@@ -74,7 +76,10 @@ flowchart TB
   B[(UTC daily budget state)] --> G
   G -->|Groq cloud or halite-ollama| LLM[(LLM)]
   LLM --> G
-  G --> AP
+  G --> RT{INTEGRITY_POLICY}
+  RT -->|handweighted, default| AP
+  RT -->|calibrated| LP[integrity/live_policy.py: protocol model + thresholds]
+  LP --> AP
   AP[integrity/apply.py: single writer] --> GR[GraphRepository]
   GR --> N[(Neo4j or memory)]
   N --> ST[GET /analysis/status]

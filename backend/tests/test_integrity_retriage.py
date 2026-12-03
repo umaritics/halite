@@ -72,6 +72,8 @@ WIPER = "WINDSHIELD WIPER MOTOR INOPERATIVE"
     (scored("N0000001", "needs_review", text=WIPER, prior=""), "no_action"),
     (scored("N0000001", "needs_review", text="SUPPLEMENTAL REPORT FOR (PRIOR0001): SEAL REPLACED"), "explicit_links"),
     (scored("N0000001", "needs_review", text=WIPER + ". SUPPLEMENTAL REPORT FOR (GONE000001)"), "no_action"),
+    # Same as the engine under INTEGRITY_POLICY=calibrated: a pair the screen kept from the model is not scored.
+    (scored("N0000001", "no_action", label="no_conflict", analysis_method="screen"), "no_action"),
 ])
 def test_one_record_lands_where_the_rule_and_the_policy_say(record, expected):
     result = retriage(repo_with([PRIOR, record]), MODEL, THRESHOLDS)
@@ -250,3 +252,20 @@ def test_cli_uses_the_in_memory_graph_when_neo4j_is_not_configured(tmp_path, cap
     monkeypatch.setattr("integrity.retriage._neo4j_configured", lambda: False)
     assert main(["--dry-run", *write_inputs(tmp_path)]) == 0
     assert "in-memory graph" in capsys.readouterr().out
+
+
+def test_cli_protocol_uses_the_engine_policy_and_needs_no_files(capsys, monkeypatch):
+    from integrity import live_policy
+
+    monkeypatch.setattr("integrity.retriage._neo4j_configured", lambda: False)
+    assert main(["--dry-run", "--protocol"]) == 0
+    out = capsys.readouterr().out
+    policy = live_policy.load()
+    assert policy["version"] in out and str(policy["t_high"]) in out
+    assert "in-memory graph" in out
+
+
+@pytest.mark.parametrize("extra", [[], ["--protocol", "--model", "m.json"]])
+def test_cli_needs_exactly_one_source_of_policy(extra, capsys):
+    assert main(["--dry-run", *extra]) == 2
+    assert "refused" in capsys.readouterr().err
