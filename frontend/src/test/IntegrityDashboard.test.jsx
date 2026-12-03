@@ -179,6 +179,20 @@ describe('IntegrityDashboard', () => {
     await waitFor(() => expect(within(figure).getByText(/2025 held-out test result/)).toBeInTheDocument());
   });
 
+  it('shows both thresholds, the operating point and the notes the response sends', async () => {
+    const note = 'one-sided 95% upper bound on the wrong-link share 10.0%: not within alpha (3 wrong of 75 accepted)';
+    mockOk({
+      ...calibration, year: 2025, test_result: true,
+      policy: { ...policy, alpha: 0.03, alpha_is_proposal: false, beta_is_proposal: false, operating_point: 'alpha_0.03', notes: [note] },
+    });
+    render(<MemoryRouter><IntegrityDashboard /></MemoryRouter>);
+    const settings = await screen.findByRole('list', { name: 'Policy settings' });
+    expect(within(settings).getByText(/alpha 0\.03/)).toBeInTheDocument();
+    expect(within(settings).getByText('chosen t_low 0.1')).toBeInTheDocument();
+    expect(within(settings).getByText('operating point alpha_0.03')).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Policy notes' })).getByText(note)).toBeInTheDocument();
+  });
+
   it('links to the review workbench', async () => {
     integrityAPI.summary.mockReturnValue(new Promise(() => {}));
     integrityAPI.calibration.mockReturnValue(new Promise(() => {}));

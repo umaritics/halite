@@ -193,13 +193,76 @@ def _from_files() -> dict | None:
     return result
 
 
+def _heldout_policy(payload: dict, point: dict) -> dict:
+    """The policy block for a pre-registered operating point: decided values, outcomes on all held-out pairs."""
+    outcomes = point.get("all_pairs") or {}
+    upper, within = point.get("wrong_link_upper_95"), point.get("within_alpha_by_upper_bound")
+    notes = []
+    if isinstance(upper, (int, float)):
+        notes.append(
+            f"one-sided 95% upper bound on the wrong-link share {100 * upper:.1f}%: "
+            f"{'within' if within else 'not within'} alpha ({point.get('wrong_links')} wrong of {point.get('auto_accepted')} accepted)"
+        )
+    return {
+        "alpha": point.get("alpha"), "beta": point.get("beta"),
+        "alpha_is_proposal": False, "beta_is_proposal": False,
+        "t_high": point.get("t_high"), "t_low": point.get("t_low"),
+        "coverage": outcomes.get("coverage"), "review_load": outcomes.get("review_load"),
+        "wrong_link_share": outcomes.get("wrong_link_share"), "n": outcomes.get("n"),
+        "model_version": (payload.get("meta") or {}).get("model_version"),
+        "operating_point": point.get("name"), "wrong_link_upper_95": upper, "within_alpha_by_upper_bound": within,
+        "notes": notes, "curve": payload.get("curve_descriptive_only") or [],
+    }
+
+
+def _primary_point(payload: dict) -> dict | None:
+    return next((p for p in payload.get("operating_points") or [] if p.get("role") == "primary"), None)
+
+
+def _from_heldout() -> dict | None:
+    """The pre-registered held-out result (heldout_<year>_<masking>.json), when one exists and says it is a test.
+
+    It is the honest headline, so it comes before a fitted model's own selection-year numbers. The ablation it
+    shows is the selection year's, labelled as such: the held-out run does not repeat it.
+    """
+    picked = _pick("heldout")
+    if picked is None or picked[1] != HELD_OUT_YEAR:
+        return None
+    path, year, masking, payload = picked
+    meta = payload.get("meta") or {}
+    calibration = payload.get("calibration") or {}
+    fitted, handweighted = calibration.get("logistic"), calibration.get("handweighted")
+    if not isinstance(fitted, dict):
+        return None
+    result = {
+        "available": True, "source": {"kind": "file", "name": path.name}, "model_version": meta.get("model_version"),
+        "year": year, "masking": masking, "prompt_version": meta.get("prompt_version"),
+        "n": fitted.get("n"), "fitted": _fit_block(fitted), "handweighted": _fit_block(handweighted),
+        STAGING_BLOCK: _staging_block(fitted, handweighted),
+        "test_result": True, "label": "Held-out test result (pre-registered, run once)",
+        "protocol_version": meta.get("protocol_version"),
+    }
+    point = _primary_point(payload)
+    if point:
+        result["policy"] = _heldout_policy(payload, point)
+    ablation = _pick("ablation", SELECT_YEAR, masking)
+    if ablation:
+        result["ablation"] = {key: value for key, value in ablation[3].items() if key != "meta"}
+        result["ablation_year"] = SELECT_YEAR
+    return result
+
+
 def calibration_result(rel_store) -> dict:
-    """The newest committed calibration: the table row when there is one, else the result files."""
-    return _from_table(rel_store) or _from_files() or {"available": False}
+    """The pre-registered held-out result when committed; else the newest table row; else the result files."""
+    return _from_heldout() or _from_table(rel_store) or _from_files() or {"available": False}
 
 
 def latest_policy() -> dict | None:
-    """The policy block of the preferred policy file, for the summary's hint."""
+    """For the summary's hint: the held-out primary point when committed, else the preferred policy file."""
+    heldout = _pick("heldout")
+    point = _primary_point(heldout[3]) if heldout and heldout[1] == HELD_OUT_YEAR else None
+    if point:
+        return {"year": heldout[1], **_heldout_policy(heldout[3], point)}
     picked = _pick("policy")
     return {"year": picked[1], **_policy_block(picked[3])} if picked else None
 

@@ -431,3 +431,65 @@ def test_a_technician_cannot_register_an_aircraft(env):
 @pytest.mark.parametrize("body", [{"tail_number": ""}, {"tail_number": "   "}, {"tail_number": "N 12"}, {}])
 def test_a_blank_or_spaced_tail_number_is_refused(env, body):
     assert _post_asset(env, "sup", **body).status_code == 422
+
+
+# ---- the pre-registered held-out result ----------------------------------------------------------------
+
+def _write_heldout(directory, split="test"):
+    rows = _rows()
+    logistic = calibrate.evaluate(rows, lambda r: 0.25 + 0.5 * r["label"], 7)
+    handweighted = calibrate.evaluate(rows, lambda r: 0.5, 7)
+    scored = [
+        {"p": 0.1 + 0.03 * i, "label": int(i > 14), "new_record_id": f"R{i}", "forced_review": False, "candidate_rank": 1}
+        for i in range(30)
+    ]
+    report = policy.policy_report(scored, alpha=0.03, beta=0.05, seed=7)
+    chosen = [{**i, "outcome": policy._outcome(i["p"], False, 0.8, 0.4)} for i in scored]
+    point = {
+        "name": "alpha_0.03", "role": "primary", "alpha": 0.03, "beta": 0.05, "t_high": 0.8, "t_low": 0.4,
+        "all_pairs": policy._outcome_report(chosen, 7), "wrong_links": 1, "auto_accepted": 7,
+        "wrong_link_upper_95": 0.5786, "within_alpha_by_upper_bound": False,
+    }
+    secondary = {**point, "name": "alpha_0.05", "role": "secondary", "alpha": 0.05}
+    meta = {"year": 2025, "masking": "M2", "split": split, "model_version": "integrity-logreg-v1",
+            "prompt_version": "v1", "protocol_version": "protocol-2025-v1"}
+    payload = {"meta": meta, "calibration": {"logistic": logistic, "handweighted": handweighted},
+               "operating_points": [secondary, point], "curve_descriptive_only": report["curve"]}
+    write_json(directory / "heldout_2025_M2.json", payload)
+    return payload
+
+
+def test_the_held_out_result_comes_first_with_the_decided_primary_point(env, results_dir):
+    _write_calibration(results_dir)
+    _write_ablation(results_dir)
+    _write_policy(results_dir)
+    payload = _write_heldout(results_dir)
+    body = env["tc"].get("/api/integrity/calibration", headers=env["tech"]).json()
+    assert body["source"] == {"kind": "file", "name": "heldout_2025_M2.json"}
+    assert (body["year"], body["test_result"], body["protocol_version"]) == (2025, True, "protocol-2025-v1")
+    assert "held-out" in body["label"].lower()
+    assert body["fitted"]["ece"] == payload["calibration"]["logistic"]["ece"]
+    assert body["as_staging_scores_them"]["fitted"]["ece"] == payload["calibration"]["logistic"]["as_staging_scores_them"]["ece"]
+    pol, point = body["policy"], payload["operating_points"][1]
+    assert (pol["alpha"], pol["alpha_is_proposal"], pol["beta_is_proposal"]) == (0.03, False, False)
+    assert (pol["t_high"], pol["t_low"], pol["operating_point"]) == (0.8, 0.4, "alpha_0.03")
+    assert pol["coverage"] == point["all_pairs"]["coverage"] and pol["n"] == point["all_pairs"]["n"]
+    assert pol["curve"] == payload["curve_descriptive_only"]
+    assert pol["notes"] == ["one-sided 95% upper bound on the wrong-link share 57.9%: not within alpha (1 wrong of 7 accepted)"]
+    # The ablation shown is the selection year's, and says so.
+    assert body["ablation_year"] == 2024 and body["ablation"]["n"] == 24
+
+
+def test_a_held_out_file_that_is_not_marked_as_a_test_is_ignored(env, results_dir):
+    _write_calibration(results_dir)
+    _write_heldout(results_dir, split="select")
+    body = env["tc"].get("/api/integrity/calibration", headers=env["tech"]).json()
+    assert body["source"]["name"] == "calibration_2024_M2.json"
+
+
+def test_the_summary_hint_uses_the_held_out_primary_point(env, results_dir):
+    _write_policy(results_dir)
+    payload = _write_heldout(results_dir)
+    stat = _stats(env["tc"].get("/api/integrity/summary", headers=env["tech"]).json())["Awaiting review"]
+    share = payload["operating_points"][1]["all_pairs"]["review_load"]["value"]
+    assert stat["hint"] == f"policy on the 2025 benchmark sends {100 * share:.1f}% of pairs to review"

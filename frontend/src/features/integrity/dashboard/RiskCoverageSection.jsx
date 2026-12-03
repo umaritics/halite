@@ -98,7 +98,14 @@ export default function RiskCoverageSection({ calibration, summary }) {
           <Proposal name="alpha" value={policy.alpha} isProposal={policy.alpha_is_proposal} />
           <Proposal name="beta" value={policy.beta} isProposal={policy.beta_is_proposal} />
           {finite(policy.t_high) && <li>chosen t_high {policy.t_high}</li>}
+          {finite(policy.t_low) && <li>chosen t_low {policy.t_low}</li>}
+          {policy.operating_point && <li>operating point {policy.operating_point}</li>}
         </ul>
+        {(policy.notes || []).length > 0 && (
+          <ul className="list-disc space-y-1 pl-5 text-xs text-secondary" aria-label="Policy notes">
+            {policy.notes.map((note) => <li key={note}>{note}</li>)}
+          </ul>
+        )}
         {policy.coverage && <p className="text-xs text-secondary">At the chosen threshold, coverage {withInterval(policy.coverage, percentage)}; wrong-link share {withInterval(policy.wrong_link_share, percentage)}.</p>}
       </div>
       <div className="grid gap-4 sm:grid-cols-2" aria-label="Queue before and after">
