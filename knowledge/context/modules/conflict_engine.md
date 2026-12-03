@@ -200,6 +200,10 @@ It refuses to run unless the protocol is committed, unchanged and on `origin/mai
 masking, prompt and source hash match. It chooses nothing. See
 [DEC-20261203-integrity-protocol-2025](../../decisions/DEC-20261203-integrity-protocol-2025.md).
 
+Masking sensitivity on 2024 (`classify_2024_M1_phi4-mini_v1.json` against the M2 file, same pairs and commit): with
+only the citation removed (M1), the deployed pipeline's recall rises from 75.8% to 90.2% while its false links do not
+change, and the rule's recall falls (a length artefact). M2 stays the headline masking (evidence log section 6.7).
+
 ## Fleet insights
 
 `GET /integrity/insights` (`backend/integrity/insights.py`, page `/app/integrity/insights`) describes past records:

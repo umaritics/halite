@@ -250,7 +250,10 @@ def fig_versions(results, year, protocol, a_name, b_name, labels, title, short):
     body, h = dot_panels(rows, series)
     caption = [f"Files: {a_name} (n = {n} pairs) and {b_name} (n = {b['n_pairs_scored']} pairs), deployed pipeline "
                "(systems.deployed_end_to_end). Each panel runs 0-100%; dots are point estimates, whiskers 95% intervals."]
-    return bundle(title, year, a["meta"]["masking"], n, reports_for(n, calibration_pair_block(results, year)), protocol,
+    # When the two files differ in masking, name both, so the subtitle never claims one masking for both.
+    maskings = a["meta"]["masking"] if a["meta"]["masking"] == b["meta"]["masking"] else \
+        f'{a["meta"]["masking"]} and {b["meta"]["masking"]}'
+    return bundle(title, year, maskings, n, reports_for(n, calibration_pair_block(results, year)), protocol,
                   [("dot", c, name) for name, c in series], body, h, caption, with_panel(rows), TABLE_COLS, short)
 
 
