@@ -348,3 +348,6 @@ def load_results_json_bytes(root=None, *, view='full') -> bytes:
 
 def load_results(root=None):
     return json.loads(load_results_json_bytes(root, view='full'))
+
+
+_DEFAULT_LOAD_RESULTS = load_results

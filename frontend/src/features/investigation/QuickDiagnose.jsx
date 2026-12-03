@@ -76,8 +76,8 @@ function QuickContents({ user }) {
     setGroundingFocus(id);
   }, []);
 
-  const handleSentenceFocus = useCallback((id, sentence) => {
-    setGroundingSentence({ recordId: id, sentence });
+  const handleSentenceFocus = useCallback((_, sentence) => {
+    setGroundingSentence(sentence);
   }, []);
 
   const runDiagnostic = async (asset, symptomText) => {
