@@ -634,15 +634,9 @@ Limits:
 
 ### 6.8 What is still missing
 
-The file each will produce:
-
 | Comparison | Needs | File |
 | --- | --- | --- |
-| Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
-
---- | --- | --- |
-| Masking M1 against M2 for the model (2024, v1) | the run `classify_2024_M1_phi4-mini_v1`, started 3 December 2026 | `classify_2024_M1_phi4-mini_v1.json` |
-| Review queue before and after (starts at 494) | WP-A3 re-triage dry run | dry-run output |
+| Review queue before and after on staging (starts at 494) | Umar runs `python -m integrity.retriage --dry-run --protocol --allow-neo4j` on the VM; steps in `docs/work/shahmeer/RETRIAGE_FOR_UMAR.md` | the dry-run output, committed under `backend/integrity/bench/results/` |
 
 ---
 
@@ -684,7 +678,7 @@ AI raters (section 6.4). What still needs him:
 3. The masked benchmark and why it is fair (section 7, points 2 and 3).
 4. Stage 1: the order matters and the top-1 limit costs about 8% (section 5.1).
 5. The bar: the best rule against the old system and the model on the same pairs (sections 5.2 and 6), then the fitted
-   confidence and the queue cut from 494 (pending).
+   confidence and the queue cut from 494 (waiting for Umar's staging dry run, section 6.8).
 
 Questions to expect: why a masked announced correction stands in for an unannounced one; why masking M2 and not M1
 (section 6.7); why one operator; how noisy the
@@ -791,3 +785,45 @@ Source: `backend/integrity/bench/results/intake_roundtrip_2024.json`.
   sentence, and a paraphrase counts as wrong. The confirm form shows the text for the user to correct.
 - **The form stores** tail, date, part, condition, location, JASC code and discrepancy. The other fields are shown
   but not stored (section 4, WP-A6).
+
+---
+
+## 13. The calibrated policy in the live engine
+
+Decided by Shahmeer on 4 December 2026 ([DEC-20261204-integrity-december-decisions](../../../knowledge/decisions/DEC-20261204-integrity-december-decisions.md)).
+
+How the setting works:
+- The engine runs the pre-registered model and the `alpha_0.03` thresholds when `INTEGRITY_POLICY=calibrated` is set.
+- The default, `handweighted`, keeps staging as it was.
+- The engine refuses a model file whose hash differs from the protocol.
+
+Two rules stay in front of the policy: a pair the screen keeps from the model is no action, and a split model vote goes
+to a person. Their cost was measured on the 2024 select year, on the top-candidate pairs staging scores. 2025 was not
+opened again.
+
+Source: `backend/integrity/bench/results/live_check_2024_M2.json`, from clean commit `de6229b`, n = 761 pairs.
+
+| Primary point, 2024 | As tested | As the engine runs it |
+| --- | --- | --- |
+| Linked automatically | 175 | 175 |
+| Sent to review | 170 | 171 |
+| No action | 416 | 415 |
+| Wrong among automatic links | 3.4% [1.1, 6.7] | 3.4% [1.1, 6.7] |
+| False-link rate | 1.5% [0.5, 3.0] | 1.5% [0.5, 3.0] |
+| Review load | 22.3% [19.6, 25.1] | 22.5% [19.7, 25.2] |
+| True corrections dismissed | 42 of 364 | 42 of 364 |
+
+The two rules moved 3 pairs, all negatives:
+- the screen moved 1 from review to no action;
+- vote splits moved 2 from no action to review.
+
+No true correction moved. So the engine runs the tested policy, with a negligible difference.
+
+A draft third rule was dropped. It refused to link when the model's label was not a supersession. On 2024 it would
+have moved 29 true corrections from automatic links to review and blocked no wrong link (`rejected_rule_no_link_against_model_label`
+in the same file). The fitted score is right where the model's label is wrong, which fits section 6.2: the label adds
+little.
+
+What the setting does not show yet:
+- the staging queue before and after (section 6.8);
+- a live calibrated decision in the demo, until the setting is on where the demo runs.

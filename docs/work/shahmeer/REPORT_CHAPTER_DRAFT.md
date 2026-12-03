@@ -136,8 +136,9 @@ At the frozen primary operating point (`alpha` 0.03), on 2025 [6.6]:
 - **The wrong-link bound rests on 75 automatic links.**
 - **The rule's thresholds were chosen by reading 2023 and 2024,** so 2025 is the only fair test of them, and it was run
   once.
-- **Staging is unchanged.** The policy is not yet wired into the engine, and switching it is a decision for after the
-  report.
+- **Staging is unchanged by default.** The engine runs the tested policy only when `INTEGRITY_POLICY=calibrated` is
+  set. On 2024 it then matches the tested policy except for 3 negatives (evidence log section 13). The staging queue
+  before and after is measured by a dry run on the VM.
 
 ## 7. Next steps
 
