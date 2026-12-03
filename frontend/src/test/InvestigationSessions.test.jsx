@@ -327,6 +327,30 @@ describe('Dashboard and future response views', () => {
     expect(screen.getByLabelText('Live ranking changes')).toHaveTextContent('NEW SEAL');
   });
 
+  it('transitions from zero turns to Turn 1 with beliefs and citations without a hooks mismatch', async () => {
+    sessionsAPI.get.mockResolvedValueOnce({ data: saved() });
+    sessionsAPI.turn.mockResolvedValueOnce({
+      data: reply({
+        beliefs: { calibrated: false, hypotheses: [{ part_name: 'PUMP', belief: 0.5 }], other: 0.5, entropy: 1 },
+        grounding: {
+          status: 'thresholds_pending',
+          checked_with: 'lexical',
+          evidence: [{ record_id: 'AALA2024010100001', text: 'Original pump leak narrative' }],
+          sentences: [{ text: 'Pump leak in AALA2024010100001.', citations: ['AALA2024010100001'], level: 'unrated' }],
+        },
+      }),
+    });
+
+    renderPage('/app/investigations/session-one');
+    const input = await screen.findByLabelText('Symptom, observation or check result');
+    fireEvent.change(input, { target: { value: 'Hydraulic pump pressure loss' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send observation' }));
+
+    const checkedRegion = await screen.findByRole('region', { name: 'Checked explanation' });
+    expect(within(checkedRegion).getByRole('button', { name: 'AALA2024010100001' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Relative support' })).toHaveTextContent('50.0%');
+  });
+
   it('shows the backend sentence labels and focuses the cited saved record', () => {
     const focus = vi.fn();
     render(<GroundedReply reply="ignored" onCitationFocus={focus} grounding={{ checked_with: 'lexical', sentences: [

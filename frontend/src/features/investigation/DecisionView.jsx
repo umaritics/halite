@@ -66,14 +66,17 @@ export function BeliefBars({ beliefs, previousBeliefs }) {
   const [expanded, setExpanded] = useState(false);
   const [hoveredName, setHoveredName] = useState(null);
 
-  if (!Array.isArray(beliefs?.hypotheses)) return null;
+  const hasHypotheses = Array.isArray(beliefs?.hypotheses);
 
-  const named = beliefs.hypotheses.map((item, idx) => ({
-    ...item,
-    rank: idx + 1,
-    key: `part:${item.part_name}`,
-    isOther: false,
-  }));
+  const named = useMemo(() => {
+    if (!hasHypotheses) return [];
+    return beliefs.hypotheses.map((item, idx) => ({
+      ...item,
+      rank: idx + 1,
+      key: `part:${item.part_name}`,
+      isOther: false,
+    }));
+  }, [hasHypotheses, beliefs]);
 
   const prevMap = useMemo(() => {
     const map = new Map();
@@ -84,6 +87,29 @@ export function BeliefBars({ beliefs, previousBeliefs }) {
     }
     return map;
   }, [previousBeliefs]);
+
+  const pieSlices = useMemo(() => {
+    if (!hasHypotheses) return [];
+    const slices = named.slice(0, 5).map((item, idx) => ({
+      name: item.part_name,
+      value: Math.max(0, Number(item.belief) || 0),
+      color: DONUT_COLOURS[idx % 5],
+    }));
+    const tailSum = named
+      .slice(5)
+      .reduce((acc, item) => acc + Math.max(0, Number(item.belief) || 0), 0);
+    const otherVal = (Number.isFinite(beliefs?.other) ? Math.max(0, beliefs.other) : 0) + tailSum;
+    if (otherVal > 0) {
+      slices.push({
+        name: named.length > 5 ? 'Remaining & other' : 'Other / outside ranking',
+        value: otherVal,
+        color: DONUT_COLOURS[5],
+      });
+    }
+    return slices.filter((s) => s.value > 0);
+  }, [hasHypotheses, named, beliefs?.other]);
+
+  if (!hasHypotheses) return null;
 
   const hasMore = named.length > INITIAL_BAR_LIMIT;
   const visibleNamed = expanded || !hasMore ? named : named.slice(0, INITIAL_BAR_LIMIT);
@@ -96,26 +122,6 @@ export function BeliefBars({ beliefs, previousBeliefs }) {
       isOther: true,
     });
   }
-
-  const pieSlices = useMemo(() => {
-    const slices = named.slice(0, 5).map((item, idx) => ({
-      name: item.part_name,
-      value: Math.max(0, Number(item.belief) || 0),
-      color: DONUT_COLOURS[idx % 5],
-    }));
-    const tailSum = named
-      .slice(5)
-      .reduce((acc, item) => acc + Math.max(0, Number(item.belief) || 0), 0);
-    const otherVal = (Number.isFinite(beliefs.other) ? Math.max(0, beliefs.other) : 0) + tailSum;
-    if (otherVal > 0) {
-      slices.push({
-        name: named.length > 5 ? 'Remaining & other' : 'Other / outside ranking',
-        value: otherVal,
-        color: DONUT_COLOURS[5],
-      });
-    }
-    return slices.filter((s) => s.value > 0);
-  }, [named, beliefs.other]);
 
   const hoveredSlice = pieSlices.find((s) => s.name === hoveredName) || null;
   const entropyDelta =
