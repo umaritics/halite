@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Badge } from '../../components/ui';
 import SourceNarrative from './SourceNarrative';
 
-export function TurnDeltaStrip({ currentTurn, previousTurn }) {
+export const TurnDeltaStrip = memo(TurnDeltaStripImpl);
+function TurnDeltaStripImpl({ currentTurn, previousTurn }) {
   const delta = currentTurn?.response?.ranking_delta;
   const movedUp = delta?.moved_up || [];
   const movedDown = delta?.moved_down || [];
@@ -64,7 +65,7 @@ export function TurnDeltaStrip({ currentTurn, previousTurn }) {
   );
 }
 
-export default function SavedEvidencePanel({ response, highlighted, onHighlight, sourceSelection }) {
+function SavedEvidencePanelImpl({ response, highlighted, onHighlight, sourceSelection }) {
   const [view, setView] = useState('all');
   const evidenceRefs = useRef({});
   const checks = response?.ranked_checks || [];
@@ -231,3 +232,6 @@ export default function SavedEvidencePanel({ response, highlighted, onHighlight,
     </div>
   );
 }
+
+const SavedEvidencePanel = memo(SavedEvidencePanelImpl);
+export default SavedEvidencePanel;

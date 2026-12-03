@@ -11,6 +11,18 @@ import { useAuth } from '../../context/AuthContext';
 import { sessionsAPI } from './api';
 import { clearLegacyInvestigations } from './privacy';
 import { ErrorCard, investigationError } from './feedback';
+import {
+  clearQueryCache,
+  dedupeInFlight,
+  deleteCached,
+  getCached,
+  invalidateScopePrefix,
+  setCached,
+  userScopeKey,
+} from './queryCache';
+
+const ASSETS_TTL_MS = 120_000;
+const SUMMARY_TTL_MS = 60_000;
 
 function formatTimestamp(value) {
   if (!value) return '';
@@ -53,8 +65,9 @@ function SessionOverviewStrip({ summary }) {
   );
 }
 
-function InvestigationList({ user, status, mine, search }) {
+function InvestigationList({ user, status, mine, search, onCreated }) {
   const navigate = useNavigate();
+  const scope = userScopeKey(user);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -63,11 +76,12 @@ function InvestigationList({ user, status, mine, search }) {
     };
   }, []);
 
+  const warmAssets = getCached(scope, 'assets:200', ASSETS_TTL_MS);
   const [items, setItems] = useState([]);
   const [cursor, setCursor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [assets, setAssets] = useState([]);
+  const [assets, setAssets] = useState(() => (warmAssets.hit ? warmAssets.value : []));
   const [assetError, setAssetError] = useState(false);
   const [asset, setAsset] = useState('');
   const [title, setTitle] = useState('');
@@ -97,21 +111,26 @@ function InvestigationList({ user, status, mine, search }) {
 
   useEffect(() => {
     let active = true;
-    const abort = new AbortController();
-    sessionsAPI
-      .assets(abort.signal)
-      .then(({ data }) => {
+    dedupeInFlight(scope, 'assets:200', () =>
+      sessionsAPI.assets().then(({ data }) => (Array.isArray(data) ? data : data?.items ?? [])),
+    )
+      .then((rows) => {
         if (!active) return;
-        setAssets(Array.isArray(data) ? data : data?.items ?? []);
+        setAssets(rows);
+        setAssetError(false);
+        setCached(scope, 'assets:200', rows);
       })
       .catch(() => {
-        if (active) setAssetError(true);
+        if (active) {
+          deleteCached(scope, 'assets:200');
+          setAssets([]);
+          setAssetError(true);
+        }
       });
     return () => {
       active = false;
-      abort.abort();
     };
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     clearLegacyInvestigations();
@@ -130,6 +149,9 @@ function InvestigationList({ user, status, mine, search }) {
         title: title.trim() || null,
         asset_id: asset || null,
       });
+      invalidateScopePrefix(scope, 'home:');
+      deleteCached(scope, 'sessions:summary');
+      onCreated?.();
       if (alive.current) navigate(`/app/investigations/${encodeURIComponent(data.id)}`);
     } catch (err) {
       if (alive.current) setError(investigationError(err));
@@ -342,21 +364,38 @@ function InvestigationList({ user, status, mine, search }) {
 
 export default function InvestigationsPage() {
   const { user } = useAuth();
+  const scope = userScopeKey(user);
+  const warmSummary = user ? getCached(scope, 'sessions:summary', SUMMARY_TTL_MS) : { hit: false };
   const [status, setStatus] = useState('');
   const [mine, setMine] = useState(true);
   const [search, setSearch] = useState('');
-  const [summary, setSummary] = useState(null);
+  const [summary, setSummary] = useState(() => (warmSummary.hit ? warmSummary.value : null));
 
   useEffect(() => {
-    if (!user || typeof sessionsAPI?.summary !== 'function') return undefined;
-    const abort = new AbortController();
-    Promise.resolve(sessionsAPI.summary(abort.signal))
+    if (!user) {
+      clearQueryCache();
+      setSummary(null);
+      return undefined;
+    }
+    if (typeof sessionsAPI?.summary !== 'function') return undefined;
+    let active = true;
+    dedupeInFlight(scope, 'sessions:summary', () => sessionsAPI.summary())
       .then((res) => {
-        if (!abort.signal.aborted && res?.data) setSummary(res.data);
+        if (active && res?.data) {
+          setSummary(res.data);
+          setCached(scope, 'sessions:summary', res.data);
+        }
       })
-      .catch(() => {});
-    return () => abort.abort();
-  }, [user]);
+      .catch(() => {
+        if (active) {
+          deleteCached(scope, 'sessions:summary');
+          setSummary(null);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, scope]);
 
   if (!user) return <p className="p-6 text-primary">Sign in to view your investigations.</p>;
 

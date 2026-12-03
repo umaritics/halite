@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, case, func, or_, select, update
 
 from db.models import utc_now
 from db.models.sessions import DiagnosticSession, SessionSnapshot, SessionTurn
@@ -198,17 +198,34 @@ class SessionService:
     def summary(self):
         scope = self._scope()
         with self.store.session_scope() as db:
-            counts = dict(db.execute(select(DiagnosticSession.status, func.count()).where(*scope)
-                                     .group_by(DiagnosticSession.status)).all())
-            turns = db.scalar(select(func.coalesce(func.sum(DiagnosticSession.turn_count), 0)).where(*scope)) or 0
-            with_outcome = db.scalar(select(func.count(DiagnosticSession.id)).where(
-                *scope, DiagnosticSession.status == 'closed',
-                DiagnosticSession.outcome_part.is_not(None), DiagnosticSession.outcome_part != '')) or 0
-            open_count, closed_count = counts.get('open', 0), counts.get('closed', 0)
+            row = db.execute(
+                select(
+                    func.coalesce(func.sum(case((DiagnosticSession.status == 'open', 1), else_=0)), 0),
+                    func.coalesce(func.sum(case((DiagnosticSession.status == 'closed', 1), else_=0)), 0),
+                    func.coalesce(func.sum(DiagnosticSession.turn_count), 0),
+                    func.coalesce(
+                        func.sum(
+                            case(
+                                (
+                                    and_(
+                                        DiagnosticSession.status == 'closed',
+                                        DiagnosticSession.outcome_part.is_not(None),
+                                        DiagnosticSession.outcome_part != '',
+                                    ),
+                                    1,
+                                ),
+                                else_=0,
+                            )
+                        ),
+                        0,
+                    ),
+                ).where(*scope)
+            ).one()
+            open_count, closed_count, turns, with_outcome = (int(v or 0) for v in row)
             return {'title': 'Investigation sessions', 'link': '/app/investigations', 'stats': [
                 {'label': 'Open investigations', 'value': open_count},
                 {'label': 'Closed investigations', 'value': closed_count},
             ], 'detail': {
                 'open': open_count, 'closed': closed_count,
-                'turns': int(turns), 'with_outcome': int(with_outcome),
+                'turns': turns, 'with_outcome': with_outcome,
             }}

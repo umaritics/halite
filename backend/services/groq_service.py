@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 
 import httpx
 
@@ -24,6 +25,9 @@ class GroqService:
         self.request_timeout_s = float(request_timeout_s)
         self.demo_mode = demo_mode
         self.client = None
+        self._http_lock = threading.Lock()
+        self._http_client = None
+        self._http_client_cls = None
         self.fallback_invocations: int = 0  # §7: incremented every time _demo_response is used
         if self.demo_mode:
             return
@@ -55,6 +59,30 @@ class GroqService:
     ) -> str:
         return self.chat_with_usage(messages, system_prompt, max_tokens, json_mode=json_mode)["content"]
 
+    def _get_http_client(self):
+        """Reuse one pooled httpx.Client when Client factory is unchanged."""
+        client_cls = httpx.Client
+        with self._http_lock:
+            if self._http_client is None or self._http_client_cls is not client_cls:
+                if self._http_client is not None:
+                    try:
+                        self._http_client.close()
+                    except Exception:
+                        pass
+                self._http_client = client_cls(timeout=self.request_timeout_s)
+                self._http_client_cls = client_cls
+            return self._http_client
+
+    def close(self) -> None:
+        with self._http_lock:
+            if self._http_client is not None:
+                try:
+                    self._http_client.close()
+                except Exception:
+                    pass
+                self._http_client = None
+                self._http_client_cls = None
+
     def _chat_openai_compatible(
         self, messages: list, system_prompt: str | None = None, max_tokens: int = 2048,
         json_mode: bool = False,
@@ -79,10 +107,10 @@ class GroqService:
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
-        with httpx.Client(timeout=self.request_timeout_s) as client:
-            response = client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            body = response.json()
+        client = self._get_http_client()
+        response = client.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        body = response.json()
         choices = body.get("choices") or []
         if not choices:
             raise RuntimeError("OpenAI-compatible LLM returned no choices")
