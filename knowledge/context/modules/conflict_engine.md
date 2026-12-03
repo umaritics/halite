@@ -132,9 +132,15 @@ The engine uses these only under `INTEGRITY_POLICY=calibrated` (above); the defa
   - not decided by a human.
 
   A queued prior that another accept has superseded is therefore left out, because the routes would refuse it.
-- `GET /api/integrity/calibration` reads the newest `calibration_models` row, or else the committed `calibration_*`,
-  `policy_*` and `ablation_*` files. It prefers 2024 and M2, and labels a 2025 file as a held-out test result. It
-  returns `{available: false}` when nothing exists, and carries the rank-1 block `as_staging_scores_them`.
+- `GET /api/integrity/calibration` reads the result to show, in this order:
+  1. the committed pre-registered held-out file `heldout_2025_M2.json`, when its meta says `split: test`. It is
+     labelled "Held-out test result (pre-registered, run once)". Its policy block is the protocol's primary operating
+     point (alpha 0.03, decided, not a proposal), with the curve, `t_low` and a note on the one-sided 95% upper bound.
+     The ablation shown with it is 2024's, marked `ablation_year`.
+  2. else the newest `calibration_models` row;
+  3. else the committed `calibration_*`, `policy_*` and `ablation_*` files, preferring 2024 and M2.
+- It returns `{available: false}` when nothing exists, and carries the rank-1 block `as_staging_scores_them`.
+- The summary's review hint uses the same held-out primary point when it is committed.
 - `GET /api/integrity/queue` returns the records awaiting review in a fixed order: closest to p = 0.5 first, then
   newest, then by id.
   - The cursor holds the sort key of the last item shown. Records decided between pages therefore never make the
