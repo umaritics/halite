@@ -20,7 +20,9 @@ sessions in their organisation; supervisors/admins can read all sessions in that
 organisation and change only their own. Invisible IDs return 404. Readable but
 non-owned sessions reject mutations with 403. Closed sessions are read only.
 Summary responses for service/demo callers preserve the preparation endpoint's
-empty statistics; real users receive counts from their visible session scope.
+empty statistics; real users receive counts from their visible session scope,
+preserving `stats` (`Open investigations`, `Closed investigations`) and adding a
+`detail` breakdown (`open`, `closed`, `turns`, `with_outcome`).
 
 ## Durable turns
 

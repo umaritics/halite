@@ -9,6 +9,7 @@ import AssetHistory from '../features/assets/AssetHistory';
 import api, { healthAPI, maintenanceAPI } from '../api/client';
 import { sessionsAPI } from '../features/investigation/api';
 import { evaluationAPI } from '../features/evaluation/api';
+import { integrityAPI } from '../features/integrity/api';
 
 const auth = vi.hoisted(() => ({
   user: { id: 'u1', organization_id: 'org1', role: 'technician', full_name: 'Ali', email: 'ali@x.test' },
@@ -32,6 +33,11 @@ vi.mock('../features/investigation/api', () => ({
 vi.mock('../features/evaluation/api', () => ({
   evaluationAPI: {
     summary: vi.fn(),
+  },
+}));
+vi.mock('../features/integrity/api', () => ({
+  integrityAPI: {
+    insights: vi.fn(),
   },
 }));
 
@@ -59,6 +65,7 @@ describe('Role-based HomePage dashboard', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     sessionsAPI.list.mockResolvedValue({ data: { items: [] } });
+    integrityAPI.insights.mockResolvedValue({ data: null });
     evaluationAPI.summary.mockResolvedValue({
       data: { stats: [{ label: 'Best 2025 Top-1', value: '20.6%' }] },
     });
@@ -90,6 +97,7 @@ describe('Role-based HomePage dashboard', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole('heading', { name: 'Technician workspace' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open investigations' })).toHaveAttribute('href', '/app/investigations');
     expect(screen.getByText('Welcome, Tariq')).toBeInTheDocument();
     expect(screen.getByText('Investigate an active fault')).toBeInTheDocument();
     expect(screen.getByText('Search historical evidence')).toBeInTheDocument();
@@ -104,6 +112,7 @@ describe('Role-based HomePage dashboard', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole('heading', { name: 'Supervisor command center' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open investigations' })).toHaveAttribute('href', '/app/investigations');
     expect(await screen.findByText(/14 records currently awaiting human review/)).toBeInTheDocument();
     expect(screen.getByText('Adjudicate review queue')).toBeInTheDocument();
     expect(screen.getByText('Open team investigations')).toBeInTheDocument();
@@ -118,6 +127,7 @@ describe('Role-based HomePage dashboard', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole('heading', { name: 'Administrator control center' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open investigations' })).toHaveAttribute('href', '/app/investigations');
     expect(screen.getByText('Manage members & invitations')).toBeInTheDocument();
     expect(await screen.findByText('Runtime health')).toBeInTheDocument();
     expect(screen.getByText('postgresql')).toBeInTheDocument();

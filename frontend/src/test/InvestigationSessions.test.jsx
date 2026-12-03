@@ -7,6 +7,7 @@ import HomePage from '../features/home/HomePage';
 import { GroundedReply, QuestionCard } from '../features/investigation/DecisionView';
 import { clearLegacyInvestigations, LEGACY_INVESTIGATION_KEYS } from '../features/investigation/privacy';
 import { sessionsAPI } from '../features/investigation/api';
+import { integrityAPI } from '../features/integrity/api';
 import api from '../api/client';
 
 const auth = vi.hoisted(() => ({ user: null }));
@@ -14,7 +15,9 @@ vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('../features/investigation/api', () => ({ sessionsAPI: {
   assets: vi.fn(), list: vi.fn(), get: vi.fn(), create: vi.fn(), turn: vi.fn(), close: vi.fn(), report: vi.fn(), summary: vi.fn(),
 } }));
-vi.mock('../api/client', () => ({ default: { get: vi.fn() } }));
+vi.mock('../features/integrity/api', () => ({ integrityAPI: { insights: vi.fn() } }));
+vi.mock('../features/evaluation/api', () => ({ evaluationAPI: { summary: vi.fn() } }));
+vi.mock('../api/client', () => ({ default: { get: vi.fn() }, healthAPI: { check: vi.fn() } }));
 
 const owner = { id: 'owner', organization_id: 'org', role: 'technician' };
 const saved = (overrides = {}) => ({
@@ -241,6 +244,111 @@ describe('Dashboard and future response views', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(api.get).toHaveBeenCalledTimes(6));
+  });
+
+  it('renders descriptive fleet telemetry when insights succeed and hides it when insights fail', async () => {
+    api.get.mockImplementation((path) => {
+      if (path === '/sessions/summary') {
+        return Promise.resolve({
+          data: {
+            title: 'Investigation sessions',
+            link: '/app/investigations',
+            stats: [{ label: 'Open investigations', value: 2 }, { label: 'Closed investigations', value: 3 }],
+            detail: { open: 2, closed: 3, turns: 11, with_outcome: 2 },
+          },
+        });
+      }
+      if (path === '/integrity/summary') {
+        return Promise.resolve({
+          data: {
+            title: 'Record integrity',
+            link: '/app/integrity',
+            stats: [
+              { label: 'Awaiting review', value: 10 },
+              { label: 'Linked automatically', value: 30 },
+              { label: 'Linked by citation', value: 5 },
+              { label: 'Decided by reviewers', value: 5 },
+            ],
+          },
+        });
+      }
+      return Promise.reject(new Error('not needed'));
+    });
+    integrityAPI.insights.mockResolvedValueOnce({
+      data: {
+        label: 'descriptive, not a prediction',
+        n_records: 2079,
+        n_aircraft: 118,
+        records_without_date: 0,
+        date_range: { from: '2025-01-01', to: '2025-12-31' },
+        by_month: [{ month: '2025-01', count: 40 }],
+        by_ata_chapter: [{ chapter: '32', count: 120 }],
+        repeat_faults_total: 4,
+        repeat_faults: [{ asset_id: 'a1', tail_number: 'N813SK', part_name: 'PROXIMITY SENSOR', count: 3, first: '2025-01-01', last: '2025-03-01' }],
+        corrections: { total_corrected: 141, linked_by_citation: 90, linked_automatically: 40, decided_by_reviewer: 11 },
+      },
+    });
+    const view = renderPage('/app/home');
+    expect(await screen.findByText('Fleet telemetry')).toBeInTheDocument();
+    expect(screen.getByText('Corpus resolution mix')).toBeInTheDocument();
+    expect(screen.getByText('Session lifecycle')).toBeInTheDocument();
+    expect(screen.getByText('2,079')).toBeInTheDocument();
+    expect(screen.getByText('PROXIMITY SENSOR')).toBeInTheDocument();
+    view.unmount();
+
+    integrityAPI.insights.mockRejectedValueOnce(new Error('offline'));
+    renderPage('/app/home');
+    await screen.findByText('Investigation sessions');
+    expect(screen.queryByText('Fleet telemetry')).not.toBeInTheDocument();
+  });
+
+  it('shows starter observation chips on an empty session and live rank delta badges between turns', async () => {
+    sessionsAPI.get.mockResolvedValueOnce({ data: saved() });
+    const view = renderPage('/app/investigations/session-one');
+    const chip = await screen.findByRole('button', { name: /Hydraulic pressure drop observed during taxi/i });
+    fireEvent.click(chip);
+    expect(screen.getByLabelText('Symptom, observation or check result')).toHaveValue(
+      'Hydraulic pressure drop observed during taxi with caution light illuminated.',
+    );
+    view.unmount();
+
+    const t1 = reply({ turn_id: 't1', turn_index: 1, beliefs: { calibrated: false, hypotheses: [{ part_name: 'PUMP', belief: 0.4 }], other: 0.6, entropy: 0.97 } });
+    const t2 = reply({
+      turn_id: 't2', turn_index: 2,
+      ranking_delta: { moved_up: ['VALVE'], moved_down: ['PUMP'], new: ['SEAL'] },
+      beliefs: { calibrated: false, hypotheses: [{ part_name: 'VALVE', belief: 0.7 }, { part_name: 'PUMP', belief: 0.2 }], other: 0.1, entropy: 0.62 },
+    });
+    sessionsAPI.get.mockResolvedValueOnce({ data: saved({ turn_count: 2, turns: [
+      { id: 't1', idx: 1, user_text: 'initial', response: t1 },
+      { id: 't2', idx: 2, user_text: 'follow up', response: t2 },
+    ] }) });
+    renderPage('/app/investigations/session-one');
+    expect(await screen.findByLabelText('Live ranking changes')).toHaveTextContent('▲ VALVE');
+    expect(screen.getByLabelText('Live ranking changes')).toHaveTextContent('NEW SEAL');
+  });
+
+  it('transitions from zero turns to Turn 1 with beliefs and citations without a hooks mismatch', async () => {
+    sessionsAPI.get.mockResolvedValueOnce({ data: saved() });
+    sessionsAPI.turn.mockResolvedValueOnce({
+      data: reply({
+        beliefs: { calibrated: false, hypotheses: [{ part_name: 'PUMP', belief: 0.5 }], other: 0.5, entropy: 1 },
+        grounding: {
+          status: 'thresholds_pending',
+          checked_with: 'lexical',
+          evidence: [{ record_id: 'AALA2024010100001', text: 'Original pump leak narrative' }],
+          sentences: [{ text: 'Pump leak in AALA2024010100001.', citations: ['AALA2024010100001'], level: 'unrated' }],
+        },
+      }),
+    });
+
+    renderPage('/app/investigations/session-one');
+    const input = await screen.findByLabelText('Symptom, observation or check result');
+    fireEvent.change(input, { target: { value: 'Hydraulic pump pressure loss' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send observation' }));
+
+    const checkedRegion = await screen.findByRole('region', { name: 'Checked explanation' });
+    expect(within(checkedRegion).getByRole('button', { name: 'AALA2024010100001' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Relative support' })).toHaveTextContent('50.0%');
   });
 
   it('shows the backend sentence labels and focuses the cited saved record', () => {

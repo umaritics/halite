@@ -55,7 +55,25 @@ A failed widget is hidden; all-widget failure is an explicit error with retry.
 Empty statistics are labelled absent, never invented as zero. Recent session
 loading/errors/empty states are independent of summary loading. `HomePage` adapts
 quick actions, widget order and secondary panels by `user.role` (`technician`,
-`supervisor`, `admin`) without inventing missing metrics.
+`supervisor`, `admin`) without inventing missing metrics, keeps an explicit
+`Open investigations` link across all roles, renders interactive Recharts
+pie/donut visuals (`IntegrityDonutCard`, `SessionsDonutCard`,
+`DecisionResearchSpotlight`), Suite B benchmark bars (`RetrievalBenchmarkVisual`),
+and optional descriptive fleet telemetry charts (`FleetTelemetrySection` backed by
+`integrityAPI.insights()`, hidden cleanly when unavailable) with subtle
+reduced-motion-safe entrance and hover transitions.
+
+## Investigation tabs polish
+
+`InvestigationsPage`, `InvestigationWorkspace`, `LiveRankingPanel`,
+`DecisionView`, `CloseSessionDialog`, `QuickDiagnose`, and `ResearchPage` use
+Halite's shared `PageHeader`, `Badge`, `Skeleton`, and `ResearchChart` primitives.
+`InvestigationWorkspace` provides a desktop split-screen studio: a ChatGPT/Gemini
+style conversational thread with right-aligned technician bubbles, fluid Halite
+assistant prose, clickable starter prompts, and a sticky Enter-to-send composer on
+the left; and a live intelligence inspector (`TurnDeltaStrip` rank/entropy shifts,
+interactive Recharts donut + animated `BeliefBars`, `Case information`, and
+tabbed scrollable `SavedEvidencePanel`) on the right.
 
 ## Registration and verification
 
