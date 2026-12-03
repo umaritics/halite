@@ -1,7 +1,11 @@
 """Dry-run re-triage: what the queue would look like if every analysed record were decided by rule R1 and the policy.
 
 Run from backend/:
+  python -m integrity.retriage --dry-run --protocol
   python -m integrity.retriage --dry-run --model MODEL.json --policy POLICY.json
+
+--protocol uses the model and primary thresholds the engine uses under INTEGRITY_POLICY=calibrated
+(integrity.live_policy, checked against the protocol's hash), so the table shows what switching would do.
 
 Nothing is written to the graph; there is no write mode (that is Shahmeer's decision). Records a person has
 decided are counted and never re-decided.
@@ -15,14 +19,10 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from integrity import apply, features as feature_lib
-from integrity.bench.run import LeakageError
-from integrity.calibrate import predict
+from integrity import apply, live_policy
 from integrity.bench.masking import MASKINGS
 from integrity.citations import parse_citations
-from integrity.policy import decide
 from integrity.proposal import _stored_mode, resolve_prior
-from integrity.timeutil import occurrence_gap_days, submission_gap_days
 from services.conflict_engine import find_candidate_pairs
 
 PAGE_SIZE = 100
@@ -79,26 +79,20 @@ def _after(graph_repo, record: dict, model: dict, thresholds: dict):
         if citations["missing"] and not citations["ineligible"]:
             return "no_action", None  # the engine's own answer when the cited report is not in the corpus
         return None, "cites_a_report_that_cannot_be_linked"
+    if record.get("analysis_method") == "screen":
+        return "no_action", None  # the engine under the calibrated policy does not score a screened pair
     prior_id, _ = resolve_prior(graph_repo, record)
     if not prior_id:
         return "no_action", None  # the engine found no earlier report to compare with
     prior = graph_repo.get_service_record(prior_id)
     if prior is None:
         return None, "proposed_prior_not_in_graph"
-    if submission_gap_days(record, prior) is None or occurrence_gap_days(record, prior) is None:
-        return None, "time_missing"  # features would score a missing time as same-day, which it is not
-    classification = _stored_classification(record)
     # Uncapped, like the benchmark's count (staging's cap of MAINT_MAX_CANDIDATES only limits what it sends on);
     # find_candidate_pairs reads the graph and ranks with candidates.rank_candidates, so nothing is written.
     n_candidates = len(find_candidate_pairs(graph_repo, record["record_id"], max_candidates=None, analysis_mode=_stored_mode(record)))
-    try:
-        row = feature_lib.pair_features(
-            record, prior, candidate_rank=1, n_candidates=n_candidates, classification=classification, masking="M1",
-        )
-    except LeakageError:
-        return None, "text_names_a_supplemental_report_without_an_id"
-    p = predict(model, row)
-    return decide(p, classification, t_high=thresholds["t_high"], t_low=thresholds["t_low"]), None
+    # The same scoring the engine runs under INTEGRITY_POLICY=calibrated, so this table measures the engine.
+    scored = live_policy.score(record, prior, _stored_classification(record), n_candidates, {"model": model, **thresholds})
+    return scored["outcome"], scored["reason"]
 
 
 def retriage(graph_repo, model: dict, thresholds: dict, *, now=None) -> dict:
@@ -173,15 +167,24 @@ def _open_graph(use_neo4j: bool):
 def main(argv=None, *, graph_repo=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dry-run", action="store_true", help="the only mode: read the graph, write nothing")
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--policy", required=True)
+    parser.add_argument("--protocol", action="store_true", help="the engine's calibrated policy: the protocol's model and primary thresholds")
+    parser.add_argument("--model")
+    parser.add_argument("--policy")
     parser.add_argument("--allow-neo4j", action="store_true", help="read the Neo4j the settings point at; without it only the in-memory graph is opened")
     args = parser.parse_args(argv)
     if not args.dry_run:
         print("refused: a write mode is Shahmeer's decision; run with --dry-run", file=sys.stderr)
         return 2
-    model = json.loads(Path(args.model).read_text(encoding="utf-8"))
-    thresholds = json.loads(Path(args.policy).read_text(encoding="utf-8"))["thresholds"]
+    if args.protocol == bool(args.model or args.policy) or (not args.protocol and not (args.model and args.policy)):
+        print("refused: pass --protocol, or both --model and --policy", file=sys.stderr)
+        return 2
+    if args.protocol:
+        policy = live_policy.load()
+        model, thresholds = policy["model"], {"t_high": policy["t_high"], "t_low": policy["t_low"]}
+        print(f"policy {policy['version']}: t_high {policy['t_high']}, t_low {policy['t_low']}")
+    else:
+        model = json.loads(Path(args.model).read_text(encoding="utf-8"))
+        thresholds = json.loads(Path(args.policy).read_text(encoding="utf-8"))["thresholds"]
     try:
         _require_masking(model)
     except ValueError as error:

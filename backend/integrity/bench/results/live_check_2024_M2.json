@@ -1,0 +1,99 @@
+{
+  "as_engine_runs_it": {
+    "coverage": {
+      "high": 0.8028909329829172,
+      "low": 0.7477003942181341,
+      "value": 0.7752956636005256
+    },
+    "false_link_rate": {
+      "high": 0.02977667493796526,
+      "low": 0.004901960784313725,
+      "value": 0.015113350125944584
+    },
+    "n": 761,
+    "outcome_counts": {
+      "auto_accepted": 175,
+      "needs_review": 171,
+      "no_action": 415
+    },
+    "review_load": {
+      "high": 0.25229960578186594,
+      "low": 0.19710906701708278,
+      "value": 0.22470433639947437
+    },
+    "true_corrections": 364,
+    "true_corrections_dismissed": 42,
+    "wrong_link_share": {
+      "high": 0.06666666666666667,
+      "low": 0.011111111111111112,
+      "value": 0.03428571428571429
+    }
+  },
+  "as_tested": {
+    "coverage": {
+      "high": 0.8042049934296978,
+      "low": 0.7490144546649146,
+      "value": 0.7766097240473062
+    },
+    "false_link_rate": {
+      "high": 0.02977667493796526,
+      "low": 0.004901960784313725,
+      "value": 0.015113350125944584
+    },
+    "n": 761,
+    "outcome_counts": {
+      "auto_accepted": 175,
+      "needs_review": 170,
+      "no_action": 416
+    },
+    "review_load": {
+      "high": 0.25098554533508544,
+      "low": 0.19579500657030224,
+      "value": 0.2233902759526938
+    },
+    "true_corrections": 364,
+    "true_corrections_dismissed": 42,
+    "wrong_link_share": {
+      "high": 0.06666666666666667,
+      "low": 0.011111111111111112,
+      "value": 0.03428571428571429
+    }
+  },
+  "meta": {
+    "bench_file": "bench_2024_M2.jsonl",
+    "bench_sha256": "312d290fb97da3f589e2aac7b857d1ce31ca7541e74416a7de32afb001d510ca",
+    "created_at_utc": "2026-12-03T20:36:15.507984+00:00",
+    "git_commit": "de6229bfd840000e7a62285ddcd40f2637174f8b",
+    "git_dirty": false,
+    "manifest_counts": {
+      "hard_negative": 499,
+      "positive": 396,
+      "presumed_negative": 396
+    },
+    "manifest_sha256": "a1aab601ce439b06e80142951b425a400889464e32a9b4510b1b5cc5a7e17807",
+    "masking": "M2",
+    "mode": null,
+    "model": null,
+    "n_resamples": 1000,
+    "pairs_without_prediction": 0,
+    "policy_version": "integrity-logreg-v1@protocol-2025-v1/alpha_0.03",
+    "positives_hidden_by_history_cap": 0,
+    "predictions_file": "bench_2024_M2__phi4-mini__v1__cascade.jsonl",
+    "prompt_version": null,
+    "run": null,
+    "scope": "top-candidate pairs only (candidate_rank 1), as staging scores them",
+    "screen_threshold": 0.79,
+    "seed": 20261124,
+    "split": "select",
+    "t_high": 0.9584257778991927,
+    "t_low": 0.6715325903353558,
+    "year": 2024
+  },
+  "moved": {
+    "screened: needs_review -> no_action (negative)": 1,
+    "vote_split: no_action -> needs_review (negative)": 2
+  },
+  "rejected_rule_no_link_against_model_label": {
+    "would move auto_accepted -> needs_review (true correction)": 29
+  }
+}
