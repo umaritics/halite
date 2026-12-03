@@ -196,10 +196,19 @@ class SessionService:
             return _session_dict(row)
 
     def summary(self):
+        scope = self._scope()
         with self.store.session_scope() as db:
-            counts = dict(db.execute(select(DiagnosticSession.status, func.count()).where(*self._scope())
+            counts = dict(db.execute(select(DiagnosticSession.status, func.count()).where(*scope)
                                      .group_by(DiagnosticSession.status)).all())
+            turns = db.scalar(select(func.coalesce(func.sum(DiagnosticSession.turn_count), 0)).where(*scope)) or 0
+            with_outcome = db.scalar(select(func.count(DiagnosticSession.id)).where(
+                *scope, DiagnosticSession.status == 'closed',
+                DiagnosticSession.outcome_part.is_not(None), DiagnosticSession.outcome_part != '')) or 0
+            open_count, closed_count = counts.get('open', 0), counts.get('closed', 0)
             return {'title': 'Investigation sessions', 'link': '/app/investigations', 'stats': [
-                {'label': 'Open investigations', 'value': counts.get('open', 0)},
-                {'label': 'Closed investigations', 'value': counts.get('closed', 0)},
-            ]}
+                {'label': 'Open investigations', 'value': open_count},
+                {'label': 'Closed investigations', 'value': closed_count},
+            ], 'detail': {
+                'open': open_count, 'closed': closed_count,
+                'turns': int(turns), 'with_outcome': int(with_outcome),
+            }}

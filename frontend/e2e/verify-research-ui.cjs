@@ -56,8 +56,10 @@ async function verifySourceHighlights(page, context, base, token, directory, the
   await quickPanel.screenshot({ path: path.join(directory, `source-quick-${theme}.png`) });
   await page.goto(base + '/app/investigations');
   await page.getByLabel('Investigation title (optional)').fill('Synthetic saved word highlighting');
-  const assetsResponse = await context.request.get(base + '/api/maintenance/assets', { headers: { Authorization: 'Bearer ' + token() } });
-  const asset = (await assetsResponse.json()).find(item => item.tail_number === 'N-HGL-LIVE');
+  const assetsResponse = await context.request.get(base + '/api/maintenance/assets?limit=200', { headers: { Authorization: 'Bearer ' + token() } });
+  const assetsPayload = await assetsResponse.json();
+  const assetsList = Array.isArray(assetsPayload) ? assetsPayload : (assetsPayload?.items || []);
+  const asset = assetsList.find(item => item.tail_number === 'N-HGL-LIVE');
   assert.ok(asset);
   await page.getByLabel('Aircraft', { exact: true }).selectOption(asset.id);
   await page.getByRole('button', { name: 'Create investigation', exact: true }).click();

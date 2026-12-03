@@ -112,6 +112,7 @@ def test_close_outcome_and_read_only_replay(environment):
     summary = client.get('/api/sessions/summary', headers=h['owner']).json()
     assert summary['stats'] == [{'label': 'Open investigations', 'value': 0},
                                  {'label': 'Closed investigations', 'value': 1}]
+    assert summary['detail'] == {'open': 0, 'closed': 1, 'turns': 0, 'with_outcome': 1}
 
 
 def test_other_technician_cannot_discover_read_or_write(environment):
