@@ -355,6 +355,18 @@ export default function EvidenceSearchPage() {
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-500/20">
                           <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                         </div>
+                        {h.breakdown && (
+                          <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-secondary">
+                            <span>BM25: {Number(h.breakdown.bm25 || 0).toFixed(3)}</span>
+                            <span>· Dense: {Number(h.breakdown.dense || 0).toFixed(3)}</span>
+                            <span>· Graph: {Number(h.breakdown.graph || 0).toFixed(3)}</span>
+                            {Number(h.breakdown.validity_penalty || 0) > 0 && (
+                              <span className="text-amber-500">
+                                · Validity penalty: ×{h.breakdown.validity_penalty}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </li>
                     );
                   })}
@@ -447,9 +459,16 @@ export default function EvidenceSearchPage() {
                       {hit.scores && (
                         <div className="mt-4 grid gap-3 border-t border-theme pt-3 sm:grid-cols-4">
                           <ScoreBar label="Combined" value={hit.scores.combined} />
-                          <ScoreBar label="Part overlap" value={hit.scores.part_overlap} />
+                          {typeof hit.scores.bm25 === 'number' && hit.scores.bm25 > 0 ? (
+                            <ScoreBar label="BM25" value={hit.scores.bm25} max={Math.max(10, hit.scores.bm25)} />
+                          ) : (
+                            <ScoreBar label="Part overlap" value={hit.scores.part_overlap} />
+                          )}
                           <ScoreBar label="Text overlap" value={hit.scores.text_overlap} />
-                          <ScoreBar label="Fleet match" value={hit.scores.fleet_match} />
+                          <ScoreBar
+                            label={typeof hit.scores.graph === 'number' && hit.scores.graph > 0 ? 'Graph scope' : 'Fleet match'}
+                            value={typeof hit.scores.graph === 'number' && hit.scores.graph > 0 ? hit.scores.graph : hit.scores.fleet_match}
+                          />
                         </div>
                       )}
                     </article>

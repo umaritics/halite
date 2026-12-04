@@ -68,3 +68,16 @@ def test_offline_mode_falls_back_without_corpus(graph_repo, monkeypatch):
     result = rank(gr, symptoms=["leak"], mode="dense")
     assert result["mode"] == "mid_heuristic"
     assert result["warnings"]
+
+
+def test_live_graph_bm25_graph_and_hybrid_rrf_with_breakdown(graph_repo, monkeypatch):
+    gr, aid = graph_repo
+    monkeypatch.setattr("retrieval.service._resolve_raw_dir", lambda: None)
+    for mode in ("bm25", "graph", "hybrid_rrf"):
+        res = rank(gr, asset_id=aid, symptoms=["hydraulic leak"], mode=mode, k=5)
+        assert res["mode"] == mode
+        assert res["hypotheses"]
+        bd = res["hypotheses"][0].get("breakdown")
+        assert bd is not None
+        assert {"bm25", "dense", "graph", "validity_penalty"}.issubset(bd.keys())
+        assert res["evidence"]

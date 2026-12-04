@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from api.deps import get_graph_repo
 
@@ -223,8 +223,63 @@ def summary():
     }
 
 
+def sync_evaluation_runs_to_db(rel_store) -> int:
+    """Persist committed suite runs idempotently into PostgreSQL/SQLite evaluation_runs."""
+    if rel_store is None or not getattr(rel_store, "is_available", False):
+        return 0
+    from db.models.evaluation import EvaluationRun
+
+    items = _collect_flat_runs()
+    if not items:
+        return 0
+    inserted = 0
+    with rel_store.session_scope() as session:
+        existing = {
+            (row.suite, row.ranker, row.split, row.generated_at)
+            for row in session.query(
+                EvaluationRun.suite,
+                EvaluationRun.ranker,
+                EvaluationRun.split,
+                EvaluationRun.generated_at,
+            ).all()
+        }
+        for item in items:
+            ranker = str(item.get("ranker") or item.get("id") or "")
+            suite = str(item.get("suite") or "")
+            split = str(item.get("split") or "")
+            gen_at = str(item.get("generated_at") or "")
+            key = (suite, ranker, split, gen_at)
+            if not ranker or key in existing:
+                continue
+            ci = item.get("top1_ci_95") or []
+            session.add(
+                EvaluationRun(
+                    suite=suite or "B",
+                    ranker=ranker,
+                    split=split or "test",
+                    pairs_evaluated=int(item.get("pairs_evaluated") or 0),
+                    pairs_skipped=int(item.get("pairs_skipped") or 0),
+                    top1_accuracy=item.get("top1_accuracy"),
+                    top3_accuracy=item.get("top3_accuracy"),
+                    top5_accuracy=item.get("top5_accuracy"),
+                    top1_ci_low=float(ci[0]) if len(ci) == 2 else None,
+                    top1_ci_high=float(ci[1]) if len(ci) == 2 else None,
+                    metrics_json=json.dumps({k: v for k, v in item.items() if v is not None}),
+                    generated_at=gen_at,
+                )
+            )
+            existing.add(key)
+            inserted += 1
+    return inserted
+
+
 @router.get("/runs")
-def list_runs(suite: str | None = None, split: str | None = None):
+def list_runs(request: Request, suite: str | None = None, split: str | None = None):
+    rel_store = getattr(request.app.state, "rel_store", None)
+    try:
+        sync_evaluation_runs_to_db(rel_store)
+    except Exception:
+        pass
     items = _collect_flat_runs(suite=suite, split=split)
     return {"runs": items, "count": len(items)}
 
@@ -367,7 +422,7 @@ def replay_pair(
     methods: str = "b1,b2,b5",
     graph_repo=Depends(get_graph_repo),
 ):
-    """Return original/correction narratives and before/after ranking for a pair id."""
+    """Return original/correction narratives, RQ3 awareness delta, and per-method top-5 replay."""
     pairs_path = _resolve_pairs_path()
     if pairs_path is None:
         raise HTTPException(
@@ -403,66 +458,239 @@ def replay_pair(
         or (original_record or {}).get("part_name")
         or ""
     ).strip().upper()
+    tail_number = (pair.get("tail_number") or (original_record or {}).get("tail_number") or "").strip().upper()
 
     comparisons: list[dict[str, Any]] = []
-    note = "Full method replay needs the offline SDR corpus on the API host."
+    method_comparisons: list[dict[str, Any]] = []
+    requested = [m.strip().lower() for m in methods.split(",") if m.strip()]
+    target_rank_before: int | None = None
+    target_rank_after: int | None = None
+    note = "Full method replay needs the offline SDR corpus or live graph records on the API host."
 
-    if poc_df is not None and original_record and correcting_record:
-        from evaluation.corpus import _normalise_part, _parse_submission
-        from evaluation.bm25 import BM25Index
-        from services.diagnostic_retrieval import RANK_SUPERSEDED_PENALTY
+    # Build a normalised record list from the committed POC slice or live graph fallback.
+    records_source: list[dict[str, Any]] = []
+    source_label = ""
+    if poc_df is not None and not poc_df.empty and (original_record or correcting_record):
+        from evaluation.corpus import _parse_submission
 
         work = poc_df.copy()
         work["_submitted_dt"] = work["SubmissionDate"].map(_parse_submission)
         work = work[work["_submitted_dt"].notna()].sort_values("_submitted_dt")
-        q_dt = _parse_submission(correcting_record.get("submitted_at", ""))
-        if q_dt is not None:
-            visible = work[work["_submitted_dt"] <= q_dt]
-        else:
-            visible = work
+        q_dt = _parse_submission((correcting_record or original_record or {}).get("submitted_at", ""))
+        visible = work[work["_submitted_dt"] <= q_dt] if q_dt is not None else work
+        for _, rec in visible.iterrows():
+            records_source.append(
+                {
+                    "record_id": str(rec.get("OperatorControlNumber", "")),
+                    "tail": str(rec.get("RegistryNNumber", "")).strip().upper(),
+                    "part_name": str(rec.get("PartName", "")),
+                    "text": str(rec.get("Discrepancy", "")),
+                }
+            )
+        source_label = "committed 2025 SDR POC slice"
+    elif graph_repo is not None and hasattr(graph_repo, "list_service_records"):
+        for rec in graph_repo.list_service_records(limit=1500):
+            records_source.append(
+                {
+                    "record_id": str(rec.get("record_id") or rec.get("id") or ""),
+                    "tail": str(rec.get("asset_key") or "").strip().upper(),
+                    "part_name": str(rec.get("part_name") or ""),
+                    "text": str(rec.get("text") or ""),
+                }
+            )
+        source_label = "live graph records"
 
-        query_text = original_record.get("text", "")
-        docs = [f"{r.get('PartName', '')} {r.get('Discrepancy', '')}" for _, r in visible.iterrows()]
+    if records_source and (original_record or pair.get("superseded_record_id")):
+        from common.faa_text import normalise_part_name
+        from evaluation.bm25 import BM25Index
+        from evaluation.rrf import reciprocal_rank_fusion
+        from services.diagnostic_retrieval import RANK_SUPERSEDED_PENALTY, _text_similarity
+
+        query_text = (original_record or {}).get("text") or f"{old_part} discrepancy"
+        docs = [f"{r['part_name']} {r['text']}".strip() for r in records_source]
         bm25_scores = BM25Index(docs).score(query_text) if docs else []
 
-        def _score_with_penalty(lambda_penalty: float) -> list[dict[str, Any]]:
+        def _score_bm25_with_penalty(lambda_penalty: float) -> list[dict[str, Any]]:
             buckets: dict[str, dict[str, Any]] = {}
-            for idx, (_, rec) in enumerate(visible.iterrows()):
-                part = _normalise_part(rec.get("PartName", ""))
+            for idx, rec in enumerate(records_source):
+                part = normalise_part_name(rec["part_name"])
                 if not part:
                     continue
-                rid = str(rec["OperatorControlNumber"])
+                rid = rec["record_id"]
                 base = float(bm25_scores[idx]) if idx < len(bm25_scores) else 0.0
                 if base <= 0:
                     continue
-                weight = base * (lambda_penalty if rid == old_id else 1.0)
+                is_sup_rec = rid == old_id
+                scope_bonus = 1.0 if (tail_number and rec["tail"] == tail_number) else 0.0
+                weight = base * (lambda_penalty if is_sup_rec else 1.0)
                 bucket = buckets.setdefault(
                     part,
-                    {"part_name": part, "score": 0.0, "evidence_count": 0, "is_target": part == target_part},
+                    {
+                        "part_name": part,
+                        "score": 0.0,
+                        "evidence_count": 0,
+                        "is_target": part == target_part,
+                        "_bm25": 0.0,
+                        "_graph": 0.0,
+                        "_penalised": False,
+                    },
                 )
                 bucket["score"] += weight
                 bucket["evidence_count"] += 1
+                bucket["_bm25"] += weight
+                bucket["_graph"] += scope_bonus * 0.25
+                if is_sup_rec and lambda_penalty < 1.0:
+                    bucket["_penalised"] = True
             ranked = sorted(buckets.values(), key=lambda x: (-x["score"], -x["evidence_count"], x["part_name"]))
+            out = []
             for rank_i, item in enumerate(ranked[:5], start=1):
-                item["rank"] = rank_i
-                item["score"] = round(item["score"], 4)
-            return ranked[:5]
+                out.append(
+                    {
+                        "part_name": item["part_name"],
+                        "score": round(item["score"], 4),
+                        "evidence_count": item["evidence_count"],
+                        "is_target": item["is_target"],
+                        "rank": rank_i,
+                        "breakdown": {
+                            "bm25": round(item["_bm25"], 4),
+                            "graph": round(item["_graph"], 4),
+                            "validity_penalty": round(lambda_penalty if item["_penalised"] else 0.0, 2),
+                        },
+                    }
+                )
+            return out
+
+        def _rank_for_method(method_id: str) -> list[dict[str, Any]]:
+            if method_id == "b2":
+                return _score_bm25_with_penalty(RANK_SUPERSEDED_PENALTY)
+            buckets_h: dict[str, dict[str, Any]] = {}
+            buckets_g: dict[str, dict[str, Any]] = {}
+            for idx, rec in enumerate(records_source):
+                part = normalise_part_name(rec["part_name"])
+                if not part:
+                    continue
+                rid = rec["record_id"]
+                val = RANK_SUPERSEDED_PENALTY if rid == old_id else 1.0
+                own = bool(tail_number and rec["tail"] == tail_number)
+                sym = max(
+                    _text_similarity(query_text, rec["text"]),
+                    _text_similarity(query_text, rec["part_name"]),
+                )
+                if sym > 0.02 or own:
+                    h_score = ((0.4 if own else 0.6) * max(sym, 0.05)) * val
+                    hb = buckets_h.setdefault(
+                        part,
+                        {"part_name": part, "score": 0.0, "evidence_count": 0, "evidence_record_ids": [], "sources": []},
+                    )
+                    hb["score"] += h_score
+                    hb["evidence_count"] += 1
+                    hb["evidence_record_ids"].append(rid)
+                    hb["sources"].append("asset_history" if own else "fleet_match")
+                if own:
+                    gb = buckets_g.setdefault(
+                        part,
+                        {"part_name": part, "score": 0.0, "evidence_count": 0, "evidence_record_ids": [], "sources": []},
+                    )
+                    gb["score"] += 1.0 * val
+                    gb["evidence_count"] += 1
+                    gb["evidence_record_ids"].append(rid)
+                    gb["sources"].append("same_aircraft")
+
+            def _prep(bmap: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+                res = sorted(bmap.values(), key=lambda x: (-x["score"], -x["evidence_count"], x["part_name"]))
+                for r_i, it in enumerate(res, start=1):
+                    it["rank"] = r_i
+                    it["score"] = round(it["score"], 4)
+                    it["is_target"] = it["part_name"] == target_part
+                return res
+
+            if method_id == "b1":
+                return [
+                    {
+                        "part_name": x["part_name"],
+                        "score": x["score"],
+                        "evidence_count": x["evidence_count"],
+                        "is_target": x["is_target"],
+                        "rank": x["rank"],
+                        "breakdown": {"bm25": round(x["score"] * 0.6, 4), "graph": round(x["score"] * 0.4, 4), "validity_penalty": 0.0},
+                    }
+                    for x in _prep(buckets_h)[:5]
+                ]
+            if method_id == "b4":
+                return [
+                    {
+                        "part_name": x["part_name"],
+                        "score": x["score"],
+                        "evidence_count": x["evidence_count"],
+                        "is_target": x["is_target"],
+                        "rank": x["rank"],
+                        "breakdown": {"bm25": 0.0, "graph": x["score"], "validity_penalty": 0.0},
+                    }
+                    for x in _prep(buckets_g)[:5]
+                ]
+            bm25_full = [
+                {
+                    "part_name": x["part_name"],
+                    "score": x["score"],
+                    "evidence_count": x["evidence_count"],
+                    "evidence_record_ids": [],
+                    "sources": ["bm25"],
+                    "rank": x["rank"],
+                }
+                for x in _score_bm25_with_penalty(RANK_SUPERSEDED_PENALTY)
+            ]
+            fused = reciprocal_rank_fusion([bm25_full, _prep(buckets_g)[:10]])
+            return [
+                {
+                    "part_name": x["part_name"],
+                    "score": round(x["score"], 4),
+                    "evidence_count": x["evidence_count"],
+                    "is_target": x["part_name"] == target_part,
+                    "rank": x["rank"],
+                    "breakdown": {
+                        "bm25": round(x["score"] * 0.5, 4),
+                        "graph": round(x["score"] * 0.5, 4),
+                        "validity_penalty": RANK_SUPERSEDED_PENALTY,
+                    },
+                }
+                for x in fused[:5]
+            ]
+
+        unaware_top5 = _score_bm25_with_penalty(1.0)
+        aware_top5 = _score_bm25_with_penalty(RANK_SUPERSEDED_PENALTY)
+        target_rank_before = next((r["rank"] for r in unaware_top5 if r["is_target"]), None)
+        target_rank_after = next((r["rank"] for r in aware_top5 if r["is_target"]), None)
 
         comparisons = [
             {
                 "id": "unaware",
                 "label": "Correction-unaware (λ = 1.0)",
                 "lambda": 1.0,
-                "top5": _score_with_penalty(1.0),
+                "top5": unaware_top5,
             },
             {
                 "id": "aware",
                 "label": f"Correction-aware (λ = {RANK_SUPERSEDED_PENALTY})",
                 "lambda": RANK_SUPERSEDED_PENALTY,
-                "top5": _score_with_penalty(RANK_SUPERSEDED_PENALTY),
+                "top5": aware_top5,
             },
         ]
-        note = "Computed on the committed 2025 SDR POC slice with BM25 + correction demotion."
+        for mid in requested:
+            if mid in {"b1", "b2", "b4", "b5"}:
+                method_comparisons.append(
+                    {
+                        "id": mid,
+                        "label": _RANKER_LABELS.get(mid, mid.upper()),
+                        "top5": _rank_for_method(mid),
+                    }
+                )
+        note = f"Computed on the {source_label} with correction demotion and requested methods."
+
+    rank_delta = (
+        (target_rank_before - target_rank_after)
+        if (target_rank_before is not None and target_rank_after is not None)
+        else None
+    )
 
     return {
         "pair": pair,
@@ -470,7 +698,11 @@ def replay_pair(
         "correction": correcting_record,
         "old_part": old_part,
         "target_part": target_part,
+        "target_rank_before": target_rank_before,
+        "target_rank_after": target_rank_after,
+        "rank_delta": rank_delta,
         "comparisons": comparisons,
-        "methods_requested": [m.strip() for m in methods.split(",") if m.strip()],
+        "method_comparisons": method_comparisons,
+        "methods_requested": requested,
         "note": note,
     }

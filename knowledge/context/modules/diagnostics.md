@@ -103,6 +103,7 @@ Response fields expected by UI (verify in code before renaming): `ranked_checks`
 - Flow: [FLOW-diagnose.md](../../flows/FLOW-diagnose.md)
 - U1 audit (executed inventory): [diagnostics_u1_audit.md](diagnostics_u1_audit.md)
 - WP-U6 UI & evaluation APIs: [DEC-20261202-wp-u6-evaluation-search-ui](../../decisions/DEC-20261202-wp-u6-evaluation-search-ui.md) — `frontend/src/features/retrieval/EvidenceSearchPage.jsx` (`/app/search`) and `frontend/src/features/evaluation/EvaluationLabPage.jsx` (`/app/evaluation`) backed by `/api/retrieval/*` and `/api/evaluation/*` (`docs/mid1/logs/` artifacts + `evaluation_runs` model).
+- V1 completion (WP-U0..U7): [DEC-20261205-umar-v1-completion](../../decisions/DEC-20261205-umar-v1-completion.md) — `backend/common/faa_text.py`, `backend/evaluation/{protocol,suite_a,error_analysis_export}.py`, live-graph BM25/Graph/RRF + per-hypothesis `breakdown`, `EvaluationRun` sync, and multi-method Case Replay.
 
 ## Investigation session extension
 

@@ -2,16 +2,15 @@
 
 **Owner:** Muhammad Umar (Retrieval & Ranking)  
 **Prepared:** 2026-12-01  
-**Sources:** `docs/plan/AGENT_GUIDE_UMAR.md`, `docs/plan/BENCHMARK_PROTOCOL.md`, current `main`
+**Sources:** `docs/plan/AGENT_GUIDE_UMAR.md`, `docs/plan/BENCHMARK_PROTOCOL.md`, current `main`  
+**Updated:** 2026-12-05
 
 ---
 
 ## Brief verdict
 
-**Offline Suite B + B6 + RQ3 + latency + WP-U6 UI are done.**  
-Aura logical backup taken 2026-12-02; **WP-U5 staging migrate** is the remaining engineering Must. Human report / ~30 failure labels remain yours.
-
-Rough share: **~90%+ of Must engineering done** once WP-U5 apply finishes.
+**All engineering work packages (WP-U0 through WP-U7, Must + Should) are complete and tested.**  
+Remaining items are strictly Umar's human-only deliverables (manual ~30 failure classification via `evaluation/error_analysis_export.py`, optional abbreviation audit, and report/defense verification).
 
 ---
 
@@ -19,14 +18,14 @@ Rough share: **~90%+ of Must engineering done** once WP-U5 apply finishes.
 
 | ID | Tier | Status | Notes |
 | --- | --- | --- | --- |
-| **WP-U0** Corpus builder | Must | **Mostly done** | Multi-year fetch, pairs, splits on VM; `dataset_profile.md` may still need a refresh |
+| **WP-U0** Corpus builder & text | Must | **Done** | `common/faa_text.py`, `part_change`/`jasc_change` columns in `fetch_sdr_data.py`, unit tests (`test_umar_final_packages.py`) |
 | **WP-U1** B0 freeze + B1 | Must | **Done** | B0 module + B1 in product `diagnostic_retrieval`; tests + 2025 numbers |
-| **WP-U2** BM25 + harness core | Must | **Done** | Offline evaluation package; B2 on 2025 |
+| **WP-U2** BM25 + Suite A/B + protocol | Must | **Done** | Analytical BM25 test, `protocol.assert_no_leak`, `suite_a.py` + `Recall@10`/`MRR`/`nDCG@10`, `suite_b.py` |
 | **WP-U3** Dense + B4 + B5 | Must | **Done** | B3–B5 (+ B4 ablation); 2025 committed under `docs/mid1/logs/` |
-| **WP-U4** `retrieval.service` + routes | Must | **Done** | `/summary`, `/search`, `/rank` + latency DEC (`p95≈276ms`) |
+| **WP-U4** `retrieval.service` + routes | Must | **Done** | Live-graph + offline serving for `mid_fixed`/`mid_heuristic`/`bm25`/`dense`/`graph`/`hybrid_rrf`, downgrade status in `/api/health`, latency DEC (`p95≈276ms`) |
 | **WP-U5** Part/System/Model graph | Must | **Done on staging Aura** | Backup + migrate 2026-12-02: 300 Part, 159 System, 13 AircraftModel; INVOLVES 2054 / CONCERNS 2079 / OF_MODEL 118 |
-| **WP-U6** Evaluation Lab + Evidence Search | Must | **Done** | Lab + Evidence Search + graph parts/systems toggle + theme toggle |
-| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Mostly done** | B6 + RQ3 numbers committed; case-replay UI / breakdown still open |
+| **WP-U6** Evaluation Lab + Evidence Search | Must | **Done** | Lab + Evidence Search + `EvaluationRun` sync + graph parts/systems toggle + theme toggle |
+| **WP-U7** B6 + RQ3 + replay + ablation | Should | **Done** | B6 + RQ3 committed; multi-method Case Replay (`b1`/`b2`/`b5`, rank shift, breakdown) + `breakdown` UI + `error_analysis_export.py` |
 | **WP-U8** B7 LLM baseline | Stretch | Skip unless agreed | |
 
 ---

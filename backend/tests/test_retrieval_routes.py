@@ -14,7 +14,8 @@ def client(monkeypatch):
         yield tc
 
 
-def test_retrieval_rank_and_search_mid_heuristic(client):
+def test_retrieval_rank_and_search_mid_heuristic(client, monkeypatch):
+    monkeypatch.setattr("retrieval.service._resolve_raw_dir", lambda: None)
     repo = client.app.state.graph_repo
     asset = repo.find_or_create_asset("NROUTE1", {"make": "TEST", "model": "M1"})
     repo.create_service_record(
@@ -43,6 +44,7 @@ def test_retrieval_rank_and_search_mid_heuristic(client):
         json={
             "query": "hydraulic pump leak",
             "asset_id": asset["id"],
+            "mode": "hybrid_rrf",
             "k": 5,
             "filters": {"scope": ["same_aircraft"], "jasc_code": "29"},
         },
@@ -50,12 +52,21 @@ def test_retrieval_rank_and_search_mid_heuristic(client):
     assert searched.status_code == 200
     payload = searched.json()
     assert "took_ms" in payload
+    assert payload["mode"] == "hybrid_rrf"
     assert payload["hypotheses"]
+    assert "breakdown" in payload["hypotheses"][0]
     assert payload["hits"]
     hit = payload["hits"][0]
     assert hit["asset_uuid"] == asset["id"]
     assert hit["scope"] == "same_aircraft"
     assert "combined" in hit["scores"]
+    assert "bm25" in hit["scores"]
+
+    summary_meta = client.get("/api/retrieval/summary").json()
+    assert summary_meta["mode"] in ("mid_heuristic", "bm25", "dense", "hybrid_rrf")
+    assert "corpus_loaded" in summary_meta
+    from retrieval.service import retrieval_status
+    assert retrieval_status()["downgraded"] is False
 
 
 def test_evaluation_runs_overview_summary_and_replay(client):
@@ -85,9 +96,17 @@ def test_evaluation_runs_overview_summary_and_replay(client):
     pairs_payload = pairs_resp.json()
     if pairs_payload["available"] and pairs_payload["pairs"]:
         pid = pairs_payload["pairs"][0]["pair_id"]
-        replay_resp = client.get(f"/api/evaluation/replay/{pid}")
+        replay_resp = client.get(f"/api/evaluation/replay/{pid}?methods=b1,b2,b5")
         assert replay_resp.status_code == 200
-        assert replay_resp.json()["pair"]["superseded_record_id"] == pid
+        replay = replay_resp.json()
+        assert replay["pair"]["superseded_record_id"] == pid
+        assert "target_rank_before" in replay
+        assert "target_rank_after" in replay
+        assert "method_comparisons" in replay
+
+    from db.models.evaluation import EvaluationRun
+    with client.app.state.rel_store.session_scope() as session:
+        assert session.query(EvaluationRun).count() >= 1
 
 
 def test_evaluation_run_model_registered():

@@ -12,6 +12,7 @@ Newest first. Status: `accepted` | `proposed` | `superseded`.
 
 | ID | Title | Status | Owners |
 | --- | --- | --- | --- |
+| [DEC-20261205-umar-v1-completion](DEC-20261205-umar-v1-completion.md) | Complete remaining V1 (Umar) FYP-I Final retrieval, evaluation, and replay items | accepted | Umar |
 | [DEC-20261203-investigation-performance-caching](DEC-20261203-investigation-performance-caching.md) | Investigation frontend code splitting, SWR memory caching, and backend payload/query optimizations | accepted | Usman |
 | [DEC-20261202-graph-assets-scalable-pagination](DEC-20261202-graph-assets-scalable-pagination.md) | Property projections, paginated assets, and aircraft-scoped graph overview | accepted | Umar, Shahmeer |
 | [DEC-20261202-role-home-pagination-perf](DEC-20261202-role-home-pagination-perf.md) | Role-based home dashboard, multi-item pagination, unified form/dropdown styling, and graph summary/badge speedup | accepted | Umar, Shahmeer, Usman |

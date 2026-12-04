@@ -31,6 +31,7 @@ const sampleResult = {
       rank: 1,
       evidence_count: 2,
       sources: ['asset_history', 'fleet_match'],
+      breakdown: { bm25: 0.25, dense: 0.1, graph: 0.0715, validity_penalty: 0 },
     },
   ],
   hits: [
@@ -110,6 +111,7 @@ describe('EvidenceSearchPage', () => {
       '/app/asset-history/uuid-1#AALA202501035620',
     );
     expect(screen.getByText(/1\. EMERGENCY LIGHT/)).toBeInTheDocument();
+    expect(screen.getByText(/BM25: 0\.250/)).toBeInTheDocument();
     expect(screen.getAllByText('Combined').length).toBe(2);
     const results = screen.getByRole('region', { name: 'Evidence results' });
     expect(within(results).getByText('This aircraft')).toBeInTheDocument();

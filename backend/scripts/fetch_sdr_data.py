@@ -67,6 +67,10 @@ _COLS_CODED_OPTIONAL = [
     "HowDiscovered",
     "NatureOfCondition",
     "PrecautionaryProcedure",
+    "StageOfOperationCode",
+    "HowDiscoveredCode",
+    "NatureOfConditionA",
+    "PrecautionaryProcedureA",
 ]
 
 EVAL_SPLITS = {
@@ -240,14 +244,25 @@ def extract_ground_truth_pairs(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             except Exception:
                 pass
 
+            old_part = ocn_index[cited_id].get("PartName", "")
+            new_part = row.get("PartName", "")
+            old_jasc = ocn_index[cited_id].get("JASCCode", "")
+            new_jasc = row.get("JASCCode", "")
+            from common.faa_text import classify_part_change
+
+            part_change = classify_part_change(old_part, new_part)
+            jasc_change = "same" if old_jasc.strip() == new_jasc.strip() else "changed"
+
             pairs.append({
                 "superseded_record_id": cited_id,
                 "superseding_record_id": row["OperatorControlNumber"],
                 "tail_number": citing_tail,
                 "days_between": days_between,
                 "submission_date": row.get("SubmissionDate", ""),
-                "superseded_part": ocn_index[cited_id].get("PartName", ""),
-                "superseding_part": row.get("PartName", ""),
+                "superseded_part": old_part,
+                "superseding_part": new_part,
+                "part_change": part_change,
+                "jasc_change": jasc_change,
             })
 
     pairs_df = pd.DataFrame(pairs) if pairs else pd.DataFrame(

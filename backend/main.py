@@ -137,8 +137,10 @@ def _health_payload():
             pass
 
     from domains.registry import list_domains
+    from retrieval.service import corpus_available, normalize_mode, retrieval_status
 
     domains = list_domains()
+    ret_status = retrieval_status()
 
     rel_store = getattr(app.state, "rel_store", None)
     auth_db_mode = rel_store.mode if rel_store is not None else "unconfigured"
@@ -159,6 +161,10 @@ def _health_payload():
         "domains": domains,
         "maintenance_corpus_loaded": maintenance_corpus_loaded,
         "maintenance_record_count": maintenance_record_count,
+        "retrieval_mode": normalize_mode(active_settings.RETRIEVAL_MODE),
+        "retrieval_corpus_available": corpus_available(),
+        "retrieval_downgraded": ret_status["downgraded"],
+        "retrieval_downgrade_reason": ret_status["downgrade_reason"],
         "fallback_invocations": groq_service.fallback_invocations if groq_service else 0,
         "auth_enabled": active_settings.api_auth_required,
         "auth_db_mode": auth_db_mode,

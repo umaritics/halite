@@ -383,34 +383,79 @@ function CaseReplayPanel({ pairsState }) {
               </div>
 
               {(data.comparisons || []).length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {data.comparisons.map((comp) => (
-                    <div key={comp.id} className="rounded-lg border border-theme p-4">
-                      <h4 className="font-brand text-sm text-primary">{comp.label}</h4>
-                      <ol className="mt-3 space-y-2 text-xs">
-                        {(comp.top5 || []).map((row) => (
-                          <li
-                            key={`${comp.id}-${row.part_name}`}
-                            className={`flex items-center justify-between gap-2 rounded px-2 py-1.5 ${
-                              row.is_target ? 'border border-accent/40 bg-accent/10' : 'border border-theme'
-                            }`}
-                          >
-                            <span className="font-medium text-primary">
-                              {row.rank}. {row.part_name}
-                              {row.is_target && (
-                                <Badge tone="accent" className="ml-2">
-                                  Target part
-                                </Badge>
-                              )}
-                            </span>
-                            <span className="font-mono text-secondary">
-                              {Number(row.score).toFixed(3)} ({row.evidence_count} rec)
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
+                <div className="space-y-4">
+                  {(data.target_rank_before != null || data.target_rank_after != null) && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-theme px-3 py-2 text-xs text-secondary">
+                      <span>Target part rank shift:</span>
+                      <span className="font-mono font-semibold text-primary">
+                        #{data.target_rank_before ?? '—'} → #{data.target_rank_after ?? '—'}
+                      </span>
+                      {typeof data.rank_delta === 'number' && data.rank_delta > 0 && (
+                        <Badge tone="accent">Moved up ↑{data.rank_delta}</Badge>
+                      )}
                     </div>
-                  ))}
+                  )}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {data.comparisons.map((comp) => (
+                      <div key={comp.id} className="rounded-lg border border-theme p-4">
+                        <h4 className="font-brand text-sm text-primary">{comp.label}</h4>
+                        <ol className="mt-3 space-y-2 text-xs">
+                          {(comp.top5 || []).map((row) => (
+                            <li
+                              key={`${comp.id}-${row.part_name}`}
+                              className={`space-y-1 rounded px-2 py-1.5 ${
+                                row.is_target ? 'border border-accent/40 bg-accent/10' : 'border border-theme'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium text-primary">
+                                  {row.rank}. {row.part_name}
+                                  {row.is_target && (
+                                    <Badge tone="accent" className="ml-2">
+                                      Target part
+                                    </Badge>
+                                  )}
+                                </span>
+                                <span className="font-mono text-secondary">
+                                  {Number(row.score).toFixed(3)} ({row.evidence_count} rec)
+                                </span>
+                              </div>
+                              {row.breakdown && (
+                                <p className="font-mono text-[11px] text-secondary">
+                                  bm25 {Number(row.breakdown.bm25 || 0).toFixed(2)} · graph {Number(row.breakdown.graph || 0).toFixed(2)}
+                                  {Number(row.breakdown.validity_penalty || 0) > 0 && ` · λ=${row.breakdown.validity_penalty}`}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                  {(data.method_comparisons || []).length > 0 && (
+                    <div className="grid gap-4 md:grid-cols-3">
+                      {data.method_comparisons.map((m) => (
+                        <div key={m.id} className="rounded-lg border border-theme p-3">
+                          <h5 className="font-brand text-xs text-primary">{m.label}</h5>
+                          <ol className="mt-2 space-y-1.5 text-xs">
+                            {(m.top5 || []).map((row) => (
+                              <li
+                                key={`${m.id}-${row.part_name}`}
+                                className={`flex items-center justify-between gap-2 rounded px-2 py-1 ${
+                                  row.is_target ? 'border border-accent/40 bg-accent/10 text-primary' : 'text-secondary'
+                                }`}
+                              >
+                                <span className="truncate font-medium">
+                                  {row.rank}. {row.part_name}
+                                </span>
+                                <span className="font-mono">{Number(row.score).toFixed(3)}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="text-xs text-secondary">{data.note}</p>

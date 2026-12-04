@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from api.deps import get_graph_repo, get_settings
 from retrieval.service import (
+    build_hypothesis_breakdown,
     corpus_available,
     normalize_mode,
     rank as rank_service,
@@ -161,16 +162,23 @@ def search(
         if filter_part and filter_part not in _normalise(item.get("part_name") or ""):
             continue
 
+        item_scores = item.get("scores") or {}
         part_sim = round(_text_similarity(req.query, item.get("part_name", "")), 4)
         text_sim = round(_text_similarity(req.query, item.get("text", "")), 4)
-        fleet_score = round(fleet_scores.get(rid, 0.0), 4)
+        fleet_score = round(fleet_scores.get(rid, float(item_scores.get("graph", 0.0))), 4)
+        bm25_sig = round(float(item_scores.get("bm25", 0.0)), 4)
+        dense_sig = round(float(item_scores.get("dense", 0.0)), 4)
+        graph_sig = round(float(item_scores.get("graph", 1.0 if scope == "same_aircraft" else (0.5 if scope == "same_model" else 0.0))), 4)
         is_sup = bool(item.get("is_superseded"))
         validity_factor = 0.3 if is_sup else 1.0
-        combined = round(
-            (fleet_score if fleet_score > 0 else max(part_sim * 0.6 + text_sim * 0.4, 0.0))
-            * validity_factor,
-            4,
-        )
+        if "combined" in item_scores:
+            combined = round(float(item_scores["combined"]), 4)
+        else:
+            combined = round(
+                (fleet_score if fleet_score > 0 else max(part_sim * 0.6 + text_sim * 0.4, 0.0))
+                * validity_factor,
+                4,
+            )
 
         hits.append(
             {
@@ -188,6 +196,9 @@ def search(
                     "part_overlap": part_sim,
                     "text_overlap": text_sim,
                     "fleet_match": fleet_score,
+                    "bm25": bm25_sig,
+                    "dense": dense_sig,
+                    "graph": graph_sig,
                     "validity_factor": validity_factor,
                     "combined": combined,
                 },
@@ -202,12 +213,17 @@ def search(
         )
     )
     hits = hits[: req.k]
+    sup_ids = {str(h.get("record_id")) for h in hits if h.get("is_superseded")}
+    hyps = [
+        {**h, "breakdown": build_hypothesis_breakdown(h, result.get("mode", mode), superseded_ids=sup_ids)}
+        for h in (result.get("hypotheses") or [])[: req.k]
+    ]
 
     return {
         "mode": result.get("mode", mode),
         "ranker_version": result.get("ranker_version", ranker_version(mode)),
         "hits": hits,
-        "hypotheses": result.get("hypotheses", [])[: req.k],
+        "hypotheses": hyps,
         "warnings": result.get("warnings", []),
         "took_ms": took_ms,
     }

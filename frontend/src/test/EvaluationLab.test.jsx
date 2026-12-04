@@ -119,17 +119,28 @@ const sampleReplay = {
   correction: { record_id: 'AALA202501035620', text: 'REPLACED LIGHT ASSEMBLY', occurred_at: '2025-01-03' },
   old_part: 'SIGN',
   target_part: 'LIGHT',
+  target_rank_before: 2,
+  target_rank_after: 1,
+  rank_delta: 1,
   comparisons: [
     {
       id: 'unaware',
       label: 'Correction-unaware (λ = 1.0)',
-      top5: [{ rank: 1, part_name: 'SIGN', score: 3.1, evidence_count: 1, is_target: false }],
+      top5: [
+        { rank: 1, part_name: 'SIGN', score: 3.1, evidence_count: 1, is_target: false, breakdown: { bm25: 3.1, graph: 0.25, validity_penalty: 0 } },
+        { rank: 2, part_name: 'LIGHT', score: 2.8, evidence_count: 2, is_target: true, breakdown: { bm25: 2.8, graph: 0.25, validity_penalty: 0 } },
+      ],
     },
     {
       id: 'aware',
       label: 'Correction-aware (λ = 0.3)',
-      top5: [{ rank: 1, part_name: 'LIGHT', score: 2.9, evidence_count: 2, is_target: true }],
+      top5: [
+        { rank: 1, part_name: 'LIGHT', score: 2.9, evidence_count: 2, is_target: true, breakdown: { bm25: 2.9, graph: 0.25, validity_penalty: 0.3 } },
+      ],
     },
+  ],
+  method_comparisons: [
+    { id: 'b2', label: 'B2 · BM25 lexical', top5: [{ rank: 1, part_name: 'LIGHT', score: 2.9, is_target: true }] },
   ],
 };
 
@@ -200,7 +211,9 @@ describe('EvaluationLabPage', () => {
     expect(screen.getByText('276.17 ms p95')).toBeInTheDocument();
     expect(screen.getByText('BAAI/bge-small-en-v1.5')).toBeInTheDocument();
     expect(screen.getByText(/n=82 named-to-named pairs/)).toBeInTheDocument();
-    expect(await screen.findByText('Target part')).toBeInTheDocument();
+    expect((await screen.findAllByText('Target part')).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('#2 → #1')).toBeInTheDocument();
+    expect(screen.getByText(/Moved up ↑1/)).toBeInTheDocument();
 
     // Switch to 2024 Selection split
     fireEvent.click(screen.getByRole('button', { name: '2024 Selection (Tune)' }));
