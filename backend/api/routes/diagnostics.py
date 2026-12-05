@@ -32,6 +32,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from api.deps import get_graph_repo, get_groq_service, get_settings
 from api.security import require_llm_rate_limit
+from integrity.validity import superseded_by
 from services.citation_validation import validate_citations
 from investigation.grounding_runtime import annotate_diagnose, load_configuration
 from investigation.beliefs import score_beliefs
@@ -299,7 +300,23 @@ def _asset_exists(graph_repo, asset_id: str) -> bool:
     return any(str(asset.get("id")) == asset_id for asset in graph_repo.list_assets_with_counts())
 
 
-def _record_evidence(record: dict) -> dict:
+def _link_superseded_ids(graph_repo, record_ids: list[str]) -> set[str]:
+    """Read authoritative SUPERSEDES links via integrity.validity when available."""
+    if not record_ids or graph_repo is None or not hasattr(graph_repo, "list_supersedes_links"):
+        return set()
+    return set(superseded_by(graph_repo, record_ids).keys())
+
+
+def _is_record_superseded(record: dict, link_superseded_ids: set[str] | None = None) -> bool:
+    rid = str(record.get("record_id", record.get("id", "")))
+    if link_superseded_ids and rid in link_superseded_ids:
+        return True
+    if bool(record.get("is_superseded")) or bool((record.get("corrected_by") or {}).get("record_id")):
+        return True
+    return record.get("status") == "superseded"
+
+
+def _record_evidence(record: dict, *, link_superseded_ids: set[str] | None = None) -> dict:
     status = record.get("status", "")
     return {
         "record_id": str(record.get("record_id", record.get("id", ""))),
@@ -307,18 +324,25 @@ def _record_evidence(record: dict) -> dict:
         "occurred_at": record.get("occurred_at", ""),
         "part_name": record.get("part_name", ""),
         "status": status,
-        "is_superseded": bool(record.get("is_superseded")) or status == "superseded",
+        "is_superseded": _is_record_superseded(record, link_superseded_ids),
         "text": record.get("text", ""),
     }
 
 
-def _collect_evidence(context: dict, ranked: list[dict], extra: list[dict] | None = None) -> list[dict]:
+def _collect_evidence(
+    context: dict,
+    ranked: list[dict],
+    extra: list[dict] | None = None,
+    *,
+    graph_repo=None,
+) -> list[dict]:
     records = [*(extra or []), *context.get("asset_history", []), *context.get("fleet_matches", [])]
     by_id = {
         str(record.get("record_id", record.get("id", ""))): record
         for record in records
         if record.get("record_id", record.get("id"))
     }
+    link_superseded_ids = _link_superseded_ids(graph_repo, list(by_id.keys()))
     ordered_ids = []
     for item in ranked[:10]:
         ordered_ids.extend(item.get("evidence_record_ids", []))
@@ -328,7 +352,7 @@ def _collect_evidence(context: dict, ranked: list[dict], extra: list[dict] | Non
         *[
             str(r.get("record_id", r.get("id", "")))
             for r in records
-            if r.get("is_superseded") or r.get("status") == "superseded"
+            if _is_record_superseded(r, link_superseded_ids)
         ],
         *[
             str(r.get("record_id", r.get("id", "")))
@@ -342,7 +366,7 @@ def _collect_evidence(context: dict, ranked: list[dict], extra: list[dict] | Non
         if record_id in seen or record_id not in by_id:
             continue
         seen.add(record_id)
-        result.append(_record_evidence(by_id[record_id]))
+        result.append(_record_evidence(by_id[record_id], link_superseded_ids=link_superseded_ids))
         if len(result) >= 20:
             break
     return result
@@ -436,7 +460,7 @@ def diagnose(
             raise HTTPException(status_code=503, detail=reason)
         if not context['asset_history']:
             raise HTTPException(404, f"No history found for asset_id={req.asset_id}.")
-        evidence = _collect_evidence(context, ranked)
+        evidence = _collect_evidence(context, ranked, graph_repo=graph_repo)
         degraded_result = {
             'asset_id': req.asset_id, 'symptom_text': req.symptom_text,
             'ranked_checks': ranked[:10], 'evidence': evidence, 'rare_cases': [],
@@ -521,6 +545,7 @@ def diagnose(
                 if rec:
                     known_records[str(rid)] = rec
 
+    diag_link_superseded_ids = _link_superseded_ids(graph_repo, [str(rid) for rid in all_cited_ids[:10]])
     evidence = []
     for rid in all_cited_ids[:10]:
         rec = known_records.get(rid)
@@ -531,7 +556,7 @@ def diagnose(
                 "occurred_at":  rec.get("occurred_at", ""),
                 "part_name":    rec.get("part_name", ""),
                 "status":       rec.get("status", ""),
-                "is_superseded": rec.get("status") == "superseded",
+                "is_superseded": _is_record_superseded(rec, diag_link_superseded_ids),
             })
 
     # 9. Rare cases
@@ -666,7 +691,7 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
     warnings.extend(rank_result.get("warnings") or [])
     delta = ranking_delta(previous_ranked, ranked)
     selected_records = _select_report_records(graph_repo, req.asset_id, req.message)
-    evidence = _collect_evidence(context, ranked, selected_records)
+    evidence = _collect_evidence(context, ranked, selected_records, graph_repo=graph_repo)
 
     if not ranked and not selected_records:
         warnings.append("No relevant service history was found for the accumulated case.")

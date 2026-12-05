@@ -1,0 +1,56 @@
+﻿{
+  "verified": true,
+  "measurement_accepted": true,
+  "provider_errors": 0,
+  "postflight_in_original_run": true,
+  "timeout_seconds": 600,
+  "source_sha": "7c212659068f1a454ebe5aebe3e1bb196c453406",
+  "model": "phi4-mini:latest",
+  "packet_sha256": "2e12df9469de9b8c15be818d8989f902dca5c4d3b687b733a70b0152ab42aa77",
+  "n_attempts": 30,
+  "excluded_warmups": 1,
+  "summaries": [
+    {
+      "arm": "evidence",
+      "task": "facts",
+      "attempts": 10,
+      "responses": 10,
+      "valid_outputs": 10,
+      "citation_occurrences": 0,
+      "in_evidence_citations": 0,
+      "sentences": 0,
+      "unrated": 0,
+      "unsupported_or_uncited": 0,
+      "mean_wall_seconds": 45.23716482189996
+    },
+    {
+      "arm": "evidence",
+      "task": "prose",
+      "attempts": 10,
+      "responses": 10,
+      "valid_outputs": 10,
+      "citation_occurrences": 66,
+      "in_evidence_citations": 64,
+      "sentences": 143,
+      "unrated": 44,
+      "unsupported_or_uncited": 99,
+      "mean_wall_seconds": 206.15646680059993
+    },
+    {
+      "arm": "no_evidence",
+      "task": "prose",
+      "attempts": 10,
+      "responses": 10,
+      "valid_outputs": 10,
+      "citation_occurrences": 0,
+      "in_evidence_citations": 0,
+      "sentences": 47,
+      "unrated": 0,
+      "unsupported_or_uncited": 47,
+      "mean_wall_seconds": 59.91610382380007
+    }
+  ],
+  "human_accuracy_measured": false,
+  "m4_measurement": false,
+  "note": "No new model calls; raw audit replay and independent scalar summary arithmetic."
+}

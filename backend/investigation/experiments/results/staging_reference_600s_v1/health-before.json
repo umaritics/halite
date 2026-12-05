@@ -1,0 +1,34 @@
+{
+  "status": "ok",
+  "app": "Halite",
+  "demo_mode": false,
+  "neo4j_configured": true,
+  "using_memory_graph": false,
+  "groq_configured": true,
+  "llm_provider": "openai_compatible",
+  "graph_mode": "neo4j",
+  "llm_mode": "live",
+  "model": "phi4-mini",
+  "maint_threshold": 0.5,
+  "domains": [
+    {
+      "key": "maintenance",
+      "display_name": "Maintenance / Field Service",
+      "subject_label": "Asset",
+      "record_label": "ServiceRecord",
+      "is_default": true
+    }
+  ],
+  "maintenance_corpus_loaded": true,
+  "maintenance_record_count": 2079,
+  "retrieval_mode": "mid_heuristic",
+  "retrieval_corpus_available": false,
+  "retrieval_downgraded": false,
+  "retrieval_downgrade_reason": null,
+  "fallback_invocations": 0,
+  "auth_enabled": true,
+  "auth_db_mode": "postgresql",
+  "openapi_enabled": false,
+  "git_sha": "7c212659068f1a454ebe5aebe3e1bb196c453406",
+  "deployed_at": "2026-12-05T09:56:20Z"
+}

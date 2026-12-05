@@ -1,0 +1,2001 @@
+{
+  "proposal": {
+    "theta_lo": 0.4,
+    "theta_hi": 1.0,
+    "lexical_weight": 1,
+    "whitelist": [],
+    "provenance": "Human-label fit proposal; user acceptance still required."
+  },
+  "fit_n": 99,
+  "validation_n": 51,
+  "fit_originals": [
+    "AALA202401088409",
+    "AALA202401100167",
+    "AALA202401171463",
+    "AALA202401184376",
+    "AALA202401243830",
+    "AALA202401266786",
+    "AALA202402127995",
+    "AALA202402137664",
+    "AALA202403073350",
+    "AALA202403187421",
+    "AALA202403257444",
+    "AALA202404052825",
+    "AALA202404083318",
+    "AALA202404087903",
+    "AALA202404159367",
+    "AALA202404249531",
+    "AALA202404263142",
+    "AALA202404305146",
+    "AALA202405170687",
+    "AALA202405239978",
+    "AALA202405291255",
+    "AALA202405308992",
+    "AALA202407087333",
+    "AALA202407116413",
+    "AALA202407194537",
+    "AALA202407245728",
+    "AALA202408089660",
+    "AALA202408090095",
+    "AALA202408138484",
+    "AALA202408198637",
+    "AALA202408208995",
+    "AALA202408213636",
+    "AALA202408217412"
+  ],
+  "validation_originals": [
+    "AALA202408279576",
+    "AALA202408305512",
+    "AALA202409161608",
+    "AALA202409179472",
+    "AALA202410178089",
+    "AALA202410293030",
+    "AALA202410297493",
+    "AALA202410311758",
+    "AALA202411043044",
+    "AALA202411072840",
+    "AALA202411140871",
+    "AALA202412021566",
+    "AALA202412092353",
+    "AALA202412094313",
+    "AALA202412119374",
+    "AALA202412134402",
+    "AALA202412189197"
+  ],
+  "fit_choice": {
+    "theta_lo": 0.4,
+    "theta_hi": 1.0,
+    "macro_f1": 0.7931397306397306,
+    "fit_metrics": {
+      "n": 99,
+      "accuracy": 0.8383838383838383,
+      "confusion": {
+        "supported": {
+          "supported": 32,
+          "weak": 2,
+          "unsupported": 0,
+          "uncited": 0,
+          "unrated": 0
+        },
+        "partly_supported": {
+          "supported": 0,
+          "weak": 10,
+          "unsupported": 10,
+          "uncited": 0,
+          "unrated": 0
+        },
+        "unsupported": {
+          "supported": 0,
+          "weak": 4,
+          "unsupported": 41,
+          "uncited": 0,
+          "unrated": 0
+        }
+      },
+      "classes": {
+        "supported": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "unsupported": {
+          "tp": 41,
+          "fp": 10,
+          "fn": 4,
+          "precision": 0.803921568627451,
+          "recall": 0.9111111111111111,
+          "f1": 0.8541666666666666
+        }
+      }
+    }
+  },
+  "validation_metrics": {
+    "n": 51,
+    "accuracy": 0.8823529411764706,
+    "confusion": {
+      "supported": {
+        "supported": 16,
+        "weak": 1,
+        "unsupported": 0,
+        "uncited": 0,
+        "unrated": 0
+      },
+      "partly_supported": {
+        "supported": 0,
+        "weak": 3,
+        "unsupported": 4,
+        "uncited": 0,
+        "unrated": 0
+      },
+      "unsupported": {
+        "supported": 0,
+        "weak": 1,
+        "unsupported": 26,
+        "uncited": 0,
+        "unrated": 0
+      }
+    },
+    "classes": {
+      "supported": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9411764705882353,
+        "f1": 0.9696969696969697
+      },
+      "unsupported": {
+        "tp": 26,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.8666666666666667,
+        "recall": 0.9629629629629629,
+        "f1": 0.9122807017543859
+      }
+    }
+  },
+  "fit_table": [
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 0.5,
+      "macro_f1": 0.6387994057854043,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6464646464646465,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 2,
+            "weak": 18,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 1,
+            "weak": 30,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9142857142857143,
+            "recall": 0.9411764705882353,
+            "f1": 0.927536231884058
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 0.6,
+      "macro_f1": 0.6525259765204111,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6565656565656566,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 19,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 31,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 0.7,
+      "macro_f1": 0.6525259765204111,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6565656565656566,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 19,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 31,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 0.8,
+      "macro_f1": 0.6640728154542875,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6666666666666666,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 20,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 31,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 0.9,
+      "macro_f1": 0.6640728154542875,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6666666666666666,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 20,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 31,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.1,
+      "theta_hi": 1.0,
+      "macro_f1": 0.6640728154542875,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.6666666666666666,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 20,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 31,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 31,
+            "precision": 1.0,
+            "recall": 0.3111111111111111,
+            "f1": 0.4745762711864407
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 0.5,
+      "macro_f1": 0.7434720243320908,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7575757575757576,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 2,
+            "weak": 15,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 1,
+            "weak": 16,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9142857142857143,
+            "recall": 0.9411764705882353,
+            "f1": 0.927536231884058
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 0.6,
+      "macro_f1": 0.7579613892261182,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7676767676767676,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 16,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 0.7,
+      "macro_f1": 0.7579613892261182,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7676767676767676,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 16,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 0.8,
+      "macro_f1": 0.7712273107009949,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7777777777777778,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 0.9,
+      "macro_f1": 0.7712273107009949,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7777777777777778,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.2,
+      "theta_hi": 1.0,
+      "macro_f1": 0.7712273107009949,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.7777777777777778,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 3,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 17,
+            "unsupported": 28,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 28,
+            "fp": 3,
+            "fn": 17,
+            "precision": 0.9032258064516129,
+            "recall": 0.6222222222222222,
+            "f1": 0.7368421052631579
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 0.5,
+      "macro_f1": 0.7607678053065117,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.797979797979798,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 2,
+            "weak": 11,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 1,
+            "weak": 8,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9142857142857143,
+            "recall": 0.9411764705882353,
+            "f1": 0.927536231884058
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 0.6,
+      "macro_f1": 0.7771817445541847,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8080808080808081,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 12,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 9,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 0.7,
+      "macro_f1": 0.7771817445541847,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8080808080808081,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 12,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 9,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 0.8,
+      "macro_f1": 0.7929292929292929,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 13,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 9,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 0.9,
+      "macro_f1": 0.7929292929292929,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 13,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 9,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.3,
+      "theta_hi": 1.0,
+      "macro_f1": 0.7929292929292929,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 13,
+            "unsupported": 7,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 9,
+            "unsupported": 36,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 36,
+            "fp": 7,
+            "fn": 9,
+            "precision": 0.8372093023255814,
+            "recall": 0.8,
+            "f1": 0.8181818181818182
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 0.5,
+      "macro_f1": 0.7555171277997365,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 2,
+            "weak": 8,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 1,
+            "weak": 3,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 3,
+            "fn": 2,
+            "precision": 0.9142857142857143,
+            "recall": 0.9411764705882353,
+            "f1": 0.927536231884058
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 0.6,
+      "macro_f1": 0.7745587538497986,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8282828282828283,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 9,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 0.7,
+      "macro_f1": 0.7745587538497986,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8282828282828283,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 9,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 0.8,
+      "macro_f1": 0.7931397306397306,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8383838383838383,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 10,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 0.9,
+      "macro_f1": 0.7931397306397306,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8383838383838383,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 10,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.4,
+      "theta_hi": 1.0,
+      "macro_f1": 0.7931397306397306,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8383838383838383,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 10,
+            "unsupported": 10,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 10,
+            "fn": 4,
+            "precision": 0.803921568627451,
+            "recall": 0.9111111111111111,
+            "f1": 0.8541666666666666
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.5,
+      "theta_hi": 0.6,
+      "macro_f1": 0.7387336662389967,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8080808080808081,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 7,
+            "unsupported": 12,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 12,
+            "fn": 4,
+            "precision": 0.7735849056603774,
+            "recall": 0.9111111111111111,
+            "f1": 0.8367346938775511
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.5,
+      "theta_hi": 0.7,
+      "macro_f1": 0.7387336662389967,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8080808080808081,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 7,
+            "unsupported": 12,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 12,
+            "fn": 4,
+            "precision": 0.7735849056603774,
+            "recall": 0.9111111111111111,
+            "f1": 0.8367346938775511
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.5,
+      "theta_hi": 0.8,
+      "macro_f1": 0.7590066329562127,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 8,
+            "unsupported": 12,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 12,
+            "fn": 4,
+            "precision": 0.7735849056603774,
+            "recall": 0.9111111111111111,
+            "f1": 0.8367346938775511
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.5,
+      "theta_hi": 0.9,
+      "macro_f1": 0.7590066329562127,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 8,
+            "unsupported": 12,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 12,
+            "fn": 4,
+            "precision": 0.7735849056603774,
+            "recall": 0.9111111111111111,
+            "f1": 0.8367346938775511
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.5,
+      "theta_hi": 1.0,
+      "macro_f1": 0.7590066329562127,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 8,
+            "unsupported": 12,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 4,
+            "unsupported": 41,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 41,
+            "fp": 12,
+            "fn": 4,
+            "precision": 0.7735849056603774,
+            "recall": 0.9111111111111111,
+            "f1": 0.8367346938775511
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.6,
+      "theta_hi": 0.7,
+      "macro_f1": 0.722245223259569,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 1,
+            "weak": 5,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 1,
+            "unsupported": 44,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9696969696969697,
+            "recall": 0.9411764705882353,
+            "f1": 0.9552238805970149
+          },
+          "unsupported": {
+            "tp": 44,
+            "fp": 14,
+            "fn": 1,
+            "precision": 0.7586206896551724,
+            "recall": 0.9777777777777777,
+            "f1": 0.8543689320388349
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.6,
+      "theta_hi": 0.8,
+      "macro_f1": 0.7459530017280268,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8282828282828283,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 6,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 1,
+            "unsupported": 44,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 44,
+            "fp": 14,
+            "fn": 1,
+            "precision": 0.7586206896551724,
+            "recall": 0.9777777777777777,
+            "f1": 0.8543689320388349
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.6,
+      "theta_hi": 0.9,
+      "macro_f1": 0.7459530017280268,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8282828282828283,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 6,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 1,
+            "unsupported": 44,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 44,
+            "fp": 14,
+            "fn": 1,
+            "precision": 0.7586206896551724,
+            "recall": 0.9777777777777777,
+            "f1": 0.8543689320388349
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.6,
+      "theta_hi": 1.0,
+      "macro_f1": 0.7459530017280268,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.8282828282828283,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 6,
+            "unsupported": 14,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 1,
+            "unsupported": 44,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 44,
+            "fp": 14,
+            "fn": 1,
+            "precision": 0.7586206896551724,
+            "recall": 0.9777777777777777,
+            "f1": 0.8543689320388349
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.7,
+      "theta_hi": 0.8,
+      "macro_f1": 0.6565656565656566,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.797979797979798,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 2,
+            "unsupported": 18,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 0,
+            "unsupported": 45,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 45,
+            "fp": 18,
+            "fn": 0,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333334
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.7,
+      "theta_hi": 0.9,
+      "macro_f1": 0.6565656565656566,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.797979797979798,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 2,
+            "unsupported": 18,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 0,
+            "unsupported": 45,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 45,
+            "fp": 18,
+            "fn": 0,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333334
+          }
+        }
+      }
+    },
+    {
+      "theta_lo": 0.7,
+      "theta_hi": 1.0,
+      "macro_f1": 0.6565656565656566,
+      "fit_metrics": {
+        "n": 99,
+        "accuracy": 0.797979797979798,
+        "confusion": {
+          "supported": {
+            "supported": 32,
+            "weak": 2,
+            "unsupported": 0,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "partly_supported": {
+            "supported": 0,
+            "weak": 2,
+            "unsupported": 18,
+            "uncited": 0,
+            "unrated": 0
+          },
+          "unsupported": {
+            "supported": 0,
+            "weak": 0,
+            "unsupported": 45,
+            "uncited": 0,
+            "unrated": 0
+          }
+        },
+        "classes": {
+          "supported": {
+            "tp": 32,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9411764705882353,
+            "f1": 0.9696969696969697
+          },
+          "unsupported": {
+            "tp": 45,
+            "fp": 18,
+            "fn": 0,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333334
+          }
+        }
+      }
+    }
+  ],
+  "held_out_2025_used": false,
+  "accepted": false,
+  "agreement": {
+    "n": 150,
+    "observed_agreement": 0.9133333333333333,
+    "expected_agreement": 0.37666666666666665,
+    "cohens_kappa": 0.8609625668449198,
+    "disagreement_ids": [
+      "341b5fe97d85602a",
+      "4b22c64942e17bf6",
+      "5b3d8bbb1e6f03c4",
+      "5f848f94aa2bc6b1",
+      "70a7bc13c80c1a99",
+      "779396d2ea6c1ca6",
+      "8a12f5e70b7d91ac",
+      "9ce91c5be2528787",
+      "9fda169c3ef4a1b2",
+      "b04e4413c6912fbd",
+      "d155edee54c6cebb",
+      "ddb91b5b66cba41a",
+      "ef07f6e467b6c9f3"
+    ],
+    "reviewers": [
+      "ai rater a (blinded-strict-v1)",
+      "ai rater b (blinded-independent-v1)"
+    ],
+    "kappa_note": null
+  },
+  "sources_sha256": {
+    "packet": "82b4faa1396b17a4d987a28bdf888fc08f4c27913cabb096919f0227957641c4",
+    "first_labels": "3b992402a314055db1084e8717215b34847690e4b0cc7fc4e0cde8978501fa32",
+    "second_labels": "6dce2ad11bda5c72ca8f4b34c03b50a864bed93e520baba1e0ec8b522f45f12f",
+    "adjudications": "128ce3c7c9e0f79de482d66a8161c16778a408be8ebf81f88b12bfe739b0a779"
+  },
+  "method_files_sha256": {
+    "investigation\\experiments\\grounding_eval.py": "4f78095128d4ddd818f90b019cd4b0474d3ee0dfabb1d16fab7033475db0aef6",
+    "investigation\\experiments\\grounding_packet.py": "6d92119ca7def93d4ef448d3f8d06eb9751bb6c735cffada4826da9412648821",
+    "investigation\\grounding.py": "b0a413cf5f98aff7d30400cd7bf064a938306e56e1fe2b2138bd3a233acfdeed"
+  }
+}

@@ -67,6 +67,10 @@ unaccepted and whitelist empty until Usman's decision. Human labels, generated
 answer validation, L4/no-evidence comparison and 2025 final evaluation remain
 outstanding; no synthetic label is used as their substitute.
 
+### Blinded Dual-AI-Rater Calibration Audit (`grounding_calibration_v1`)
+
+To measure agreement and fit experimental lexical thresholds (`WP-S8`) without fabricating human reviews, two independent blinded AI raters (`AI Rater A` and `AI Rater B`) and an independent 3rd adjudicator (`AI Adjudicator C`) scored the 150 constructed pairs (`91.33%` agreement, `kappa = 0.8610`, `13` disagreements adjudicated). `grounding_eval.py` selected `theta_lo = 0.4`, `theta_hi = 1.0` (`macro_f1 = 0.7931` on `99` fit pairs; `88.24%` 3-class accuracy, `supported` P/R `100.0%/94.12%`, `unsupported` P/R `86.67%/96.30%` on `51` validation pairs). Outputs live under `backend/investigation/experiments/results/grounding_calibration_v1/` with `status: "experimental"`, transparently labeled as AI raters; `SESSION_GROUNDING_FILE` remains `""` by default pending human sign-off.
+
 For model-written quick diagnosis, L2 uses exact bounded prompt sources. The
 model-off deterministic template instead receives the full collected evidence
 list: its audit uses that supplied/displayed list. This distinction prevents

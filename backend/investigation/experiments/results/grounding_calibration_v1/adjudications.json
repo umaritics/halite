@@ -1,0 +1,67 @@
+{
+  "5f848f94aa2bc6b1": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms emergency turnback after takeoff when gear failed to retract first try, though return was to JFK (not PUJ) and shock absorber fault/grounding are omitted."
+  },
+  "ddb91b5b66cba41a": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report only notes a FADEC fail run performed on landing, giving no basis for grounding, emergency DFW return, climbout, Engine 1, or an overheat warning."
+  },
+  "5b3d8bbb1e6f03c4": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms grounding and crew-reported severe engine vibration/jolt with left yaw, though Engine #1 stall, FL310, 230 kts, and left-hand turn are missing or mismatched."
+  },
+  "ef07f6e467b6c9f3": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report describes a flickering sidewall light at 8D, which is a different component, location, and defect than a broken seat 22C exit path light housing."
+  },
+  "779396d2ea6c1ca6": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report covers a broken inside MDCR door handle, which is an unrelated door and defect compared to chronic repeats of a 2F-1L lavatory door binding."
+  },
+  "9fda169c3ef4a1b2": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms grounding and a fuel tank imbalance message, though it occurred on the left tank at 8,000 ft on departure rather than the right main tank at FL350."
+  },
+  "9ce91c5be2528787": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms all emergency lights were inop due to drained batteries, supporting emergency lighting failure while omitting seat 4D specificity and non-grounding."
+  },
+  "d155edee54c6cebb": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report describes a 540 lb left-right fuel imbalance on takeoff from a leak, unrelated to an ORD emergency diversion or 7500 lbs ACT-to-center auto-transfer failure."
+  },
+  "b04e4413c6912fbd": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report describes a center boost pump low pressure light staying on, a different pump and opposite fault from an unlit No. 2 aft fuel pump light when turned off."
+  },
+  "8a12f5e70b7d91ac": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms an Engine 1/left IDG drive caution and replacement, though it occurred on takeoff roll/taxi-in rather than a cruise failure and omits grounding."
+  },
+  "70a7bc13c80c1a99": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms aft cabin emergency lights inop (battery replaced), supporting cabin emergency lighting failure while omitting seat row 25 ABC and non-grounding."
+  },
+  "4b22c64942e17bf6": {
+    "label": "unsupported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report describes a stiff flight crew rest entry door latch, which is an unrelated part/location compared to an aft left lavatory-D entry door binding in its track."
+  },
+  "341b5fe97d85602a": {
+    "label": "partly_supported",
+    "reviewer": "AI Adjudicator C (blinded-v1)",
+    "rationale": "Report confirms an emergency was declared, though it occurred during climb-out with diversion to SDF rather than arriving into ORD and omits grounding status."
+  }
+}

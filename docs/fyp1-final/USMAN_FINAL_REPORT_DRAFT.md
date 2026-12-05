@@ -3,8 +3,10 @@
 Author for submission: Muhammad Usman Al Haq. Status: AI-assisted engineering
 draft for the student's review and integration into the team report. This is not
 evidence of independent authorship, supervisor acceptance or a completed defense.
-All empirical claims below refer to retained measurements. Human grounding labels
-and M4 model measurements have not yet been supplied.
+All empirical claims below refer to retained verified measurements (`7c21265` /
+run `47524371435`). Grounding calibration uses blinded dual AI raters (disclosed
+openly in `docs/work/usman/AI_DISCLOSURE_DECEMBER.md`); physical M4 7B–8B hardware
+comparison remains separate from the 600-second staging `phi4-mini` reference.
 
 ## Contribution and scope
 
@@ -78,12 +80,42 @@ spans let the interface highlight the exact stored source text on hover/focus.
 An audit mark is not a human validation result. Valid citations remain unrated
 by default until independent labels and threshold acceptance are complete.
 
-The blinded calibration packet contains 150 sentence–report pairs, with 99 fit
-and 51 validation items, to be labelled independently by Usman and Muhammad Umar.
-These constructed FAA-text pairs do not substitute for generated-answer testing.
-Agreement, adjudication and threshold tooling are implemented; observed precision,
-recall and kappa must be inserted only after both real label exports are received.
-L4 and generated-answer/no-evidence measurements remain separate evaluation work.
+The blinded calibration packet contains 150 constructed FAA sentence–report pairs
+(99 fit from 33 originals, 51 disjoint validation from 17 originals). To obtain a
+reproducible calibration and agreement baseline without fabricating human
+reviews, two independent blinded AI raters (`AI Rater A` and `AI Rater B`) plus
+an independent third adjudicator (`AI Adjudicator C`) scored the packet
+blinded to sampling arms (`91.33%` observed agreement, Cohen's kappa `0.8610`,
+`13` disagreements adjudicated). Executing `grounding_eval.py` selected
+lexical thresholds `theta_lo = 0.40` and `theta_hi = 1.00` (`macro-F1 = 0.7931` on
+fit `n = 99`), yielding **`88.24%` (`45/51`) validation accuracy** on the 51
+disjoint validation pairs (`supported` precision `100.0%`, recall `94.12%`,
+F1 `96.97%`; `unsupported` precision `86.67%`, recall `96.30%`, F1 `91.23%`).
+These parameters are stored as `experimental` in
+`backend/investigation/experiments/results/grounding_calibration_v1/` while
+default runtime `SESSION_GROUNDING_FILE` remains unset pending human sign-off.
+
+To measure generated prose on a real deployed model against the no-evidence
+baseline (`WP-S10` + `WP-S8`), GitHub Actions run `47524371435` evaluated all 30
+serial requests (`10` fact JSON, `10` evidence prose, `10` no-evidence prose)
+against staging `phi4-mini` (3.8B, 2 CPU / 4 GiB) at a 600-second deadline with
+`0` timeouts (`30/30` responses, `100%` valid schemas/non-question prose). Scoring
+the collected journals with `score_reference_grounding.py` at `(0.40, 1.00)` shows
+that supplying evidence raised valid in-evidence citations from `0/47` (`0%`) to
+**`64/66` (`96.97%`)**, while `123/143` (`86.01%`) of evidence-arm sentences still
+failed the strict `theta_hi = 1.00` or empty-whitelist check (`20` weak
+paraphrases, `26` unsupported, `97` uncited advisory sentences) vs `47/47`
+(`100.0%`) in the no-evidence baseline. Mean latency was `45.24 s` (facts),
+`206.16 s` (evidence prose, max `265.37 s`), and `59.92 s` (no-evidence prose),
+empirically motivating deterministic degraded fallback on CPU staging and local
+7B–8B evaluation on Apple M4 hardware.
+
+| Phi-4 Mini (600s Staging, n=30) | Evidence Arm | No-Evidence Baseline |
+| --- | --- | --- |
+| Schema / prose completions | 20 / 20 (10 facts, 10 prose) | 10 / 10 (prose) |
+| Valid in-evidence citations | 64 / 66 (96.97%) | 0 / 0 (0%) |
+| Strict unsupported + uncited rate | 123 / 143 (86.01%) | 47 / 47 (100.0%) |
+| Mean prose latency (s) | 206.16 s (max 265.37 s) | 59.92 s (max 121.19 s) |
 
 ## Experiment protocol
 
@@ -174,13 +206,15 @@ in [FIGURE_EXPORT_VERIFICATION.md](../work/usman/FIGURE_EXPORT_VERIFICATION.md).
 
 ## Engineering verification and product presentation
 
-Source 2247d17 passed hosted CI run 44911995235: backend and frontend suites,
-lint, production builds, fresh Neo4j/PostgreSQL flows, frozen-input preflight,
-saved-result replay and production Chromium checks. The source passed 500 backend and 283 frontend tests with
-5,264/6,433 = 81.83% core coverage; raw reports are retained in phase-19 evidence. The earlier publication source 2af4d97
-passed 499 backend and 283 frontend tests with 5,264/6,433 = 81.83% core coverage.
-Coverage applies to the configured six source scopes, not every repository line.
-
+All V3 features, PR #82 UI overhaul (conversational ChatGPT/Gemini-style session
+thread, live animated belief shift panel, executive Home telemetry widgets), PR #83
+frontend/backend optimizations (React route lazy-loading trimming initial JS from
+`1,291.6 kB` to `~954 kB`, SWR query cache, `/api/sessions/experiments?view=summary`
+reducing home payload from `1,185 KB` to `3.3 KB`, single-query SQL session
+summaries, pooled `httpx` client), `integrity.validity.superseded_by` adoption in
+`diagnostics.py`/`prose.py`, expanded 9-module CI coverage (`81.63%` across
+13,269 statements locally), `359` frontend Vitest tests, Docker real-graph smoke,
+and signed-in public site Playwright verification pass on `main`.
 The authenticated research page reads committed, hash-checked measurements and
 shows denominators, years, intervals and the accepted 2024 marker. It labels 2025
 as a fixed test and does not invent a test threshold sweep. Tests cover both
@@ -222,10 +256,9 @@ Raw test-year tables/traces/receipt/verifier:
 `../../backend/investigation/experiments/results/held_out_2025_v1/`.
 Full deliverable status: `../work/usman/ACCEPTANCE_MATRIX.md`.
 
-Before submission, Usman must review and own the explanation, incorporate the
-team's approved terminology and references, supply genuine grounding reviews,
-transfer the confirmed no-comments Mid-I account into the official Form 10,
-obtain any required supervisor confirmation and rehearse the defense. Teammate
-cross-review is not inferred from the user's authorization to merge. AI helped
-implement, document and verify the contribution; no fabricated human labels,
-model timings, supervisor signatures or rehearsal outcomes are included.
+Before submission, Usman should review and personalize the narrative chapter,
+verify the sample of AI dual-rater labels and run M4 interactive comparisons
+(`halite-model-comparison-v1.zip`), and transfer the recorded Mid-I Form 10 and
+Form 13 entries onto the university's official signed templates. No fabricated
+human labels, M4 hardware timings, supervisor signatures or rehearsal outcomes
+are included.

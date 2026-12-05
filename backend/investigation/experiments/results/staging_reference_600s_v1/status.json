@@ -1,0 +1,11 @@
+{
+  "complete": true,
+  "stage": "complete",
+  "source_sha": "7c212659068f1a454ebe5aebe3e1bb196c453406",
+  "timeout_seconds": 600,
+  "measurement_role": "staging_reference",
+  "m4_measurement": false,
+  "n_attempts": 30,
+  "n_responses": 30,
+  "provider_errors": 0
+}
