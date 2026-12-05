@@ -29,16 +29,16 @@
   "n_responses": 30,
   "provider_errors": 0,
   "checker": {
-    "sha256": "686bfaecbeb3d5ab9d1a7a88565874f30eceeb682dde168fadafdf0a1321ca12",
+    "sha256": "60db3ade8b2076ef7f56bf7a28b5e490b15adc2aee219bf5278df13552d39f25",
     "status": "experimental",
-    "label_result_sha256": "022d5b1f6572c44f85a31ae144039c50f23c1c25e8b120428b93100c7d8d3e33",
+    "label_result_sha256": "83f69c9cb9a99a8c9c16afbda481bdb1b88dc659f90082ae4b583e8c010c9eb5",
     "decision_reference": "Experimental lexical thresholds fitted via blinded dual AI rater audit (150 pairs, kappa=0.861); NOT human labels. Runtime default SESSION_GROUNDING_FILE remains empty until independent human review sign-off."
   },
   "parameters": {
     "theta_lo": 0.4,
     "theta_hi": 1.0,
     "lexical_weight": 1,
-    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:022d5b1f6572); not human-accepted runtime default."
+    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:83f69c9cb9a9); not human-accepted runtime default."
   },
   "held_out_2025_used": false,
   "summaries": [

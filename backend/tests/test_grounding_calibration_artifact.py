@@ -42,9 +42,13 @@ def test_committed_grounding_calibration_replays_exact_metrics():
     assert committed["held_out_2025_used"] is False
 
 
+def _lf_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def test_experimental_grounding_parameters_load_into_runtime_checker():
     params_path = RESULTS_DIR / "grounding_params_experimental.json"
-    eval_sha = hashlib.sha256((RESULTS_DIR / "grounding_eval.json").read_bytes()).hexdigest()
+    eval_sha = _lf_sha256(RESULTS_DIR / "grounding_eval.json")
     raw = json.loads(params_path.read_text(encoding="utf-8"))
     assert raw["status"] == "experimental"
     assert raw["label_result_sha256"] == eval_sha

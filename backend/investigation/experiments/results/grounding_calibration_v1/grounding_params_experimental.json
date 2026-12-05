@@ -1,7 +1,7 @@
 {
   "version": "grounding-calibration-v1",
   "status": "experimental",
-  "label_result_sha256": "022d5b1f6572c44f85a31ae144039c50f23c1c25e8b120428b93100c7d8d3e33",
+  "label_result_sha256": "83f69c9cb9a99a8c9c16afbda481bdb1b88dc659f90082ae4b583e8c010c9eb5",
   "packet_review_sha256": "82b4faa1396b17a4d987a28bdf888fc08f4c27913cabb096919f0227957641c4",
   "decision_reference": "Experimental lexical thresholds fitted via blinded dual AI rater audit (150 pairs, kappa=0.861); NOT human labels. Runtime default SESSION_GROUNDING_FILE remains empty until independent human review sign-off.",
   "parameters": {
@@ -9,7 +9,7 @@
     "theta_hi": 1.0,
     "lexical_weight": 1,
     "whitelist": [],
-    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:022d5b1f6572); not human-accepted runtime default."
+    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:83f69c9cb9a9); not human-accepted runtime default."
   },
   "summary": {
     "n_pairs": 150,
