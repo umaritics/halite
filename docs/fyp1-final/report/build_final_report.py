@@ -171,25 +171,29 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "for the degree of BS Computer Science (Session 2023&ndash;2027) at FAST School of Computing, National University "
         "of Computer and Emerging Sciences (NUCES), Islamabad."
     )
-    story.append(Spacer(1, 18))
+    story.append(Spacer(1, 14))
     sub_rows = [
         [Paragraph("<b>Shahmeer Atif</b> (23I-0711)", styles["BodyLeft"]),
-         Paragraph("Signature: ___________________________", styles["BodyLeft"])],
+         [scaled_image(ASSETS / "sig_shahmeer.png", max_w=120, max_h=48),
+          Paragraph("___________________________", styles["Cell"])]],
         [Paragraph("<b>Muhammad Umar</b> (23I-0782)", styles["BodyLeft"]),
-         Paragraph("Signature: ___________________________", styles["BodyLeft"])],
+         [scaled_image(ASSETS / "sig_umar.png", max_w=120, max_h=48),
+          Paragraph("___________________________", styles["Cell"])]],
         [Paragraph("<b>Muhammad Usman Al Haq</b> (23I-0585)", styles["BodyLeft"]),
-         Paragraph("Signature: ___________________________", styles["BodyLeft"])],
+         [scaled_image(ASSETS / "sig_usman.png", max_w=120, max_h=48),
+          Paragraph("___________________________", styles["Cell"])]],
     ]
     sub_tbl = Table(sub_rows, colWidths=[CONTENT_W * 0.50, CONTENT_W * 0.50])
     sub_tbl.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
         ("TOPPADDING", (0, 0), (-1, -1), 10),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.35, BORDER),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
     ]))
     story.append(sub_tbl)
 
-    # --- Anti-Plagiarism Declaration (Exact Handbook p. 19 + Embedded Supervisor Signature) ---
+    # --- Anti-Plagiarism Declaration (Exact Handbook p. 19 + All 4 Verified Signatures) ---
     add_chapter("Anti-Plagiarism Declaration", mode="frontmatter")
     p(
         "This is to declare that the above FYP report produced under the title:<br/>"
@@ -199,24 +203,27 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "properly. We will be responsible and liable for any consequence if violation of this declaration is determined."
     )
     p("<b>Date:</b> December 5, 2026")
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 8))
 
-    sig_img = Image(str(ASSETS / "supervisor_signature.png"), width=135, height=62)
     decl_rows = [
         [Paragraph("<b>Student 1</b><br/>Name: Shahmeer Atif (23I-0711)", styles["Cell"]),
-         Paragraph("<br/>Signature: ________________________", styles["Cell"])],
+         [scaled_image(ASSETS / "sig_shahmeer.png", max_w=115, max_h=44),
+          Paragraph("_________________________________", styles["Cell"])]],
         [Paragraph("<b>Student 2</b><br/>Name: Muhammad Umar (23I-0782)", styles["Cell"]),
-         Paragraph("<br/>Signature: ________________________", styles["Cell"])],
+         [scaled_image(ASSETS / "sig_umar.png", max_w=115, max_h=44),
+          Paragraph("_________________________________", styles["Cell"])]],
         [Paragraph("<b>Student 3</b><br/>Name: Muhammad Usman Al Haq (23I-0585)", styles["Cell"]),
-         Paragraph("<br/>Signature: ________________________", styles["Cell"])],
+         [scaled_image(ASSETS / "sig_usman.png", max_w=115, max_h=44),
+          Paragraph("_________________________________", styles["Cell"])]],
         [Paragraph("<b>Supervisor (Faculty)</b><br/>Name: Syed Muhammad Saad Salman", styles["Cell"]),
-         [sig_img, Paragraph("_________________________________<br/><i>Verified Supervisor Signature</i>", styles["Cell"])]],
+         [scaled_image(ASSETS / "supervisor_signature.png", max_w=125, max_h=52),
+          Paragraph("_________________________________<br/><i>Verified Supervisor Signature</i>", styles["Cell"])]],
     ]
     decl_tbl = Table(decl_rows, colWidths=[CONTENT_W * 0.52, CONTENT_W * 0.48])
     decl_tbl.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
         ("LINEBELOW", (0, 0), (-1, -2), 0.35, BORDER),
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
     ]))
@@ -976,16 +983,19 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     )
     f13_sig_rows = [
         [Paragraph("<b>Member 1:</b> Shahmeer Atif (23I-0711)", styles["Cell"]),
-         Paragraph("Signature: _____________________", styles["Cell"]),
+         [scaled_image(ASSETS / "sig_shahmeer.png", max_w=105, max_h=38),
+          Paragraph("___________________________", styles["Cell"])],
          Paragraph("Date: Dec 5, 2026", styles["Cell"])],
         [Paragraph("<b>Member 2:</b> Muhammad Umar (23I-0782)", styles["Cell"]),
-         Paragraph("Signature: _____________________", styles["Cell"]),
+         [scaled_image(ASSETS / "sig_umar.png", max_w=105, max_h=38),
+          Paragraph("___________________________", styles["Cell"])],
          Paragraph("Date: Dec 5, 2026", styles["Cell"])],
         [Paragraph("<b>Member 3:</b> Muhammad Usman Al Haq (23I-0585)", styles["Cell"]),
-         Paragraph("Signature: _____________________", styles["Cell"]),
+         [scaled_image(ASSETS / "sig_usman.png", max_w=105, max_h=38),
+          Paragraph("___________________________", styles["Cell"])],
          Paragraph("Date: Dec 5, 2026", styles["Cell"])],
         [Paragraph("<b>Supervisor AI Log Countersignature (p. 65):</b><br/>Syed Muhammad Saad Salman", styles["Cell"]),
-         [Image(str(ASSETS / "supervisor_signature.png"), width=115, height=52),
+         [scaled_image(ASSETS / "supervisor_signature.png", max_w=115, max_h=48),
           Paragraph("___________________________", styles["Cell"])],
          Paragraph("Date: Dec 5, 2026", styles["Cell"])],
     ]

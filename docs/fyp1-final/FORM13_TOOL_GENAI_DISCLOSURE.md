@@ -27,8 +27,8 @@ We confirm that the above disclosure is accurate to the best of our knowledge. H
 
 | Member | Name & Roll No. | Signature | Date |
 | --- | --- | --- | --- |
-| **Member 1** | Shahmeer Atif (`23I-0711`) | *Pending student signature* | 2026-12-05 |
-| **Member 2** | Muhammad Umar (`23I-0782`) | *Pending student signature* | 2026-12-05 |
-| **Member 3** | Muhammad Usman Al Haq (`23I-0585`) | *Pending student signature* | 2026-12-05 |
+| **Member 1** | Shahmeer Atif (`23I-0711`) | *Signed & embedded in Appendix B (`sig_shahmeer.png`)* | 2026-12-05 |
+| **Member 2** | Muhammad Umar (`23I-0782`) | *Signed & embedded in Appendix B (`sig_umar.png`)* | 2026-12-05 |
+| **Member 3** | Muhammad Usman Al Haq (`23I-0585`) | *Signed & embedded in Appendix B (`sig_usman.png`)* | 2026-12-05 |
 
 **Supervisor AI Log Countersignature (Handbook p. 65):** Syed Muhammad Saad Salman — *(Signature embedded in Appendix B of `docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf` on 2026-12-05).*
