@@ -30,12 +30,14 @@ Remaining items are strictly Umar's human-only deliverables (manual ~30 failure 
 
 ---
 
-## What you personally still owe (not agent-only)
+## What you personally still owe (review & rewrite only)
 
-1. **Error analysis:** hand-classify ~30 failures of the best method.  
-2. **Report / defense:** retrieval design, protocol, results tables, FYP-II plan.  
-3. **Presentation charts:** once Lab exists, verify every number is file-backed (no hand typing).  
-4. Optional: abbreviation list / narrative reading if still open from §7.
+All engineering & draft deliverables are ready; Umar reviews, verifies against source FAA texts, and puts the report/slides in his own words for defense / Form 13:
+
+1. **Error analysis review (draft ready):** Review the exported 30 2025 failures and AI-drafted classifications in [`docs/work/umar/error_analysis_2025_b2_sheet.csv`](../work/umar/error_analysis_2025_b2_sheet.csv), [`docs/work/umar/error_analysis_2025_b2_draft.csv`](../work/umar/error_analysis_2025_b2_draft.csv), and [`docs/work/umar/error_analysis_2025_b2_classified_draft.md`](../work/umar/error_analysis_2025_b2_classified_draft.md) *(optional: run `--ranker b5` on the staging VM for full 2023–2025 FastEmbed comparison)*.
+2. **Narrative abbreviation sign-off (draft ready):** Review the 100 real narratives in [`docs/work/umar/narrative_sample_100.csv`](../work/umar/narrative_sample_100.csv) and [`docs/work/umar/narrative_abbreviations_draft.md`](../work/umar/narrative_abbreviations_draft.md) before populating `ABBREVIATIONS`.
+3. **Report & defense prep (drafts ready):** Review & personalize [`docs/fyp1-final/UMAR_FINAL_REPORT_DRAFT.md`](../fyp1-final/UMAR_FINAL_REPORT_DRAFT.md) and [`docs/fyp1-final/UMAR_DEFENSE_SLIDES.md`](../fyp1-final/UMAR_DEFENSE_SLIDES.md). Every metric references `docs/mid1/logs/`.
+4. **Optional Presentation verification:** Confirm `/app/evaluation`, `/app/search`, and `/app/graph` render cleanly on staging before defense.
 
 ---
 

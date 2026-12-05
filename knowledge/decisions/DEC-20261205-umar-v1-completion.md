@@ -35,4 +35,4 @@ Most of Umar's V1 Retrieval & Ranking work packages (`WP-U1` through `WP-U6`, pl
 ## Consequences
 
 - Every automated engineering item in Umar's V1 FYP-I Final roadmap (WP-U0 through WP-U7) is backed by tests and committed code.
-- Only Umar's human deliverables remain: filling in the error-analysis labels (~30 B5 failures), any personal abbreviation audit, and the final report/defense slides.
+- Draft error-analysis, 100-narrative abbreviation, final report chapter, and defense slide packages are prepared under `docs/work/umar/` and `docs/fyp1-final/` (all AI-assisted drafts flagged for Umar's own verification and Form 13 disclosure).
