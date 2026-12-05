@@ -68,3 +68,11 @@ Never claim live Neo4j or live LLM without `/api/health` agreeing (`graph_mode`,
 - Frontend should use `VITE_API_URL=https://dev1.corp.curatech.pk/halite-api/api` in `.env.local`
 - Backend deploys via GitHub Actions (`deploy-staging.yml`); do not assume local `:8000` is staging
 - Logs without SSH: `GET /api/ops/logs` + `X-Ops-Token`, or Actions workflow **Fetch staging backend logs**
+
+## Gotchas (build, test, run)
+
+- The final report PDF is generated. Edit `docs/fyp1-final/report/build_final_report.py`, then run `python docs/fyp1-final/report/prepare_assets.py` and `python docs/fyp1-final/report/build_final_report.py`. Never hand-edit the PDF or leave TODO/TBD text in it.
+- Run backend modules and tests from `backend/` (`cd backend && python -m pytest`, `python -m integrity.bench.run ...`); from the repo root the imports fail.
+- 2025 is the held-out test year. The integrity bench refuses it without `--unlock-test "<reason>"` and logs every unlock in `backend/integrity/bench/results/test_split_log.jsonl`. Tune on 2023/2024 only.
+- Merging to `main` deploys the backend to staging. The image is built from `./backend` only, so nothing under `docs/` reaches the server; files the API reads must live under `backend/data/`.
+- CI fails below 80% backend coverage and rejects imports of packages not in `backend/requirements.txt`, lazy imports included (Usman owns that file). Auto-merge is off on this repo; merge by hand after CI passes.
