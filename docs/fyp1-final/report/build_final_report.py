@@ -76,12 +76,15 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     def add_h3(title: str) -> None:
         story.append(Paragraph(title, styles["H3"]))
 
+    def _fmt(text: str) -> str:
+        return text.replace("<code>", '<font face="Mono" size="9.5">').replace("</code>", "</font>")
+
     def p(text: str, style_key: str = "Body") -> None:
-        story.append(Paragraph(text, styles[style_key]))
+        story.append(Paragraph(_fmt(text), styles[style_key]))
 
     def bullets(items: list[str]) -> None:
         for item in items:
-            story.append(Paragraph(f"&bull;&nbsp;&nbsp;{item}", styles["Bullet"]))
+            story.append(Paragraph(f"&bull;&nbsp;&nbsp;{_fmt(item)}", styles["Bullet"]))
 
     def add_fig(filename: str, caption: str, max_h: float = 240.0) -> None:
         nonlocal fig_counter
@@ -267,7 +270,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     )
     p(
         "<b>FYP-I Final Architecture &amp; Scope Delivery.</b> Moving beyond the single-year Mid-I vertical slice, Halite "
-        "FYP-I Final delivers seven materially implemented modules out of nine proposal modules (<b>M01</b> Auth/RBAC/Tenancy, "
+        "FYP-I Final delivers eight of nine proposal modules across full and functional-slice scopes (<b>M01</b> Auth/RBAC/Tenancy, "
         "<b>M02</b> Assets, <b>M03</b> Knowledge Graph with Part/System/Model hubs, <b>M04</b> Hybrid Retrieval &amp; Durable "
         "Investigations, <b>M05</b> Calibrated Record Integrity, <b>M06</b> Intake Slice, <b>M08</b> Descriptive Fleet Insights "
         "Slice, and <b>M09</b> Admin &amp; Ops Slice). Organized under strict vertical ownership (<i>Umar</i> for V1 Retrieval, "
@@ -395,8 +398,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     add_h2("1.4 Updated Scope of Nine System Modules")
     p(
         "Per university criteria, FYP-I Final requires meaningful implementation of at least 60% of committed scope. Across "
-        "the nine proposal modules (Table 3), seven modules are delivered either completely or as verified functional slices, "
-        "leaving M07 (Technician Academy) and expanded M08/M09 analytics/enterprise features as planned FYP-II deliverables."
+        "the nine proposal modules (Table 3), eight modules are delivered either completely (5 full) or as verified functional "
+        "slices (3 slices), leaving only M07 (Technician Academy) and expanded M08/M09 analytics/enterprise features as planned FYP-II deliverables."
     )
     mod_rows = [
         ["M01", "Workspace & Identity", "Shahmeer / Umar", "Met", "PostgreSQL users/orgs, Argon2 passwords, JWT, invites, RBAC (/app/team)"],
@@ -493,7 +496,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     p(
         "Table 5 presents all 35 proposal functional requirements with their updated FYP-I Final verification status, owning "
         "vertical, implementation module, and automated test evidence. Compared to Mid-I (16 Met, 8 Partial, 11 Deferred), FYP-I "
-        "Final achieves <b>25 Met, 6 Partial/Slice, and 4 Deferred</b> (all 4 deferred items belong strictly to M07 Technician Academy)."
+        "Final achieves <b>27 Met, 4 Partial, and 4 Deferred</b> (all 4 deferred items belong strictly to M07 Technician Academy)."
     )
     fr_rows = [
         ["FR-01", "Authenticate authorized users", "Shahmeer", "Met", "auth.py, auth_service.py; test_auth.py (Argon2 + JWT)"],
@@ -594,8 +597,10 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<code>users</code>, <code>organisations</code>, <code>invites</code>, and <code>audit_events</code> (M01 identity/RBAC); "
         "<code>review_decisions</code> and <code>calibration_models</code> (V2 audit provenance); <code>evaluation_runs</code> "
         "(V1 benchmark persistence); and <code>diagnostic_sessions</code>, <code>session_turns</code>, and "
-        "<code>session_snapshots</code> (V3 immutable replay state storing frozen beliefs, entropy, evidence IDs, and word spans)."
+        "<code>session_snapshots</code> (V3 immutable replay state storing frozen beliefs, entropy, evidence IDs, and word spans). "
+        "Figure 2 illustrates both stores and their cross-vertical relationships."
     )
+    add_fig("fig_data_schema.png", "Dual-Store Persistence Schema Across Neo4j Aura Graph DB and PostgreSQL Relational Tables.", max_h=230.0)
 
     # -------------------------------------------------------------------------
     # CHAPTER 5: IMPLEMENTATION DETAILS, REPRODUCIBILITY & CI/CD
@@ -642,8 +647,10 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "if budget (&le;3 questions) remains and best attribute maximizes Expected Information Gain "
         "<code>EIG(A) = H(B) - E_a[H(B|A=a)] &ge; g_min (0.50 bits)</code>, Halite asks a clarifying question; else it abstains safely. "
         "Prose generation runs strictly separated from decision logic behind a 2,048-byte prompt cap, <code>allow_degraded</code> "
-        "fallback, citation graph check, and UTF-16 word-span highlighting (<code>grounding.py::source_matches</code>)."
+        "fallback, citation graph check, and UTF-16 word-span highlighting (<code>grounding.py::source_matches</code>). "
+        "Figure 3 depicts the complete end-to-end execution sequence across retrieval, deterministic policy, generation, and persistence."
     )
+    add_fig("fig_investigation_sequence.png", "End-to-End Multi-Turn Investigation Sequence Across Vertical Ports and Persistence.", max_h=230.0)
 
     add_h2("5.3 CI/CD Pipeline, Live Deployment & Contribution Evidence")
     p(
@@ -681,7 +688,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     p(
         "Evaluated under strict submission-time leakage discipline across 2024 Selection (<code>n=345</code>, 7 skipped) and "
         "untouched 2025 Held-Out Test (<code>n=141</code>, 0 skipped), Hybrid RRF (<b>B5: B2+B3</b>) outperforms dense-only, "
-        "graph-only, and frozen Mid-I baselines across both years (Table 10, Figure 3). Coordinate-ascent weight fitting "
+        "graph-only, and frozen Mid-I baselines across both years (Table 10, Figure 5). Coordinate-ascent weight fitting "
         "(<b>B6</b>) collapsed onto pure BM25 on 2024 (<code>a_bm25=1.0</code>, <code>b_dense=0.0</code>) and trailed "
         "unweighted RRF on 2025 (19.1% vs 20.6%), confirming zero-parameter RRF avoids overfitting."
     )
@@ -711,7 +718,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "Under pre-registered M2 citation masking on untouched 2025 pairs (520 pairs/decisions), a zero-LLM deterministic text rule "
         "achieved <b>96.6% [93.5, 99.3]</b> precision, <b>91.7% [87.3, 95.7]</b> recall, and <b>1.4% [0.3, 2.6]</b> false-link rate "
         "&mdash; beating the deployed 3.8B <code>phi4-mini</code> classifier (62.9% precision, 80.9% recall, 20.7% false-link rate) "
-        "without overlapping intervals (Figure 4). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
+        "without overlapping intervals (Figure 6). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
         "contradiction phrasing (10/15) and false positives to left/right sibling location pairs (10/15)."
     )
     v2_rows = [
@@ -737,7 +744,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "The frozen 2025 diagnostic policy test evaluated <b>157</b> correction pairs (140 originals, pre-access manifest hash "
         "verified) at Usman's pre-registered operating point (<code>tau_answer=0.80, g_min=0.50 bits</code>). Enabling calibrated "
         "abstention cut catastrophic Top-3 outcome misses across all cases from <b>74.52% to 1.27%</b> and raised accuracy among "
-        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 12, Figure 7). Across fixed question budgets, "
+        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 12, Figure 9). Across fixed question budgets, "
         "EIG outperformed random questioning by <b>+8.92 pp</b> at budget 2 (21.02% vs 12.10%, 95% CI [3.07, 14.67]). Importantly, "
         "113/157 (71.97%) cases lacked the true outcome component in the top-10 candidate list&mdash;identifying upstream retrieval "
         "recall expansion as the key FYP-II priority."

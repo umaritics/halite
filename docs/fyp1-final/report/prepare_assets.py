@@ -365,6 +365,161 @@ def build_cicd_pipeline_fig() -> Path:
     return out
 
 
+def build_data_schema_fig() -> Path:
+    out = ASSETS_DIR / "fig_data_schema.png"
+    fig, ax = plt.subplots(figsize=(10.5, 5.4), dpi=300)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 56)
+    ax.axis("off")
+
+    ax.text(50, 54.0, "Halite Dual-Store Data Schema (Neo4j Aura Graph + PostgreSQL Relational Store)",
+            ha="center", va="center", fontsize=10.8, fontweight="bold", color="#0F172A")
+
+    # Left outer panel: Neo4j Aura Graph Schema
+    left_bg = mpatches.FancyBboxPatch((1.5, 2.0), 47.0, 49.0, boxstyle="round,pad=0.3,rounding_size=1.2",
+                                      facecolor="#F0FDF4", edgecolor="#047857", lw=1.4)
+    ax.add_patch(left_bg)
+    ax.text(25.0, 48.8, "Neo4j Aura Knowledge Graph (Immutable Provenance)",
+            ha="center", va="center", fontsize=9.2, fontweight="bold", color="#065F46")
+
+    def node_box(x, y, w, h, title, sub, fc="white", ec="#047857"):
+        r = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.9",
+                                    facecolor=fc, edgecolor=ec, lw=1.3)
+        ax.add_patch(r)
+        ax.text(x + w / 2, y + h * 0.63, title, ha="center", va="center",
+                fontsize=8.3, fontweight="bold", color="#0F172A")
+        ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center",
+                fontsize=7.2, color="#334155")
+
+    node_box(3.5, 34.0, 17.0, 9.0, ":Asset (n=118)", "asset_key, make_model")
+    node_box(29.8, 34.0, 17.5, 9.0, ":AircraftModel (n=13)", "make | model hub")
+    node_box(13.0, 18.5, 24.0, 9.5, ":ServiceRecord (n=2,079)", "record_id, symptom, jasc, status")
+    node_box(4.0, 4.5, 18.0, 8.5, ":Part (n=300)", "normalized part_name")
+    node_box(28.0, 4.5, 18.5, 8.5, ":System (n=159)", "ATA / JASC subsystem")
+
+    def edge_arrow(x1, y1, x2, y2, label, color="#047857", rad=0.0):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=1.3,
+                                    connectionstyle=f"arc3,rad={rad}", mutation_scale=10))
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        if rad > 0.15:
+            mx -= 4.5
+        elif rad < -0.15:
+            mx += 4.5
+        ax.text(mx, my, label, ha="center", va="center", fontsize=6.9, fontweight="bold",
+                color=color, bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.9))
+
+    edge_arrow(20.7, 38.5, 29.6, 38.5, "OF_MODEL\n(118)")
+    edge_arrow(19.0, 28.2, 13.0, 33.8, "ABOUT (2,079)")
+    edge_arrow(17.5, 18.3, 13.0, 13.2, "INVOLVES\n(2,054)")
+    edge_arrow(31.5, 18.3, 36.5, 13.2, "CONCERNS\n(2,079)")
+
+    # Self-loop annotations on ServiceRecord for temporal & validity edges
+    ax.text(38.5, 25.0, "Self-Edges:", ha="left", va="center", fontsize=7.0, fontweight="bold", color="#0F172A")
+    ax.text(38.5, 22.5, "• PRECEDED_BY", ha="left", va="center", fontsize=6.9, color="#047857")
+    ax.text(38.5, 20.2, "• SUPERSEDES", ha="left", va="center", fontsize=6.9, color="#B91C1C", fontweight="bold")
+    ax.text(38.5, 17.9, "• NOT_SUPERSEDES", ha="left", va="center", fontsize=6.9, color="#475569")
+
+    # Right outer panel: PostgreSQL Relational Store
+    right_bg = mpatches.FancyBboxPatch((51.5, 2.0), 47.0, 49.0, boxstyle="round,pad=0.3,rounding_size=1.2",
+                                       facecolor="#EFF6FF", edgecolor="#1D4ED8", lw=1.4)
+    ax.add_patch(right_bg)
+    ax.text(75.0, 48.8, "PostgreSQL Relational & Audit Store",
+            ha="center", va="center", fontsize=9.2, fontweight="bold", color="#1E40AF")
+
+    def tbl_box(x, y, w, h, title, cols, ec="#1D4ED8"):
+        r = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.7",
+                                    facecolor="white", edgecolor=ec, lw=1.2, zorder=3)
+        ax.add_patch(r)
+        ax.text(x + 1.0, y + h - 1.8, title, ha="left", va="top", fontsize=7.9, fontweight="bold", color=ec, zorder=4)
+        ax.plot([x + 0.6, x + w - 0.6], [y + h - 3.6, y + h - 3.6], color="#CBD5E1", lw=0.8, zorder=4)
+        ax.text(x + 1.0, y + h - 4.4, cols, ha="left", va="top", fontsize=7.0, color="#1E293B", zorder=4)
+
+    tbl_box(55.0, 36.5, 19.5, 9.8, "Identity & RBAC (M01)",
+            "• users (id, org_id, role)\n• organisations, invites\n• audit_events (actor, ts)", ec="#1E40AF")
+    tbl_box(76.5, 36.5, 20.5, 9.8, "V1 Evaluation Store",
+            "• evaluation_runs\n• suite B/A JSON runs\n• 95% bootstrap metadata", ec="#0F766E")
+
+    tbl_box(55.0, 20.5, 42.0, 13.5, "V2 Record Integrity Audit Store (Shahmeer)",
+            "• review_decisions (new_id, prior_id, action, reason, reviewer, decided_at)\n"
+            "• calibration_models (version, M2 coefficients, ECE, t_low, t_high)\n"
+            "• Ensures re-runs never overwrite human Accept / Reject decisions", ec="#B45309")
+
+    tbl_box(55.0, 4.2, 42.0, 13.8, "V3 Durable Investigation Snapshots (Usman)",
+            "• diagnostic_sessions (id, user_id, org_id, asset_key, status, closed_outcome)\n"
+            "• session_turns (turn_idx, symptom, action, question_key, reply, refs)\n"
+            "• session_snapshots (frozen beliefs, b_other, entropy, evidence_ids, word_spans)", ec="#1D4ED8")
+
+    # Clean gutter FK rail on left of Postgres boxes (no crossing over box text)
+    ax.plot([55.0, 53.0, 53.0], [40.5, 40.5, 11.0], color="#64748B", lw=1.1, ls="--", zorder=2)
+    ax.annotate("", xy=(54.8, 27.2), xytext=(53.0, 27.2),
+                arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=1.1, mutation_scale=9), zorder=2)
+    ax.annotate("", xy=(54.8, 11.0), xytext=(53.0, 11.0),
+                arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=1.1, mutation_scale=9), zorder=2)
+    ax.text(53.4, 34.8, "FK: user_id", ha="left", va="center", fontsize=6.4, color="#475569",
+            bbox=dict(boxstyle="round,pad=0.1", facecolor="#EFF6FF", edgecolor="none"))
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
+def build_investigation_sequence_fig() -> Path:
+    out = ASSETS_DIR / "fig_investigation_sequence.png"
+    fig, ax = plt.subplots(figsize=(10.5, 5.5), dpi=300)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 58)
+    ax.axis("off")
+
+    ax.text(50, 56.0, "Multi-Turn Investigation Sequence Diagram (Deterministic Decision Core + Grounded Prose)",
+            ha="center", va="center", fontsize=10.5, fontweight="bold", color="#0F172A")
+
+    actors = [
+        (7.5, "Technician /\nReact SPA"),
+        (26.5, "FastAPI\n/api/sessions"),
+        (46.0, "V1 Ranker +\nNeo4j Aura"),
+        (65.5, "V3 Beliefs &\nEIG Gate"),
+        (86.0, "phi4-mini +\nGrounding/DB"),
+    ]
+    top_y = 48.0
+    bot_y = 4.0
+    for x, label in actors:
+        r = mpatches.FancyBboxPatch((x - 7.5, top_y), 15.0, 5.2, boxstyle="round,pad=0.2,rounding_size=0.6",
+                                    facecolor="#1E3A5F", edgecolor="#0F172A", lw=1.0)
+        ax.add_patch(r)
+        ax.text(x, top_y + 2.6, label, ha="center", va="center", fontsize=7.6, fontweight="bold", color="white")
+        ax.plot([x, x], [top_y, bot_y], color="#94A3B8", lw=1.1, ls="--", zorder=1)
+
+    def seq(step_y, x1, x2, text, color="#1D4ED8", dashed=False):
+        ls = "--" if dashed else "-"
+        ax.annotate("", xy=(x2, step_y), xytext=(x1, step_y),
+                    arrowprops=dict(arrowstyle="-|>", color=color, lw=1.4, linestyle=ls, mutation_scale=11), zorder=3)
+        mx = (x1 + x2) / 2
+        ax.text(mx, step_y + 0.85, text, ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=color,
+                bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92), zorder=4)
+
+    seq(43.5, 7.5, 26.5, "1. POST symptom + org JWT", "#0F172A")
+    seq(39.0, 26.5, 46.0, "2. Tail history + B5/B1 rank + SUPERSEDES", "#047857")
+    seq(34.5, 46.0, 26.5, "3. Top-10 ranked parts & active evidence IDs", "#047857", dashed=True)
+    seq(29.8, 26.5, 65.5, "4. Compute softmax beliefs + b_other mass", "#1D4ED8")
+    seq(25.0, 65.5, 65.5, "")  # self-note below
+    ax.text(66.5, 25.4, "5. Stopping Gate: Answer (>=0.80, >=2 refs)\n    | Ask EIG (>=0.50 bits, <=3 q) | Abstain",
+            ha="left", va="center", fontsize=7.0, color="#1E40AF",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#EFF6FF", edgecolor="#93C5FD"))
+    seq(19.5, 26.5, 86.0, "6. Compact <=2,048B prompt (prose mode) -> phi4-mini", "#C2410C")
+    seq(14.8, 86.0, 86.0, "")
+    ax.text(85.0, 14.8, "7. Timeout? -> allow_degraded fallback\n   Check graph IDs + UTF-16 word spans\n   Save immutable Postgres snapshot",
+            ha="right", va="center", fontsize=6.9, color="#7C2D12",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF7ED", edgecolor="#FDBA74"))
+    seq(9.0, 26.5, 7.5, "8. Animated belief bars + EIG QuestionCard + spans", "#0F172A", dashed=True)
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     sig = prepare_supervisor_signature()
@@ -382,6 +537,8 @@ def main() -> None:
     print("Rasterized:", [o.name for o in outs])
 
     print("Generated:", build_system_architecture_fig().name)
+    print("Generated:", build_data_schema_fig().name)
+    print("Generated:", build_investigation_sequence_fig().name)
     print("Generated:", build_v1_suite_b_fig().name)
     print("Generated:", build_cicd_pipeline_fig().name)
 

@@ -29,15 +29,18 @@ Every software, test, UI, performance optimization, reproducible benchmark, CI c
 
 ## 2. Canonical Report, Defense & Disclosure Files for Final Assembly
 
-Use these exact verified files when assembling the combined team FYP-I report and defense materials:
+All deliverables below are committed and merged on `main` (`020f2d8` / PR #88):
 
+- **Unified Team Final Report PDF (`40` A4 pages, `F26-131`):** [`docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`](../../fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf) (built reproducibly via `docs/fyp1-final/report/build_final_report.py`; includes supervisor signature on Anti-Plagiarism Declaration, Appendix A Form 10, and Appendix B Form 13).
+- **Cross-Agent Remaining-Work Tracker:** [`docs/fyp1-final/REPORT_FINALIZATION_STATUS.md`](../../fyp1-final/REPORT_FINALIZATION_STATUS.md) (lists remaining human/VM/M4 items across Usman, Umar, and Shahmeer).
 - **Investigation Chapter (Markdown):** [`docs/fyp1-final/USMAN_FINAL_REPORT_DRAFT.md`](../../fyp1-final/USMAN_FINAL_REPORT_DRAFT.md)
-- **Editable Word Chapter:** [`docs/fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx) (rebuilt `2026-12-05` via `build_report_chapter.py` with native equations, 3 landscape figures, and updated `grounding_calibration_v1` + `47524371435` tables; companion [`USMAN_INVESTIGATION_CHAPTER.pdf`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.pdf) retains the prior 11-page export until saved to PDF from Word/LibreOffice)
+- **Editable Word & Synced Chapter PDF:** [`docs/fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx) and synchronized [`USMAN_INVESTIGATION_CHAPTER.pdf`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.pdf) (updated with `kappa=0.8610`, `88.24%` val accuracy, and `64/66` 600s staging reference numbers).
 - **Defense Diagrams & Q&A Companion:** [`docs/fyp1-final/USMAN_ARCHITECTURE_AND_DEFENSE.md`](../../fyp1-final/USMAN_ARCHITECTURE_AND_DEFENSE.md)
 - **Research References:** [`docs/fyp1-final/USMAN_RESEARCH_REFERENCES.md`](../../fyp1-final/USMAN_RESEARCH_REFERENCES.md)
 - **Operating Point Rationale:** [`docs/fyp1-final/OPERATING_POINT_DECISION.md`](../../fyp1-final/OPERATING_POINT_DECISION.md)
-- **Form 10 Working Register (+ Past Doc Changes):** [`docs/fyp1-final/PANEL_ACTION_REGISTER.md`](../../fyp1-final/PANEL_ACTION_REGISTER.md)
-- **Form 13 December AI Disclosure:** [`docs/work/usman/AI_DISCLOSURE_DECEMBER.md`](AI_DISCLOSURE_DECEMBER.md)
+- **Official Form 10 Register (8-col):** [`docs/fyp1-final/PANEL_ACTION_REGISTER.md`](../../fyp1-final/PANEL_ACTION_REGISTER.md)
+- **Official Unified Form 13 Disclosure (5-col):** [`docs/fyp1-final/FORM13_TOOL_GENAI_DISCLOSURE.md`](../../fyp1-final/FORM13_TOOL_GENAI_DISCLOSURE.md) and Usman breakdown [`AI_DISCLOSURE_DECEMBER.md`](AI_DISCLOSURE_DECEMBER.md)
+- **Updated 3-Act Defense Script:** [`docs/DEMO_SCRIPT.md`](../../DEMO_SCRIPT.md)
 - **Staging Coded-Field Backfill Runbook:** [`docs/work/usman/STAGING_BACKFILL_RUNBOOK.md`](STAGING_BACKFILL_RUNBOOK.md)
 - **Frozen Vector Figures:** [`docs/fyp1-final/figures/frozen-2025-results.pdf`](../../fyp1-final/figures/frozen-2025-results.pdf)
 - **Machine-Readable Experiment Evidence:**
@@ -53,4 +56,4 @@ When writing the combined FYP-I Final Report or presenting to the panel, state t
 1. **Blinded AI Raters vs Human Reviewers:** The 150-pair grounding calibration (`kappa = 0.861`, validation accuracy `88.24%`) was executed using two independent blinded AI raters and a blinded 3rd AI adjudicator (matching V2's documented `label_audit_*_M2.json` standard), not wet-ink human labels by Usman/Umar. `grounding_params_experimental.json` therefore stays marked `status: "experimental"` and `SESSION_GROUNDING_FILE=""` by default.
 2. **Staging Coded-Field Backfill Needs VM SSH:** `backfill_coded_fields.py` is tested and ready in [`STAGING_BACKFILL_RUNBOOK.md`](STAGING_BACKFILL_RUNBOOK.md); live execution against staging Neo4j Aura (`2,079` records) awaits the VM operator after backup.
 3. **Physical Apple M4 Comparison (`halite-model-comparison-v1.zip`):** The 20-prompt baseline was measured live on the real staging `phi4-mini` container (`30/30` @ 600s); the optional 7B–8B model speed comparison requires running the portable ZIP directly on Shahmeer's physical Apple Silicon M4.
-4. **Official University Signatures:** Transfer `docs/fyp1-final/PANEL_ACTION_REGISTER.md` (Form 10) and `docs/work/usman/AI_DISCLOSURE_DECEMBER.md` (Form 13) to official university sheets for physical student/supervisor signatures.
+4. **Student Signatures on Final Report:** The unified PDF embeds Syed Muhammad Saad Salman's verified supervisor signature in Anti-Plagiarism Declaration, Appendix A (Form 10), and Appendix B (Form 13); student wet/digital signatures and standalone AI checkoff remain open in [`REPORT_FINALIZATION_STATUS.md`](../../fyp1-final/REPORT_FINALIZATION_STATUS.md).
