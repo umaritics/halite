@@ -131,3 +131,4 @@ Dependency resolution evidence (Usman): `backend/requirements*.txt`, `.github/wo
   [investigation frontend](context/modules/investigation_frontend.md),
   [publication flow](flows/FLOW-research-publication.md),
   [decision](decisions/DEC-20261121-final-research-publication.md).
+- Unified FYP-1 Final Report (`FYP1-FinalReport-F26-131-Halite.pdf`), Form 10 (`PANEL_ACTION_REGISTER.md`), unified Form 13 (`FORM13_TOOL_GENAI_DISCLOSURE.md`), cross-agent status (`REPORT_FINALIZATION_STATUS.md`), and live 3-Act defense script (`docs/DEMO_SCRIPT.md`): reproducible ReportLab builder at `docs/fyp1-final/report/{prepare_assets,report_layout,build_final_report}.py`.

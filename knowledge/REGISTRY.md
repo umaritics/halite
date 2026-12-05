@@ -98,6 +98,7 @@ Dependency resolution evidence (Usman): `backend/requirements*.txt`, `.github/wo
 
 Private reference measurement (Usman): `backend/investigation/experiments/staging_reference.py` and `.github/workflows/staging-model-reference.yml`; model comparison context/flow and remote backend context cover private tunnel, resource and provenance boundaries.
 
-Read-only model progress (Usman infra): `scripts/vm/model_progress.py` via the
+| Read-only model progress (Usman infra): `scripts/vm/model_progress.py` via the
 optional target in `.github/workflows/fetch-staging-logs.yml`; remote backend
 context and deploy flow describe sanitized resource/request activity only.
+| Unified FYP-1 Final Report & Forms (Team F26-131): `docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`, `docs/fyp1-final/report/{prepare_assets,report_layout,build_final_report}.py`, `docs/fyp1-final/PANEL_ACTION_REGISTER.md` (Form 10), `docs/fyp1-final/FORM13_TOOL_GENAI_DISCLOSURE.md` (Form 13), `docs/fyp1-final/REPORT_FINALIZATION_STATUS.md`, `docs/DEMO_SCRIPT.md`. | [README](README.md) |
