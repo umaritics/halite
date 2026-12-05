@@ -1,0 +1,116 @@
+{
+  "version": "staging-reference-grounding-v1",
+  "source_run_id": "47524371435",
+  "measurement_role": "staging_reference",
+  "timeout_seconds": 600,
+  "models": [
+    "phi4-mini:latest"
+  ],
+  "model_identities": {
+    "phi4-mini:latest": {
+      "name": "phi4-mini:latest",
+      "digest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+      "size": 2491876774,
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "phi3",
+        "families": [
+          "phi3"
+        ],
+        "parameter_size": "3.8B",
+        "quantization_level": "Q4_K_M"
+      }
+    }
+  },
+  "packet_sha256": "2e12df9469de9b8c15be818d8989f902dca5c4d3b687b733a70b0152ab42aa77",
+  "journal_sha256": "35863127c46fbd953f635b608c934588395d6b7d774c517091f9fd5c083ad12b",
+  "n_attempts": 30,
+  "n_responses": 30,
+  "provider_errors": 0,
+  "checker": {
+    "sha256": "686bfaecbeb3d5ab9d1a7a88565874f30eceeb682dde168fadafdf0a1321ca12",
+    "status": "experimental",
+    "label_result_sha256": "022d5b1f6572c44f85a31ae144039c50f23c1c25e8b120428b93100c7d8d3e33",
+    "decision_reference": "Experimental lexical thresholds fitted via blinded dual AI rater audit (150 pairs, kappa=0.861); NOT human labels. Runtime default SESSION_GROUNDING_FILE remains empty until independent human review sign-off."
+  },
+  "parameters": {
+    "theta_lo": 0.4,
+    "theta_hi": 1.0,
+    "lexical_weight": 1,
+    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:022d5b1f6572); not human-accepted runtime default."
+  },
+  "held_out_2025_used": false,
+  "summaries": [
+    {
+      "model": "phi4-mini:latest",
+      "arm": "evidence",
+      "task": "facts",
+      "n_attempted": 10,
+      "n_responses": 10,
+      "valid_output_share": 1.0,
+      "citation_occurrences": 0,
+      "in_evidence_citation_share": null,
+      "sentence_count": 0,
+      "unrated_sentences": 0,
+      "unsupported_or_unapproved_uncited_sentences": 0,
+      "unsupported_rate": null,
+      "seconds_per_attempt_mean": 45.23716482189996,
+      "seconds_per_response_median": 41.41319242399993
+    },
+    {
+      "model": "phi4-mini:latest",
+      "arm": "evidence",
+      "task": "prose",
+      "n_attempted": 10,
+      "n_responses": 10,
+      "valid_output_share": 1.0,
+      "citation_occurrences": 66,
+      "in_evidence_citation_share": 0.9696969696969697,
+      "sentence_count": 143,
+      "unrated_sentences": 0,
+      "unsupported_or_unapproved_uncited_sentences": 123,
+      "unsupported_rate": 0.8601398601398601,
+      "seconds_per_attempt_mean": 206.15646680059993,
+      "seconds_per_response_median": 216.14565021800001,
+      "sentence_levels": {
+        "supported": 0,
+        "weak": 20,
+        "unsupported": 26,
+        "uncited": 97,
+        "unrated": 0
+      },
+      "failed_attempts": 0,
+      "wall_seconds_max": 265.3742523709998,
+      "wall_seconds_min": 109.58311295199996,
+      "wall_seconds_mean_successful": 206.15646680059993
+    },
+    {
+      "model": "phi4-mini:latest",
+      "arm": "no_evidence",
+      "task": "prose",
+      "n_attempted": 10,
+      "n_responses": 10,
+      "valid_output_share": 1.0,
+      "citation_occurrences": 0,
+      "in_evidence_citation_share": null,
+      "sentence_count": 47,
+      "unrated_sentences": 0,
+      "unsupported_or_unapproved_uncited_sentences": 47,
+      "unsupported_rate": 1.0,
+      "seconds_per_attempt_mean": 59.91610382380007,
+      "seconds_per_response_median": 51.10914190850008,
+      "sentence_levels": {
+        "supported": 0,
+        "weak": 0,
+        "unsupported": 0,
+        "uncited": 47,
+        "unrated": 0
+      },
+      "failed_attempts": 0,
+      "wall_seconds_max": 121.19451578999997,
+      "wall_seconds_min": 27.900783650999983,
+      "wall_seconds_mean_successful": 59.91610382380007
+    }
+  ]
+}

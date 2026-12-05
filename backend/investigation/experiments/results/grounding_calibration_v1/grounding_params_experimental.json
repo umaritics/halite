@@ -1,0 +1,28 @@
+{
+  "version": "grounding-calibration-v1",
+  "status": "experimental",
+  "label_result_sha256": "022d5b1f6572c44f85a31ae144039c50f23c1c25e8b120428b93100c7d8d3e33",
+  "packet_review_sha256": "82b4faa1396b17a4d987a28bdf888fc08f4c27913cabb096919f0227957641c4",
+  "decision_reference": "Experimental lexical thresholds fitted via blinded dual AI rater audit (150 pairs, kappa=0.861); NOT human labels. Runtime default SESSION_GROUNDING_FILE remains empty until independent human review sign-off.",
+  "parameters": {
+    "theta_lo": 0.4,
+    "theta_hi": 1.0,
+    "lexical_weight": 1,
+    "whitelist": [],
+    "provenance": "Fitted on 99 pairs / validated on 51 disjoint pairs via blinded dual AI rater audit (grounding_eval.json sha256:022d5b1f6572); not human-accepted runtime default."
+  },
+  "summary": {
+    "n_pairs": 150,
+    "observed_agreement": 0.9133333333333333,
+    "cohens_kappa": 0.8609625668449198,
+    "n_disagreements": 13,
+    "fit_n": 99,
+    "fit_macro_f1": 0.7931397306397306,
+    "validation_n": 51,
+    "validation_accuracy": 0.8823529411764706,
+    "supported_precision": 1.0,
+    "supported_recall": 0.9411764705882353,
+    "unsupported_precision": 0.8666666666666667,
+    "unsupported_recall": 0.9629629629629629
+  }
+}

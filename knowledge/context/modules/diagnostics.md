@@ -57,7 +57,11 @@ belongs to the extraction contract, not presentation normalization.
 
 Explicit record IDs and aircraft/date/topic report requests are selected
 deterministically before the model summarizes them. Superseded records remain
-visible evidence but are excluded from copilot recommendations.
+visible evidence but are excluded from copilot recommendations; `diagnostics.py`
+queries `integrity.validity.superseded_by` via `SUPERSEDES` links so overwritten
+`status` fields cannot hide active supersessions (while retaining fallback for
+legacy unit-test fixtures), and `investigation/prose.py` honours an explicit
+`is_superseded` boolean over stale `status`.
 
 When an aircraft is selected, fleet retrieval deliberately excludes that asset
 and can return other-aircraft matches. Those records are ranking context, not a
