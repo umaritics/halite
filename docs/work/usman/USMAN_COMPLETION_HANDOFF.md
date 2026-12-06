@@ -8,7 +8,7 @@
 
 ## 1. Status Summary Across All Usman Work Packages (`WP-S0` – `WP-S11`)
 
-Every software, test, UI, performance optimization, reproducible benchmark, staging Neo4j Aura coded-field backfill (`e02fb26`), Apple M4 7B model comparison (`PR #92`), CI coverage gate, Form 10/13 register, chapter DOCX/PDF, and official FAST-NUCES LaTeX unified 68-page team Final Report deliverable is **100% implemented and verified on `main`**, with clear empirical boundaries separating completed AI-audited/staging benchmarks from FYP-II human spot-check steps (`OPEN-003`).
+Every software, test, UI, performance optimization, reproducible benchmark, staging Neo4j Aura coded-field backfill (`e02fb26`), Apple M4 7B model comparison (`PR #92`), CI coverage gate, Form 10/13 register, chapter DOCX/PDF, and official FAST-NUCES LaTeX unified 69-page team Final Report deliverable is **100% implemented and verified on `main`**, with clear empirical boundaries separating completed AI-audited/staging benchmarks from FYP-II human spot-check steps (`OPEN-003`).
 
 | Package | Tier | Status | Authoritative Numbers & Verified Artifacts |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Every software, test, UI, performance optimization, reproducible benchmark, stag
 
 All deliverables below are synchronized to `origin/main` (`e02fb26` + final Dec 6 report sync PR):
 
-- **Unified Team Final Report PDF (`68` A4 pages, `F26-131`, `16` figures, `24` tables, exact Handbook margins `1.5"/1.0"/2.0"/1.0"`):** [`docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`](../../fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf) (compiled from official FAST-NUCES LaTeX source under `docs/fyp1-final/latex/main.tex` with `FASTLogo.jpg`, BibTeX IEEEtran references, Shahmeer `PR #92–#95`, Umar `3de7be2` & `e02fb26`, and all 4 cleaned navy signatures — Shahmeer, Umar, Usman, and Supervisor Syed Muhammad Saad Salman — across Students' Submission, Anti-Plagiarism Declaration, Appendix A Form 10, and Appendix B Form 13).
+- **Unified Team Final Report PDF (`69` A4 pages, `F26-131`, `17` figures, `24` tables, exact Handbook margins `1.5"/1.0"/2.0"/1.0"`):** [`docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`](../../fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf) (compiled from official FAST-NUCES LaTeX source under `docs/fyp1-final/latex/main.tex` with `FASTLogo.jpg`, BibTeX IEEEtran references, Shahmeer `PR #92–#95`, Umar `3de7be2` & `e02fb26`, and all 4 cleaned navy signatures — Shahmeer, Umar, Usman, and Supervisor Syed Muhammad Saad Salman — across Students' Submission, Anti-Plagiarism Declaration, Appendix A Form 10, and Appendix B Form 13).
 - **Cross-Agent Remaining-Work Tracker:** [`docs/fyp1-final/REPORT_FINALIZATION_STATUS.md`](../../fyp1-final/REPORT_FINALIZATION_STATUS.md) (tracks only FYP-II open gates `OPEN-001`/`OPEN-003`, personal standalone AI checkoff, and Form 4 defense slides).
 - **Investigation Chapter (Markdown):** [`docs/fyp1-final/USMAN_FINAL_REPORT_DRAFT.md`](../../fyp1-final/USMAN_FINAL_REPORT_DRAFT.md)
 - **Editable Word & Synced Chapter PDF:** [`docs/fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.docx) and synchronized [`USMAN_INVESTIGATION_CHAPTER.pdf`](../../fyp1-final/USMAN_INVESTIGATION_CHAPTER.pdf) (updated with `kappa=0.8610`, `88.24%` val accuracy, and `64/66` 600s staging reference numbers).
