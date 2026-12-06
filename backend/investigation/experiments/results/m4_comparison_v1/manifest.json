@@ -1,0 +1,81 @@
+{
+  "started_at": "2026-12-06T00:15:36.069453+00:00",
+  "plan": {
+    "version": "interactive-model-comparison-v1",
+    "packet_sha256": "2e12df9469de9b8c15be818d8989f902dca5c4d3b687b733a70b0152ab42aa77",
+    "models": [
+      "mistral:7b-instruct",
+      "qwen2.5:7b-instruct"
+    ],
+    "model_identities": {
+      "mistral:7b-instruct": {
+        "name": "mistral:7b-instruct",
+        "digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+        "size": 4372824384,
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "llama",
+          "families": [
+            "llama"
+          ],
+          "parameter_size": "7.2B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 4096
+        }
+      },
+      "qwen2.5:7b-instruct": {
+        "name": "qwen2.5:7b-instruct",
+        "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+        "size": 4683087332,
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "7.6B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 3584
+        }
+      }
+    },
+    "endpoint": "http://127.0.0.1:11434",
+    "server_version": "0.31.1",
+    "execution_source": "ollama_http",
+    "hardware": {
+      "system": "Darwin",
+      "machine": "arm64",
+      "release": "27.0.0",
+      "chip": "Apple M4",
+      "memory_bytes": 17179869184
+    },
+    "measurement_role": "m4_comparison",
+    "server_hardware_verified": false,
+    "hardware_note": "Hardware describes the runner; even loopback can be a tunnel. Verify server placement before model selection.",
+    "checker": {
+      "sha256": "60db3ade8b2076ef7f56bf7a28b5e490b15adc2aee219bf5278df13552d39f25",
+      "status": "experimental",
+      "label_result_sha256": "83f69c9cb9a99a8c9c16afbda481bdb1b88dc659f90082ae4b583e8c010c9eb5",
+      "decision_reference": "Experimental lexical thresholds fitted via blinded dual AI rater audit (150 pairs, kappa=0.861); NOT human labels. Runtime default SESSION_GROUNDING_FILE remains empty until independent human review sign-off."
+    },
+    "seed": 1729,
+    "timeout_seconds": 180,
+    "generation": {
+      "temperature": 0,
+      "num_predict": 700,
+      "num_ctx": 4096,
+      "keep_alive": "5m"
+    },
+    "method_files_sha256": {
+      "model_compare.py": "70e75dcc028e8ed7c6ad6d3909d67e74fad39fc685f1313a02e6d8debab360fe",
+      "model_prompts.py": "00f3912a2610830a79ec3608ee3adfff7699def1720b7455a11c8841300d37ab",
+      "grounding.py": "7fde8e0d807b636d33d521d7bd9533715140fade972fb5c937281cd949ffd949",
+      "grounding_parts_v1.json": "267972506ed7a0c5d0235b7f4f08cf60d17ceb25337c44f4d6d3e7fe6cf54a90"
+    },
+    "protocol": "One warmup per model excluded; serial primary and paired no-evidence prose calls in seeded arm order. No retries, fallback, model pull or automatic winner."
+  }
+}
