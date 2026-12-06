@@ -26,14 +26,14 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-# Page geometry per Handbook pp. 17-22: A4, Left 2.0", Right 1.0", Top 1.5", Bottom 1.0"
+# Balanced A4 soft-copy margins (note: Handbook print-binding uses 2.0" L / 1.0" R / 1.5" T / 1.0" B)
 PAGE_W, PAGE_H = A4
-MARGIN_L = 2.0 * inch
-MARGIN_R = 1.0 * inch
-MARGIN_T = 1.5 * inch
-MARGIN_B = 1.0 * inch
-CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R  # ~379.27 pt (5.27 in)
-CONTENT_H = PAGE_H - MARGIN_T - MARGIN_B  # ~661.89 pt (9.19 in)
+MARGIN_L = 0.85 * inch
+MARGIN_R = 0.85 * inch
+MARGIN_T = 1.05 * inch
+MARGIN_B = 0.85 * inch
+CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R  # ~472.88 pt (6.57 in)
+CONTENT_H = PAGE_H - MARGIN_T - MARGIN_B  # ~705.09 pt (9.79 in)
 
 NAVY = colors.HexColor("#1B365D")
 SLATE = colors.HexColor("#334155")
@@ -295,8 +295,8 @@ class HaliteReportDoc(BaseDocTemplate):
     def _page_label(self) -> str:
         pdf_page = self.page
         if self._current_mode == "frontmatter":
-            # Page 1 is Title Page, Page 2 is required Blank Page; frontmatter starts on Page 3 -> Roman 'i'
-            start_pg = self._first_frontmatter_pdf_page or 3
+            # Page 1 is Title Page; frontmatter starts on Page 2 -> Roman 'i'
+            start_pg = self._first_frontmatter_pdf_page or 2
             return int_to_roman(max(1, pdf_page - start_pg + 1))
         if self._current_mode == "body":
             if self._first_body_pdf_page is None:
@@ -339,7 +339,7 @@ class HaliteReportDoc(BaseDocTemplate):
 
     def _draw_frontmatter(self, canvas, doc) -> None:
         canvas.saveState()
-        start_pg = self._first_frontmatter_pdf_page or 3
+        start_pg = self._first_frontmatter_pdf_page or 2
         roman_num = int_to_roman(max(1, doc.page - start_pg + 1))
         canvas.setFont("TNR", 10)
         canvas.setFillColor(SLATE)

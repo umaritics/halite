@@ -760,47 +760,31 @@ def build_domain_class_diagram_fig() -> Path:
     return out
 
 
-def build_ui_screenshots_figs() -> tuple[Path, Path]:
-    from PIL import ImageDraw, ImageFont
+def _frame_ui_capture(src: Path, out: Path, border_color: str = "#94A3B8") -> Path:
+    """Frame a full-resolution desktop UI capture with a crisp 2px border for A4 embedding."""
+    from PIL import ImageDraw
 
-    # 1. Combined 2-panel Graph + Integrity Review figure
-    out_gr = ASSETS_DIR / "fig_ui_graph_review.png"
-    p_graph = REPO_ROOT / "docs/mid1/screenshots/18_graph_800NN_amber_corrections.jpg"
-    p_rev = REPO_ROOT / "docs/mid1/screenshots/16_review_queue_800NN.jpg"
-    im_g = Image.open(p_graph).convert("RGB")
-    im_r = Image.open(p_rev).convert("RGB")
-    target_w = 820
-    im_g = im_g.resize((target_w, int(target_w * im_g.height / im_g.width)), Image.Resampling.LANCZOS)
-    im_r = im_r.resize((target_w, int(target_w * im_r.height / im_r.width)), Image.Resampling.LANCZOS)
-    panel_h = max(im_g.height, im_r.height)
-    pad = 26
-    hdr_h = 44
-    canvas = Image.new("RGB", (target_w * 2 + pad * 3, panel_h + hdr_h + pad * 2), "white")
+    im = Image.open(src).convert("RGB")
+    pad = 6
+    canvas = Image.new("RGB", (im.width + pad * 2, im.height + pad * 2), "white")
+    canvas.paste(im, (pad, pad))
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 22)
-    except OSError:
-        font = ImageFont.load_default()
-    draw.text((pad, 14), "(a) 3D Knowledge Graph — Tail 800NN & SUPERSEDES Edges", fill="#1B365D", font=font)
-    draw.text((pad * 2 + target_w, 14), "(b) Record Integrity Review Queue — Rationale-Enforced Action", fill="#1B365D", font=font)
-    canvas.paste(im_g, (pad, hdr_h + 6))
-    draw.rectangle([pad - 2, hdr_h + 4, pad + target_w + 2, hdr_h + 6 + im_g.height + 2], outline="#94A3B8", width=2)
-    canvas.paste(im_r, (pad * 2 + target_w, hdr_h + 6))
-    draw.rectangle([pad * 2 + target_w - 2, hdr_h + 4, pad * 2 + target_w * 2 + 2, hdr_h + 6 + im_r.height + 2], outline="#94A3B8", width=2)
-    canvas.save(out_gr, dpi=(300, 300))
+    draw.rectangle([pad - 2, pad - 2, pad + im.width + 1, pad + im.height + 1], outline=border_color, width=2)
+    canvas.save(out, dpi=(300, 300))
+    return out
 
-    # 2. Framed Investigation Workspace UI figure
-    out_inv = ASSETS_DIR / "fig_ui_investigation.png"
-    p_inv = REPO_ROOT / "docs/work/usman/evidence/phase3-workspace-light.png"
-    im_i = Image.open(p_inv).convert("RGB")
-    tw = 1320
-    im_i = im_i.resize((tw, int(tw * im_i.height / im_i.width)), Image.Resampling.LANCZOS)
-    c2 = Image.new("RGB", (tw + 24, im_i.height + 24), "white")
-    d2 = ImageDraw.Draw(c2)
-    c2.paste(im_i, (12, 12))
-    d2.rectangle([10, 10, tw + 14, im_i.height + 14], outline="#64748B", width=3)
-    c2.save(out_inv, dpi=(300, 300))
-    return out_gr, out_inv
+
+def build_ui_screenshots_figs() -> tuple[Path, Path]:
+    """Generate delivered app-shell UI figures from verified evidence captures."""
+    out_exp = _frame_ui_capture(
+        REPO_ROOT / "docs/work/usman/evidence/phase18-final-publication/research-light-1280.png",
+        ASSETS_DIR / "fig_ui_experiments.png",
+    )
+    out_inv = _frame_ui_capture(
+        REPO_ROOT / "docs/work/usman/evidence/phase8-question-before-answer.png",
+        ASSETS_DIR / "fig_ui_investigation.png",
+    )
+    return out_exp, out_inv
 
 
 def main() -> None:

@@ -14,6 +14,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import (
     CondPageBreak,
     Image,
+    KeepTogether,
     NextPageTemplate,
     PageBreak,
     Paragraph,
@@ -134,7 +135,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     # =========================================================================
     # TITLE PAGE (No header, no page number)
     # =========================================================================
-    story.append(Spacer(1, 0.55 * inch))
+    story.append(Spacer(1, 0.85 * inch))
     story.append(Paragraph("Project ID: F26-131", ParagraphStyle(
         "PidStyle", parent=styles["TitleMetaBold"], fontSize=13, spaceAfter=18
     )))
@@ -161,13 +162,6 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "National University of Computer and Emerging Sciences<br/>Islamabad, Pakistan<br/>December 2026",
         styles["TitleMeta"],
     ))
-
-    # =========================================================================
-    # REQUIRED BLANK PAGE AFTER TITLE PAGE (Handbook p. 17)
-    # =========================================================================
-    story.append(NextPageTemplate("blank"))
-    story.append(PageBreak())
-    story.append(Spacer(1, 1))
 
     # =========================================================================
     # FRONTMATTER (Roman page numbers starting at i on Students' Submission)
@@ -499,6 +493,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
 
     story.append(CondPageBreak(175))
     add_h2("2.3 Comparison of Existing Maintenance Retrieval Solutions")
+    p("Table 4 contrasts Halite's provenance-aware architecture against conventional maintenance tools and unconstrained LLM chat interfaces.")
     comp_rows = [
         ["Traditional CMMS", "Keyword / exact JASC fields", "No", "None", "Audit logs without causal correction links"],
         ["Flat Dense / Vector RAG", "Embedding cosine similarity", "No", "Optional LLM summary", "Surfaces superseded repairs equally with current ones"],
@@ -509,18 +504,21 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
 
     add_h2("2.4 Complex Computing Problem Analysis")
     p(
-        "Halite solves a genuine Complex Computing Problem extending far beyond CRUD persistence [11], characterized against "
-        "Seoul Accord Complex Problem attributes (WP1&ndash;WP7) as summarized in Table 5:"
+        "Halite solves a genuine Complex Computing Problem extending far beyond CRUD persistence [11], mapped against all nine "
+        "Seoul Accord Complex Problem characteristics in Handbook Appendix C.3 (Table 5):"
     )
     ccp_rows = [
-        ["WP1: Depth of Knowledge", "Requires graph provenance modeling, BM25/ONNX dense RRF fusion [15, 16], L2 calibration, and Shannon EIG belief updates.", "V1 / V2 / V3"],
-        ["WP2: Conflicting Requirements", "Balances sub-second API latency (&le;500 ms) against slow CPU 3.8B inference (206s) and low auto-link false positives (&le;3% target alpha).", "All"],
-        ["WP3: Depth of Analysis", "Solves non-monotonic temporal invalidation where originals &amp; fixes share DifficultyDate and require strict SubmissionDate slicing.", "V1 / V2"],
-        ["WP4: Domain &amp; Data Complexity", "Handles shorthand-heavy FAA logs (IAW, C/W, XMTR), 71.97% candidate omission, and quadratic tail pair spaces (813SK: 11,628 pairs).", "V1 / V2 / V3"],
-        ["WP5: Safety &amp; Standards", "Enforces calibrated abstention, non-certification disclaimers, rationalized rejections (HTTP 422), and zero unverified graph IDs.", "V2 / V3"],
-        ["WP7: Interdependence", "Couples live Neo4j Aura topology with PostgreSQL audit/session snapshots behind strict cross-vertical port contracts.", "All"],
+        ["1. Conflicting requirements", "Balances sub-second API latency (&le;500 ms) against slow CPU 3.8B inference (206s) and low auto-link false-positive risk (&le;3% target alpha).", "All"],
+        ["2. No obvious solution or depth of analysis", "Resolves non-monotonic temporal invalidation where originals &amp; fixes share DifficultyDate and require strict SubmissionDate slicing.", "V1 / V2"],
+        ["3. Depth of knowledge", "Combines Neo4j graph provenance, BM25/ONNX dense RRF fusion [15, 16], L2-calibrated logistic linkage [14], and Shannon EIG belief updates.", "V1 / V2 / V3"],
+        ["4. Unfamiliar issues", "Handles shorthand-heavy FAA narratives (IAW, C/W, XMTR), citation leakage masking (M1 vs. M2), and 71.97% top-10 candidate omission.", "V1 / V2 / V3"],
+        ["5. Beyond standard practice", "Off-the-shelf RAG/LLMs surface superseded records and invent IDs; Halite enforces SUPERSEDES demotion, graph-checked citations, and Answer/Ask/Abstain gates.", "All"],
+        ["6. Diverse stakeholders", "Serves Technicians (fast triage), Supervisors/QA (rationale-locked review, HTTP 422), Fleet Admins (RBAC &amp; audits), and Evaluators (held-out splits).", "All"],
+        ["7. Significant consequences", "Aviation maintenance errors threaten safety; mitigated via calibrated abstention, non-certification disclaimers, rationalized rejections, and zero invented graph IDs.", "V2 / V3"],
+        ["8. Interdependence", "Couples Neo4j Aura topology with PostgreSQL audit/session snapshots across vertical ports (V2 SUPERSEDES edges alter V1 validity and V3 evidence).", "All"],
+        ["9. Ill-defined requirements or cause", "Initial symptoms under-specify root cause; resolved via multi-turn EIG questioning, blinded audits, and frozen 2023/2024/2025 benchmarks.", "V1 / V3"],
     ]
-    add_tbl("Seoul Accord Complex Computing Problem (CCP) Mapping (WP1&ndash;WP7)", ["CCP Characteristic", "Technical Manifestation in Halite (F26-131)", "Verticals"], ccp_rows, [0.24, 0.62, 0.14], compact=True)
+    add_tbl("Seoul Accord Complex Computing Problem (CCP) Mapping (Handbook Appendix C.3)", ["CCP Characteristic", "Technical Manifestation in Halite (F26-131)", "Verticals"], ccp_rows, [0.25, 0.61, 0.14], compact=True)
 
     # -------------------------------------------------------------------------
     # CHAPTER 3: UPDATED SRS & TRACEABILITY MATRIX (Form 5 Clause 2)
@@ -535,7 +533,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "server-audited conflict reviews (<code>UC-08</code>), and A4 printable case reports (Figure 1). Only <code>UC-10</code> (Interactive "
         "Learner Training Academy) remains deferred to FYP-II."
     )
-    add_fig("fig_use_case_diagram.png", "Halite System Use-Case Boundary and Role-Based Governance (UC-01 to UC-12).", max_h=225.0)
+    add_fig("fig_use_case_diagram.png", "Halite System Use-Case Boundary and Role-Based Governance (UC-01 to UC-12).", max_h=255.0)
 
     add_h2("3.2 Functional Requirements Traceability Matrix (FR-01 to FR-35)")
     p(
@@ -632,7 +630,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     p(
         "In response to FAST-NUCES guidance ensuring every team member owns schema design, backend logic, user interface, "
         "automated testing, and empirical validation end-to-end (DEC-20261120 / CHG-001, see Appendix A), Halite transitioned from horizontal "
-        "layers to three isolated vertical slices mediated by explicit service interfaces:"
+        "layers to three isolated vertical slices mediated by explicit service interfaces (Figure 2):"
     )
     bullets([
         "<b>Vertical 1 &mdash; Retrieval &amp; Ranking (Muhammad Umar):</b> <code>backend/retrieval/</code>, <code>backend/evaluation/</code>, "
@@ -644,7 +642,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "Backend Vertical Prep, and GitHub Actions Coverage/Production Verification Gates.",
     ])
 
-    add_fig("fig_system_architecture.png", "Halite FYP-1 Final Three-Vertical Production and Research Architecture.", max_h=245.0)
+    add_fig("fig_system_architecture.png", "Halite FYP-1 Final Three-Vertical Production and Research Architecture.", max_h=275.0)
 
     story.append(CondPageBreak(155))
     add_h2("4.3 Major Design Evolution Since Mid-I (Form 5 Rationale)")
@@ -672,8 +670,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<code>session_snapshots</code> (V3 immutable replay state storing frozen beliefs, entropy, evidence IDs, and word spans). "
         "Figure 3 illustrates both persistence schemas, and Figure 4 maps the unified UML Domain Class Model and cross-vertical service ports."
     )
-    add_fig("fig_data_schema.png", "Dual-Store Persistence Schema Across Neo4j Aura Graph DB and PostgreSQL Relational Tables.", max_h=225.0)
-    add_fig("fig_domain_class_diagram.png", "Halite Core Domain Class Model and Vertical Service Interfaces.", max_h=220.0)
+    add_fig("fig_data_schema.png", "Dual-Store Persistence Schema Across Neo4j Aura Graph DB and PostgreSQL Relational Tables.", max_h=260.0)
+    add_fig("fig_domain_class_diagram.png", "Halite Core Domain Class Model and Vertical Service Interfaces.", max_h=260.0)
 
     # -------------------------------------------------------------------------
     # CHAPTER 5: IMPLEMENTATION DETAILS, REPRODUCIBILITY & CI/CD
@@ -723,7 +721,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["/api/maintenance/{assets, records, ingest*}", "maintenance.py (M02/M06)", "Asset registration, tail chronology with validity state, CSV &amp; free-text/.txt intake"],
         ["/api/graph/{overview, component/*, export/context}", "graph.py (M03)", "3D Neo4j subgraph &amp; Part/System/Model traversal, decision metadata"],
         ["/api/retrieval/{summary, search, rank}, /api/evaluation/*", "retrieval.py, evaluation.py (V1)", "B1&ndash;B5 evidence search, Suite A/B evaluation summary &amp; case replay logs"],
-        ["/api/integrity/{queue, calibration, insights}, /review-queue/*", "integrity.py, maintenance.py (V2)", "Paginated conflict queue, ECE curve metrics, descriptive insights, rationale-locked accept/reject"],
+        ["/api/integrity/{queue, calibration, insights}, /api/maintenance/review-queue/*", "integrity.py, maintenance.py (V2)", "Paginated conflict queue, ECE curve metrics, descriptive insights, rationale-locked accept/reject"],
         ["/api/sessions/*, /api/maintenance/{diagnose, copilot/turn}", "sessions.py, diagnostics.py (V3)", "Durable multi-turn PostgreSQL sessions, EIG questions, citations, quick diagnose"],
         ["/api/health, /api/ops/logs", "main.py, ops.py (M09)", "Runtime honesty probe (graph/LLM/DB mode, SHA) &amp; token-gated ops logs"],
     ]
@@ -762,7 +760,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "fallback, citation graph check, and UTF-16 word-span highlighting (<code>grounding.py::source_matches</code>). "
         "Figure 5 depicts the complete end-to-end execution sequence across retrieval, deterministic policy, generation, and persistence."
     )
-    add_fig("fig_investigation_sequence.png", "End-to-End Multi-Turn Investigation Sequence Across Vertical Ports and Persistence.", max_h=230.0)
+    add_fig("fig_investigation_sequence.png", "End-to-End Multi-Turn Investigation Sequence Across Vertical Ports and Persistence.", max_h=260.0)
 
     add_h2("5.3 CI/CD Pipeline, Live Deployment & Contribution Evidence")
     p(
@@ -774,8 +772,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "(69 of Usman's earlier commits appear on GitHub under misconfigured local git identity <code>Your Name &lt;i230585@isb.nu.edu.pk&gt;</code>, "
         "matching his student roll <code>23I-0585</code>; see Appendix A)."
     )
-    add_fig("fig_deployment_diagram.png", "Halite Production Staging, Demo Hardware, and CI/CD Deployment Topology.", max_h=205.0)
-    add_fig("fig_cicd_pipeline.png", "Halite Automated CI/CD Verification Flow, Live Deployment Health, and Individual Commit History.", max_h=205.0)
+    add_fig("fig_deployment_diagram.png", "Halite Production Staging, Demo Hardware, and CI/CD Deployment Topology.", max_h=225.0)
+    add_fig("fig_cicd_pipeline.png", "Halite Automated CI/CD Verification Flow, Live Deployment Health, and Individual Commit History.", max_h=238.0)
     p(
         "Authoritative CI runs <code>47530756362</code> (<code>94c204e</code>) and <code>47646309032</code> (<code>100291d</code>) passed all three "
         "workflows: (1) <b>Backend CI</b> (Ruff zero errors; <b>1,043</b> Pytest checks passing across all 9 modules <code>api</code>, "
@@ -810,7 +808,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["TC-02", "M04 Tenant Session Isolation (test_investigation_sessions.py)", "Org B user GET/POST on Org A diagnostic session UUID", "HTTP 404 Not Found (no existence leak)", "HTTP 404 returned across clients", "Pass (Fixed cross-org leak)"],
         ["TC-03", "M05 Reject Rationale Guard (test_api_maintenance.py)", "Supervisor POST /reject with empty or whitespace-only note", "HTTP 422 validation error; graph link kept", "HTTP 422 returned; non-empty note succeeds", "Pass (Fixed D5&ndash;D7 lock)"],
         ["TC-04", "V2 Held-Out Split Lock (test_integrity_heldout.py)", "CLI bench run targeting 2025 without --unlock-test", "Fail-closed refusal; non-zero exit", "Refused; --unlock-test logs reason JSONL", "Pass (Leakage lock verified)"],
-        ["TC-05", "V1 Own-Aircraft Exclusion (test_diagnostic_retrieval.py)", "Diagnostic query passes UUID record_id on tail N813SK", "Excludes self-record &amp; future records by tail", "UUID tail mismatch resolved; only priors returned", "Pass (Fixed Mid-I D1 8b962f6)"],
+        ["TC-05", "V1 Own-Aircraft Exclusion (test_diagnostic_retrieval.py)", "Diagnostic query passes UUID record_id on tail N813SK", "Excludes self-record &amp; future records by tail", "UUID tail mismatch resolved; only priors returned", "Pass (Fixed Mid-I D1 d7982ba)"],
         ["TC-06", "V2 Rule R1 Citation Link (test_integrity_citations.py)", "Supplemental narrative referencing SUPPLEMENTAL REPORT FOR &lt;id&gt;", "Extracts cited ID &amp; links deterministically without LLM", "Exact ID extracted (order kept, deduped)", "Pass (Fixed D1 unwired R1)"],
         ["TC-07", "V2 Calibrated Routing Policy (test_integrity_policy.py)", "INTEGRITY_POLICY=calibrated on frozen t_high / t_low thresholds", "Routes high/mid/low confidence to auto/review/dismiss", "Deterministic routing; Clopper-Pearson upper bound checked", "Pass (PR #84/#85 verified)"],
         ["TC-08", "V3 Model Outage Fallback (test_investigation_degraded.py)", "Ollama endpoint raises connection error during active turn", "Preserves B5 ranking &amp; verified citations; sets degraded flag", "Ranking preserved; allow_degraded banner shown", "Pass (Fixed WP-S1 crash)"],
@@ -825,8 +823,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         compact=True,
     )
     bug_rows = [
-        ["BUG-01", "V1 Retrieval", "Own-aircraft future records leaked into tail-based fleet ranking", "API passed UUID node ID while exclusion check matched tail strings (D1)", "Fixed UUID/tail matching in 8b962f6; locked via test_diagnostic_retrieval.py (Resolved)"],
-        ["BUG-02", "V2 Integrity", "Explicit supplemental citations missed; rejected links lingered in Neo4j", "Rule R1 left unwired; reject mutation skipped atomic edge removal (D1, D5&ndash;D7)", "Wired citations.py Rule R1 + atomic graph lock in PR #81/#84 (Resolved)"],
+        ["BUG-01", "V1 Retrieval", "Own-aircraft future records leaked into tail-based fleet ranking", "API passed UUID node ID while exclusion check matched tail strings (D1)", "Fixed UUID/tail matching in d7982ba; locked via test_diagnostic_retrieval.py (Resolved)"],
+        ["BUG-02", "V2 Integrity", "Explicit supplemental citations missed; rejected links lingered in Neo4j", "Rule R1 left unwired; reject mutation skipped atomic edge removal (D1, D5&ndash;D7)", "Wired citations.py Rule R1 + atomic graph lock in PR #58 (policy toggle PR #84) (Resolved)"],
         ["BUG-03", "V2 Benchmark", "Mid-I conflict detector reported misleading F1 = 0.762 under leakage", "SUPPLEMENTAL REPORT FOR string exposed inside 800-char prompt (DEC-20261124)", "Retired F1 0.762; built strict citation-masked M2 split + L2 ECE 4.6% (Resolved)"],
         ["BUG-04", "V3 Runtime / UX", "Ollama timeout crashed turns &amp; Home endpoint returned 1,185 KB payload", "Unbounded prose inference &amp; unaggregated snapshot list query (WP-S1/S2)", "Added allow_degraded fallback + 3.3 KB ?view=summary in PR #48/#83 (Resolved)"],
         ["BUG-05", "V2 / V3 Open", "V2 raw auto upper bound 10.01% (&gt;10% at n=75); V3 71.97% top-10 omission", "Small auto-accept sample &amp; symptom-to-part vocabulary gap in lexical search", "Kept handweighted default &amp; abstention gate; targeted FYP-II OPEN-001..003 (Open)"],
@@ -859,7 +857,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["B6 Fitted Linear (2024)", "24.4% / 47.5%", "19.1% [12.8, 26.2]", "32.6%", "39.7%"],
     ]
     add_tbl("V1 Suite B Accuracy Across 2024 Tune (n=345) and 2025 Held-Out Test (n=141)", ["Method", "2024 Top-1 / Top-5", "2025 Top-1 [95% CI]", "2025 Top-3", "2025 Top-5"], v1_rows, [0.27, 0.20, 0.25, 0.14, 0.14], right_cols={1, 2, 3, 4})
-    add_fig("fig_v1_suite_b_2025.png", "V1 Suite B Resolution-Part Accuracy Across B0&ndash;B6 with 95% Bootstrap Intervals (n=141).", max_h=190.0)
+    add_fig("fig_v1_suite_b_2025.png", "V1 Suite B Resolution-Part Accuracy Across B0&ndash;B6 with 95% Bootstrap Intervals (n=141).", max_h=205.0)
     p(
         "<i>*B1 Snapshot Note:</i> The standalone B1 vs. B0/B2 rerun (<code>suite_b_test_2025_with_b2.json</code>) scored 19.9% Top-1 under "
         "separate run invocation, whereas the consolidated all-ranker bundle snapshot (<code>suite_b_test_2025_all_rankers.json</code>) recorded "
@@ -876,7 +874,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "Under pre-registered M2 citation masking on untouched 2025 pairs (520 pairs/decisions), a zero-LLM deterministic text rule "
         "achieved <b>96.6% [93.5, 99.3]</b> precision, <b>91.7% [87.3, 95.7]</b> recall, and <b>1.4% [0.3, 2.6]</b> false-link rate "
         "&mdash; beating the deployed 3.8B <code>phi4-mini</code> classifier (62.9% precision, 80.9% recall, 20.7% false-link rate) "
-        "without overlapping intervals (Figure 9, Table 16). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
+        "without overlapping intervals (Figures 9&ndash;11, Table 16). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
         "contradiction phrasing (10/15) and false positives to left/right sibling location pairs (10/15)."
     )
     v2_rows = [
@@ -886,9 +884,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["Wrong-link share in auto-accepted", "<b>4.0%</b> raw (3/75; bound 10.01% [12]; raw false-link 0.8%); <b>0/75</b> AI-audited", "<b>24.3% [16.7, 32.1]</b> auto-links wrong (false-link 7.7%)"],
     ]
     add_tbl("V2 Held-Out 2025 Integrity Calibration & Risk-Bounded Policy Results (Apples-to-Apples vs. handweighted_v0)", ["Metric (2025 Held-Out Split)", "L2 Fitted Policy (FYP-I Final)", "Legacy Hand-Weighted (as deployed)"], v2_rows, [0.34, 0.34, 0.32])
-    add_fig("fig_v2_systems_2025.png", "V2 Held-Out 2025 M2 Detection Performance: Deterministic Rule vs. 3.8B Classifier.", max_h=175.0)
-    add_fig("fig_v2_reliability_2025.png", "V2 Reliability Calibration Curve on 2025 Rank-1 Pairs (4.6% ECE vs. 33.5% Legacy).", max_h=175.0)
-    add_fig("fig_v2_risk_coverage_2025.png", "V2 Selective Risk-Coverage Trade-Off at Primary Operating Point (alpha=0.03).", max_h=175.0)
+    add_fig("fig_v2_systems_2025.png", "V2 Held-Out 2025 M2 Detection Performance: Deterministic Rule vs. 3.8B Classifier.", max_h=235.0)
+    add_fig("fig_v2_reliability_2025.png", "V2 Reliability Calibration Curve on 2025 Rank-1 Pairs (4.6% ECE vs. 33.5% Legacy).", max_h=260.0)
+    add_fig("fig_v2_risk_coverage_2025.png", "V2 Selective Risk-Coverage Trade-Off at Primary Operating Point (alpha=0.03).", max_h=260.0)
     p(
         "<i>Transparent Boundary Disclosure:</i> Under raw benchmark labels, the 3/75 (4.0%) automatic error count yields a one-sided "
         "Clopper-Pearson [12] upper bound of <b>10.01%</b>, crossing the 10% protocol target marginally due to sample size. A secondary "
@@ -924,8 +922,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "verified) at Usman's pre-registered operating point (<code>tau_answer=0.80, g_min=0.50 bits</code>). Enabling calibrated "
         "abstention cut catastrophic Top-3 outcome misses across all cases from <b>74.52% to 1.27%</b> and raised accuracy among "
         "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 18, Figure 12). Across fixed question budgets, "
-        "EIG outperformed random questioning by <b>+8.92 pp</b> at budget 2 (21.02% vs 12.10%, 95% CI [3.07, 14.67]). Importantly, "
-        "113/157 (71.97%) cases lacked the true outcome component in the top-10 candidate list&mdash;identifying upstream retrieval "
+        "EIG outperformed random questioning by <b>+8.92 pp</b> at budget 2 (21.02% vs 12.10%, 95% CI [3.07, 14.67]; Figure 13). Importantly, "
+        "113/157 (71.97%) cases lacked the true outcome component in the top-10 candidate list (Figure 14)&mdash;identifying upstream retrieval "
         "recall expansion as the key FYP-II priority."
     )
     v3_rows = [
@@ -936,9 +934,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["Mean Questions Asked / Case", "1.46 [1.35, 1.57]", "1.46 [1.35, 1.57]"],
     ]
     add_tbl("V3 Frozen 2025 Decision Layer Results (tau_answer=0.80, g_min=0.50 bits)", ["Measurement (n=157 pairs)", "Frozen 0.80 / 0.50 Policy", "Abstention Off Baseline"], v3_rows, [0.36, 0.34, 0.30])
-    add_fig("fig_v3_frozen_2025_p1.png", "V3 Frozen 2025 Selective Accuracy vs. Coverage Trade-Off.", max_h=175.0)
-    add_fig("fig_v3_frozen_2025_p2.png", "V3 Question Selection Budget Comparison: Expected Information Gain vs. Random.", max_h=175.0)
-    add_fig("fig_v3_frozen_2025_p3.png", "V3 Retrieval Coverage Gap & Error Strata Breakdown (71.97% Top-10 Omission).", max_h=175.0)
+    add_fig("fig_v3_frozen_2025_p1.png", "V3 Frozen 2025 Selective Accuracy vs. Coverage Trade-Off.", max_h=275.0)
+    add_fig("fig_v3_frozen_2025_p2.png", "V3 Question Selection Budget Comparison: Expected Information Gain vs. Random.", max_h=275.0)
+    add_fig("fig_v3_frozen_2025_p3.png", "V3 Retrieval Coverage Gap & Error Strata Breakdown (71.97% Top-10 Omission).", max_h=275.0)
 
     p(
         "<b>Blinded Grounding Calibration &amp; Real 600s Staging <code>phi4-mini</code> Comparison:</b> Scoring the 150-pair "
@@ -1018,6 +1016,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
 
     story.append(CondPageBreak(155))
     add_h2("7.2 Consolidated Threats to Validity, Risks, and Limitations")
+    p("Table 22 consolidates the principal threats to validity, empirical limitations, and engineering controls carried forward into FYP-II.")
     risk_rows = [
         ["Single-operator announcement skew", "V2 / V3", "All 2023&ndash;2025 supplemental headers come from operator AALA", "Unannounced evaluation relies on blinded audits rather than header presence alone"],
         ["Upstream top-10 omission (71.97%)", "V1 / V3", "Decision policy abstains cleanly when true part is missing", "Candidate expansion and causal symptom edges targeted in FYP-II Week 1&ndash;4"],
@@ -1059,11 +1058,12 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "deactivate compromised accounts with immediate JWT family revocation.",
     ])
     p(
-        "Figures 15 and 16 show delivered screenshots of Halite's 3D Knowledge Graph, rationale-enforced Review Queue, and "
-        "Conversational Investigation Workspace."
+        "Figures 15 and 16 illustrate Halite's delivered application shell in light mode (the How Halite Decides research view with "
+        "full workspace navigation) and the Conversational Investigation Workspace captured during automated browser verification "
+        "(showing Relative Support bars, EIG clarification prompt, verified record citations, and deterministic fallback honesty notice)."
     )
-    add_fig("fig_ui_graph_review.png", "Delivered User Interface: 3D Knowledge Graph (Tail 800NN) and Record Integrity Review Queue.", max_h=190.0)
-    add_fig("fig_ui_investigation.png", "Delivered User Interface: Conversational Investigation Workspace with Ranked Evidence and Degraded Honesty Banner.", max_h=225.0)
+    add_fig("fig_ui_experiments.png", "Delivered Application Shell (Light Mode): /app/investigations/experiments View with Full Workspace Navigation and Frozen 2025 Evaluation Controls.", max_h=285.0)
+    add_fig("fig_ui_investigation.png", "Conversational Investigation Workspace (Automated Browser Verification Capture of Delivered App Shell): Relative Support Bars, EIG Clarification Prompt, and Verified Citations.", max_h=285.0)
 
     # -------------------------------------------------------------------------
     # CHAPTER 9: CONCLUSIONS AND RECOMMENDATIONS
@@ -1122,7 +1122,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     # -------------------------------------------------------------------------
     add_chapter("Appendix A: Form 10 &mdash; Panel Action Register", toc_label="Appendix A: Form 10 &mdash; Panel Action Register", mode="body")
     p(
-        "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 10, p. 45). Records proposal/Mid-I "
+        "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 10, p. 45). Table 23 records proposal/Mid-I "
         "outcomes, formally logged methodological changes from Mid-I (CHG-001 to CHG-006), internal engineering remediation "
         "actions (INT-001 to INT-007), and open carry-forward validation items (OPEN-001 to OPEN-003). The Panel status column is "
         "reserved for faculty panel sign-off at the defense."
@@ -1139,8 +1139,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["INT-002", "WP-S1 Audit", "Separate JSON vs prose model modes; add allow_degraded &amp; 2,048-B prompt cap", "Usman", "FYP-1 Final", "Done", "prose.py; test_investigation_degraded.py", "Pending panel review"],
         ["INT-003", "WP-S2/#82/#83", "PostgreSQL session snapshots, RBAC, ChatGPT/Gemini UX, 3.3 KB summary payload", "Usman", "FYP-1 Final", "Done", "PRs #48, #56, #82, #83; site verify 47531335111", "Pending panel review"],
         ["INT-004", "WP-S6/#S8/#S10", "Source-word spans, 150-pair blinded audit (kappa 0.861), 600s staging ref &amp; M4 7B runs", "Usman / Shahmeer", "FYP-1 Final", "Partly", "PR #87, #92; human spot-check open (OPEN-003)", "Carry fwd"],
-        ["INT-005", "V1 D1&ndash;D4 Audit", "Fix UUID tail exclusion, symptom weights, SUPERSEDES validity &amp; scan cap", "Umar / Usman", "FYP-1 Final", "Done", "8b962f6; test_diagnostics_validity.py (94c204e)", "Pending panel review"],
-        ["INT-006", "V2 D1&ndash;D10 Audit", "Wire Rule R1 links, atomic review graph updates &amp; INTEGRITY_POLICY toggle", "Shahmeer", "FYP-1 Final", "Done", "PRs #81, #84, #85; test_integrity_*.py", "Pending panel review"],
+        ["INT-005", "V1 D1&ndash;D4 Audit", "Fix UUID tail exclusion, symptom weights, SUPERSEDES validity &amp; scan cap", "Umar / Usman", "FYP-1 Final", "Done", "d7982ba &amp; 8b962f6; test_diagnostic_retrieval.py, test_diagnostics_validity.py", "Pending panel review"],
+        ["INT-006", "V2 D1&ndash;D10 Audit", "Wire Rule R1 links, atomic review graph updates &amp; INTEGRITY_POLICY toggle", "Shahmeer", "FYP-1 Final", "Done", "PRs #58, #84, #85; test_integrity_*.py", "Pending panel review"],
         ["INT-007", "WP-S11 CI Gate", "Enforce Ruff + >=80% pytest cov across all 9 modules (1,043 pass, 81.72%) + E2E", "Usman", "FYP-1 Final", "Done", "CI 47530756362 / 47646309032; 359 Vitest + E2E", "Pending panel review"],
         ["OPEN-001", "FYP-1 Audit", "Execute full 2,000-query multi-year Suite A/A-masked benchmark on staging VM corpus", "Umar", "FYP-2 Mid", "Open", "suite_a.py implemented; awaiting VM corpus run", "Carry fwd"],
         ["OPEN-002", "FYP-1 Audit", "Execute staging Aura coded-field backfill (WP-S5) &amp; V2 calibrated re-triage dry-run", "Umar / Shahmeer", "FYP-2 Wk 2", "Open", "STAGING_BACKFILL_RUNBOOK.md; RETRIAGE_FOR_UMAR.md", "Carry fwd"],
@@ -1168,9 +1168,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     add_chapter("Appendix B: Form 13 &mdash; External Tool / API / GenAI Disclosure Sheet", toc_label="Appendix B: Form 13 &mdash; Tool / API / GenAI Disclosure", mode="body")
     p(
         "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 13, p. 46, and AI Log Countersignature Policy, "
-        "p. 65). Declares contribution boundaries and validation controls for every external tool, model, AI rater, and API across "
-        "all three project verticals. Detailed companion disclosure logs are archived in the repository at "
-        "<code>docs/fyp1-final/FORM13_TOOL_GENAI_DISCLOSURE.md</code> and per-owner logs under <code>docs/work/*/AI_DISCLOSURE_DECEMBER.md</code>."
+        "p. 65). Table 24 declares contribution boundaries and validation controls for every external tool, model, AI rater, and API across "
+        "all three project verticals. Companion disclosure files live under <code>docs/fyp1-final/</code> "
+        "(<code>FORM13_TOOL_GENAI_DISCLOSURE.md</code>) and per-owner logs in <code>docs/work/*/AI_DISCLOSURE_DECEMBER.md</code>."
     )
     f13_rows = [
         ["Coding Agents (Claude Code, OpenAI Codex, Antigravity / Cursor)",
@@ -1211,9 +1211,12 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         [0.18, 0.19, 0.135, 0.265, 0.23],
         compact=True,
     )
-    p(
-        "<b>Student Declaration (Handbook p. 46):</b> We confirm that the above disclosure is accurate to the best of our knowledge. "
-        "Hiding core tool, API, or GenAI use may lead to mark deduction, re-defense, re-scoping, or academic integrity action."
+    decl_p = Paragraph(
+        _fmt(
+            "<b>Student Declaration (Handbook p. 46):</b> We confirm that the above disclosure is accurate to the best of our knowledge. "
+            "Hiding core tool, API, or GenAI use may lead to mark deduction, re-defense, re-scoping, or academic integrity action."
+        ),
+        styles["Body"],
     )
     f13_sig_rows = [
         [Paragraph("<b>Member 1:</b> Shahmeer Atif (23I-0711)", styles["Cell"]),
@@ -1241,7 +1244,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ("LINEBELOW", (0, 0), (-1, -2), 0.35, BORDER),
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
     ]))
-    story.append(f13_sig)
+    story.append(KeepTogether([decl_p, Spacer(1, 4), f13_sig]))
 
     return story
 
