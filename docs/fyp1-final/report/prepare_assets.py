@@ -286,47 +286,47 @@ def build_v1_suite_b_fig() -> Path:
 
 def build_cicd_pipeline_fig() -> Path:
     out = ASSETS_DIR / "fig_cicd_pipeline.png"
-    fig, ax = plt.subplots(figsize=(10.5, 4.4), dpi=300)
+    fig, ax = plt.subplots(figsize=(10.5, 4.6), dpi=300)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 44)
+    ax.set_ylim(0, 46)
     ax.axis("off")
 
-    ax.text(50, 41.8, "Halite Automated CI/CD Pipeline & Verified Contribution Evidence",
-            ha="center", va="center", fontsize=10.8, fontweight="bold", color="#0F172A")
+    ax.text(50, 43.6, "Halite Automated CI/CD Pipeline & Verified Contribution Evidence",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F172A")
 
     def stage(x, y, w, h, title, items, fc, ec):
         r = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.0",
                                     facecolor=fc, edgecolor=ec, lw=1.4)
         ax.add_patch(r)
-        ax.text(x + w / 2, y + h - 2.3, title, ha="center", va="center",
-                fontsize=8.3, fontweight="bold", color=ec)
-        ax.plot([x + 0.8, x + w - 0.8], [y + h - 4.3, y + h - 4.3], color=ec, lw=0.8, alpha=0.5)
-        yy = y + h - 6.0
+        ax.text(x + w / 2, y + h - 2.4, title, ha="center", va="center",
+                fontsize=9.0, fontweight="bold", color=ec)
+        ax.plot([x + 0.8, x + w - 0.8], [y + h - 4.6, y + h - 4.6], color=ec, lw=0.8, alpha=0.5)
+        yy = y + h - 6.4
         for line in items:
-            ax.text(x + 1.0, yy, line, ha="left", va="top", fontsize=7.2, color="#1E293B")
-            yy -= 2.85
+            ax.text(x + 0.9, yy, line, ha="left", va="top", fontsize=7.9, color="#1E293B")
+            yy -= 3.05
 
-    stage(2, 13, 19, 25, "1. GitHub PR / Push", [
-        "310 non-merge commits",
-        "on main (SHA 94c204e):",
-        "• Usman: 152 commits",
-        "• Shahmeer: 106 commits",
+    stage(1.5, 13.5, 20.5, 26.5, "1. GitHub PR / Push", [
+        "317 non-merge commits",
+        "on main (SHA 100291d):",
+        "• Usman: 155 commits*",
+        "• Shahmeer: 110 commits",
         "• Umar: 52 commits",
         "Vertical ownership rules",
         "enforced per PR review.",
     ], "#F8FAFC", "#334155")
 
-    stage(25.5, 13, 25, 25, "2. Parallel CI Gates", [
+    stage(25.0, 13.5, 25.0, 26.5, "2. Parallel CI Gates", [
         "Backend (Python 3.11):",
-        "• Ruff static lint check",
-        "• Pytest across 9 modules:",
-        "  81.72% cov (gate >=80%)",
+        "• Ruff static lint pass",
+        "• 1,043 Pytest pass",
+        "  (81.72% cov >= 80%)",
         "Frontend (Node 20):",
         "• 359 Vitest specs pass",
-        "• Production Vite bundle",
+        "• Production Vite build",
     ], "#EFF6FF", "#1D4ED8")
 
-    stage(55, 13, 21, 25, "3. Full-Stack Smoke", [
+    stage(53.0, 13.5, 22.5, 26.5, "3. Full-Stack Smoke", [
         "Docker Compose Stack:",
         "• Live Neo4j + Postgres",
         "• verify_mid1_runtime.py",
@@ -336,28 +336,29 @@ def build_cicd_pipeline_fig() -> Path:
         "• Research & Question UI",
     ], "#ECFDF5", "#047857")
 
-    stage(80.5, 13, 17.5, 25, "4. Continuous Deploy", [
+    stage(78.5, 13.5, 20.0, 26.5, "4. Continuous Deploy", [
         "On merge to main:",
         "• deploy-staging.yml",
         "  updates dev1 VM",
-        "• Vercel auto-builds SPA",
+        "• Vercel builds SPA",
         "• verify-production-site",
-        "  confirms /api/health",
-        "  SHA + 2,079 records",
+        "  checks /api/health SHA",
+        "  & 2,079 live records",
     ], "#FFF7ED", "#C2410C")
 
-    for (x1, x2) in [(21.2, 25.3), (50.7, 54.8), (76.2, 80.3)]:
-        ax.annotate("", xy=(x2, 25.5), xytext=(x1, 25.5),
+    for (x1, x2) in [(22.2, 24.8), (50.2, 52.8), (75.7, 78.3)]:
+        ax.annotate("", xy=(x2, 26.5), xytext=(x1, 26.5),
                     arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.6, mutation_scale=12))
 
-    # Bottom verification bar
-    banner = mpatches.FancyBboxPatch((2, 2.2), 96, 7.2, boxstyle="round,pad=0.2,rounding_size=0.8",
+    banner = mpatches.FancyBboxPatch((1.5, 2.0), 97.0, 8.6, boxstyle="round,pad=0.2,rounding_size=0.8",
                                      facecolor="#F1F5F9", edgecolor="#64748B", lw=1.0)
     ax.add_patch(banner)
-    ax.text(50, 6.9, "Latest Main Run Verification (Commit 94c204e | CI Run 47530756362 | Deploy Run 47531100193 | Site Verify 47531335111)",
-            ha="center", va="center", fontsize=8.0, fontweight="bold", color="#0F172A")
-    ax.text(50, 4.1, "Live Staging /api/health: status=ok | graph_mode=neo4j | llm_mode=live (phi4-mini) | auth_db_mode=postgresql | maintenance_record_count=2079",
-            ha="center", va="center", fontsize=7.5, color="#334155")
+    ax.text(50, 8.0, "CI/CD Proof: Staging Freeze 94c204e (CI 47530756362 | Deploy 47531100193 | Site Verify 47531335111) & Main 100291d (CI 47646309032)",
+            ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0F172A")
+    ax.text(50, 5.2, "Live /api/health: status=ok | graph_mode=neo4j | llm_mode=live (phi4-mini) | auth_db_mode=postgresql | maintenance_record_count=2079",
+            ha="center", va="center", fontsize=7.8, color="#334155")
+    ax.text(50, 2.9, "*Includes 69 Usman commits authored via local git identity 'Your Name <i230585@isb.nu.edu.pk>' (roll 23I-0585); github.com/umaritics/halite",
+            ha="center", va="center", fontsize=7.2, style="italic", color="#475569")
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
@@ -520,6 +521,126 @@ def build_investigation_sequence_fig() -> Path:
     return out
 
 
+def build_use_case_diagram_fig() -> Path:
+    out = ASSETS_DIR / "fig_use_case_diagram.png"
+    fig, ax = plt.subplots(figsize=(10.5, 5.2), dpi=300)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 52)
+    ax.axis("off")
+
+    ax.text(50, 49.5, "Halite System Use-Case Boundary & Role-Based Governance (UC-01 to UC-12)",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A")
+
+    # System boundary
+    sys_box = mpatches.FancyBboxPatch((22, 3), 56, 43.5, boxstyle="round,pad=0.3,rounding_size=1.2",
+                                      facecolor="#F8FAFC", edgecolor="#1E3A8A", lw=1.6)
+    ax.add_patch(sys_box)
+    ax.text(50, 44.5, "Halite Maintenance Diagnostics & Integrity Platform",
+            ha="center", va="center", fontsize=9.2, fontweight="bold", color="#1E3A8A")
+
+    def actor(x, y, label, col="#0F172A"):
+        ax.add_patch(mpatches.Circle((x, y + 3.2), 1.4, facecolor="white", edgecolor=col, lw=1.4))
+        ax.plot([x, x], [y + 1.8, y - 0.8], color=col, lw=1.4)
+        ax.plot([x - 1.6, x + 1.6], [y + 1.0, y + 1.0], color=col, lw=1.4)
+        ax.plot([x, x - 1.2], [y - 0.8, y - 2.6], color=col, lw=1.4)
+        ax.plot([x, x + 1.2], [y - 0.8, y - 2.6], color=col, lw=1.4)
+        ax.text(x, y - 4.3, label, ha="center", va="center", fontsize=8.5, fontweight="bold", color=col)
+
+    actor(9, 34, "Technician", "#047857")
+    actor(9, 13, "Supervisor / QA", "#7C2D12")
+    actor(91, 24, "Workspace Admin", "#1D4ED8")
+
+    def usecase(cx, cy, label, fc, ec, dashed=False):
+        ls = "--" if dashed else "-"
+        ov = mpatches.Ellipse((cx, cy), 22.5, 5.2, facecolor=fc, edgecolor=ec, lw=1.3, linestyle=ls, zorder=3)
+        ax.add_patch(ov)
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=7.6, fontweight="bold", color="#0F172A", zorder=4)
+        return (cx - 11.25, cy), (cx + 11.25, cy)
+
+    ucs = [
+        (36, 39.0, "UC-01 Authenticate & RBAC\n(/login, JWT + Argon2)", "#EFF6FF", "#1D4ED8", False),
+        (36, 32.0, "UC-03/04 Assets & 3D Graph\n(/app/assets, /app/graph)", "#ECFDF5", "#047857", False),
+        (36, 25.0, "UC-05 Evidence Search & Eval\n(/app/search, /app/evaluation)", "#ECFDF5", "#047857", False),
+        (36, 18.0, "UC-06 Multi-Turn Investigation\n(EIG, Grounding, PDF)", "#EFF6FF", "#1D4ED8", False),
+        (36, 10.5, "UC-10 Technician Academy\n[Deferred FYP-II]", "#F1F5F9", "#64748B", True),
+        (64, 39.0, "UC-12 Workspace & Team Admin\n(/app/team Invites & Roles)", "#EFF6FF", "#1D4ED8", False),
+        (64, 31.5, "UC-02 Register Aircraft Assets\n(/api/maintenance/assets)", "#FFF7ED", "#C2410C", False),
+        (64, 24.0, "UC-07/09 Intake & CSV Upload\n(/app/maintenance-ingest)", "#FFF7ED", "#C2410C", False),
+        (64, 16.5, "UC-08 Conflict Review Queue\n(/app/integrity/review, 422 Note)", "#FFF7ED", "#C2410C", False),
+        (64, 9.0, "UC-11 Descriptive Fleet Insights\n(/app/integrity/insights)", "#FFF7ED", "#C2410C", False),
+    ]
+    anchors = []
+    for cx, cy, lbl, fc, ec, d in ucs:
+        anchors.append(usecase(cx, cy, lbl, fc, ec, d))
+
+    # Actor connections
+    for idx in [0, 1, 2, 3, 4]:
+        ax.plot([12.2, anchors[idx][0][0]], [34, anchors[idx][0][1]], color="#047857", lw=1.0, alpha=0.75)
+    for idx in [0, 7, 8, 9]:
+        ax.plot([12.2, anchors[idx][0][0]], [13, anchors[idx][0][1]], color="#C2410C", lw=1.0, alpha=0.75)
+    for idx in [5, 6, 7, 8]:
+        ax.plot([87.8, anchors[idx][1][0]], [24, anchors[idx][1][1]], color="#1D4ED8", lw=1.0, alpha=0.75)
+
+    ax.text(50, 1.0, "Solid ovals: Delivered FYP-I Final (Full or Slice)   |   Dashed oval: Deferred to FYP-II (M07)",
+            ha="center", va="center", fontsize=7.8, style="italic", color="#475569")
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
+def build_deployment_diagram_fig() -> Path:
+    out = ASSETS_DIR / "fig_deployment_diagram.png"
+    fig, ax = plt.subplots(figsize=(10.5, 4.5), dpi=300)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 45)
+    ax.axis("off")
+
+    ax.text(50, 42.6, "Halite Production Staging, Demo Hardware & CI/CD Deployment Topology",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A")
+
+    def node(x, y, w, h, title, body, fc, ec):
+        box = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.9",
+                                      facecolor=fc, edgecolor=ec, lw=1.5)
+        ax.add_patch(box)
+        ax.text(x + w / 2, y + h - 2.3, title, ha="center", va="center", fontsize=8.4, fontweight="bold", color=ec)
+        ax.plot([x + 0.8, x + w - 0.8], [y + h - 4.3, y + h - 4.3], color=ec, lw=0.7, alpha=0.5)
+        ax.text(x + w / 2, y + (h - 4.3) / 2, body, ha="center", va="center", fontsize=7.6, color="#1E293B")
+
+    node(2, 22, 18, 16.5, "<<client>>\nUser Browser", "Desktop & Mobile SPA\nhalite-mu.vercel.app\nJWT Bearer Session", "#F8FAFC", "#334155")
+    node(24, 22, 21, 16.5, "<<CDN / Edge>>\nVercel Frontend", "React 19 + Vite Bundle\n(~954 KB Lazy Split)\nHTTPS Edge Delivery", "#EFF6FF", "#1D4ED8")
+    node(49, 17, 25, 22.5, "<<Staging VM>>\ndev1.corp.curatech.pk", "Reverse Proxy -> FastAPI :8000\nPython 3.11 + FastEmbed ONNX\nOllama 3.8B phi4-mini (CPU VM)\n/api/health + Docker Compose", "#FFF7ED", "#C2410C")
+    node(78, 28, 20, 11.5, "<<Managed Graph>>\nNeo4j Aura Cloud", "2,079 ServiceRecords\n118 Assets | 300 Parts\nSUPERSEDES Edges", "#ECFDF5", "#047857")
+    node(78, 13.5, 20, 12.0, "<<Relational Store>>\nPostgreSQL 16", "Users, RBAC, Audit Log\nReview Decisions, Models\nInvestigation Snapshots", "#EEF2FF", "#4338CA")
+    node(2, 2.0, 43, 11.2, "<<GitHub Actions CI/CD>> github.com/umaritics/halite",
+         "Ruff + 1,043 Pytest (81.72% cov >= 80%) + 359 Vitest\nDocker/Playwright Smoke + Vercel & dev1 Auto-Deploy", "#F1F5F9", "#475569")
+    node(49, 2.0, 49, 10.2, "<<Local Demo Accelerator (WP-S10)>>\nApple Silicon M4 (16 GiB RAM)",
+         "Ollama 0.31.1: qwen2.5:7b-instruct (16.30s prose)\n& mistral:7b-instruct (24.92s prose, 60/60 ok)", "#FDF4FF", "#86198F")
+
+    def link(x1, y1, x2, y2, lbl="", lx=None, ly=None):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="<->", color="#334155", lw=1.3, mutation_scale=10))
+        if lbl:
+            ax.text(lx or (x1 + x2) / 2, ly or (y1 + y2) / 2 + 1.1, lbl,
+                    ha="center", va="center", fontsize=6.9, fontweight="bold", color="#334155",
+                    bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none"))
+
+    link(20.2, 30.2, 23.8, 30.2, "HTTPS", 22.0, 32.0)
+    link(45.2, 30.2, 48.8, 30.2, "REST", 47.0, 32.0)
+    link(74.2, 33.5, 77.8, 33.5, "Bolt", 76.0, 35.3)
+    link(74.2, 22.0, 77.8, 19.8, "SQL", 76.0, 22.4)
+    ax.annotate("", xy=(58.0, 16.8), xytext=(45.2, 12.0),
+                arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.3, linestyle="--", mutation_scale=10))
+    ax.text(50.2, 14.9, "Auto-Deploy", ha="center", va="center", fontsize=6.8, color="#475569",
+            bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none"))
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     sig = prepare_supervisor_signature()
@@ -541,6 +662,8 @@ def main() -> None:
     print("Generated:", build_investigation_sequence_fig().name)
     print("Generated:", build_v1_suite_b_fig().name)
     print("Generated:", build_cicd_pipeline_fig().name)
+    print("Generated:", build_use_case_diagram_fig().name)
+    print("Generated:", build_deployment_diagram_fig().name)
 
 
 if __name__ == "__main__":
