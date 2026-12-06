@@ -271,50 +271,46 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "FastAPI, Neo4j, PostgreSQL, React, FastEmbed, Ollama, scikit-learn, and Pytest."
     )
 
-    # --- Executive Summary (~1.5 pages) ---
+    # --- Executive Summary (Single crisp page) ---
     add_chapter("Executive Summary", mode="frontmatter")
     p(
-        "<b>Problem Statement.</b> Industrial and aviation maintenance technicians rely on years of unstructured textual "
-        "service logs to diagnose faults. Keyword search fails to model temporal provenance: a retrieved repair report may "
-        "later have been invalidated or replaced by a follow-up inspection naming a different root-cause component. Treating "
-        "obsolete records as current facts&mdash;or allowing a language model to hallucinate unverified record identifiers&mdash;"
-        "creates operational risk."
+        "<b>Problem Statement.</b> Maintenance teams rely on unstructured historical service logs to diagnose faults, "
+        "yet keyword search ignores temporal provenance: retrieved repairs may be superseded by later inspections naming a "
+        "different root-cause component. Treating obsolete logs as facts&mdash;or allowing an LLM to fabricate record IDs&mdash;creates operational risk."
     )
     p(
-        "<b>FYP-I Final Architecture &amp; Scope Delivery.</b> Moving beyond the single-year Mid-I vertical slice, Halite "
-        "FYP-I Final delivers eight of nine proposal modules across full and functional-slice scopes (<b>M01</b> Auth/RBAC/Tenancy, "
-        "<b>M02</b> Assets, <b>M03</b> Knowledge Graph with Part/System/Model hubs, <b>M04</b> Hybrid Retrieval &amp; Durable "
-        "Investigations, <b>M05</b> Calibrated Record Integrity, <b>M06</b> Intake Slice, <b>M08</b> Descriptive Fleet Insights "
-        "Slice, and <b>M09</b> Admin &amp; Ops Slice). Organized under strict vertical ownership (<i>Umar</i> for V1 Retrieval, "
-        "<i>Shahmeer</i> for V2 Integrity and Platform Shell, <i>Usman</i> for V3 Investigations, Home Telemetry, and CI/CD), "
-        "the system separates deterministic graph retrieval and risk-bounded decision rules from local LLM phrasing "
-        "(<code>phi4-mini</code> 3.8B via Ollama)."
+        "<b>Architecture &amp; Scope Delivery.</b> Moving beyond Mid-I's single-year slice, Halite FYP-I Final delivers eight of nine "
+        "proposal modules (<b>M01</b> Auth/RBAC, <b>M02</b> Assets, <b>M03</b> Knowledge Graph, <b>M04</b> Hybrid Retrieval &amp; "
+        "Durable Investigations, <b>M05</b> Calibrated Record Integrity, <b>M06</b> Intake Slice, <b>M08</b> Fleet Insights Slice, "
+        "and <b>M09</b> Admin &amp; Ops Slice) under strict vertical ownership (<i>Umar</i> V1, <i>Shahmeer</i> V2 &amp; Shell, "
+        "<i>Usman</i> V3, Home &amp; CI/CD), separating deterministic graph logic from local LLM phrasing (<code>phi4-mini</code> 3.8B via Ollama)."
     )
     p(
-        "<b>Summary of Held-Out Empirical Findings (2025 Frozen Split).</b> All three verticals independently audited their "
-        "Mid-I flaws (V1 D1&ndash;D4, V2 D1&ndash;D10, V3 bounded runtime and calibration gaps) and executed strict "
-        "submission-time temporal evaluations (2023 fit, 2024 tune/select, untouched 2025 test):"
+        "<b>Held-Out Empirical Findings (2025 Frozen Split).</b> Each vertical audited its Mid-I flaws (V1 D1&ndash;D4, V2 D1&ndash;D10, "
+        "V3 runtime/calibration gaps) and ran submission-time temporal evaluations (2023 fit, 2024 tune/select, untouched 2025 test):"
     )
     bullets([
         "<b>V1 Retrieval &amp; Ranking (Muhammad Umar):</b> Hybrid RRF (<i>B5: B2+B3</i>) led numerically across splits (27.0% Top-1 / 47.0% "
         "Top-5 on 2024 n=345; 20.6% Top-1 / 40.4% Top-5 on 2025 n=141; 95% CIs overlap <i>B1/B2</i>), beating dense-only (18.4%) and graph-only (5.7%). "
         "Serving latency meets NFR-02 (p50 = 182.68 ms, p95 = 276.17 ms &le; 500 ms).",
         "<b>V2 Record Integrity (Shahmeer Atif):</b> Citation-masked (M2) evaluation showed a frozen deterministic rule (96.6% "
-        "precision, 91.7% recall, 1.4% false-link rate) outperformed deployed <code>phi4-mini</code> (62.9% P, 80.9% R). Fitting "
+        "precision, 91.7% recall, 1.4% false-link rate) beat deployed <code>phi4-mini</code> (62.9% P, 80.9% R). Fitting "
         "L2 logistic confidence cut calibration error from 33.5% to <b>4.6% ECE</b>, automating 85.2% of pairs (4.0% raw / 0% "
-        "blinded-audited wrong-link share among auto-links).",
+        "blinded-audited wrong-link share); live staging dry-run re-triage cut review backlog by "
+        "<b>81.2%</b> (446 &rarr; 84) while wiring 139 deterministic Rule R1 links.",
         "<b>V3 Investigations &amp; Grounding (Muhammad Usman Al Haq):</b> Temperature-scaled softmax beliefs with an "
-        "<i>other</i> bucket and stopping threshold (tau_answer = 0.80, g_min = 0.50 bits) reduced wrongful Top-3 suggestions across all 157 cases from "
-        "74.52% (abstention off) to <b>1.27%</b> at 4.46% coverage (7/157 answered; 71.43% [5/7] Top-1 accuracy vs. 19.75% baseline). "
-        "Expected Information Gain outperformed random questioning by <b>+8.92 pp</b> at budget 2. Real 30-call staging "
-        "<code>phi4-mini</code> verification achieved <b>96.97% (64/66)</b> valid in-evidence citations in the evidence-grounded arm versus 0/47 in the no-evidence arm.",
+        "<i>other</i> bucket (tau_answer = 0.80, g_min = 0.50 bits) cut wrongful Top-3 suggestions across 157 cases from "
+        "74.52% to <b>1.27%</b> at 4.46% coverage (7/157 answered; 71.43% [5/7] Top-1 vs. 19.75% baseline). "
+        "EIG questioning beat random by <b>+8.92 pp</b> at budget 2, and all <b>2,079/2,079</b> staging Neo4j records "
+        "(8,316 coded FAA fields, 0 conflicts) were backfilled idempotently (<code>WP-S5</code>). Real 30-call staging "
+        "<code>phi4-mini</code> achieved <b>96.97% (64/66)</b> valid in-evidence citations vs. 0/47 without evidence, and "
+        "Apple M4 7B runs (<code>WP-S10</code>) completed 60/60 interactive calls (16.30&ndash;24.92 s prose).",
     ])
     p(
-        "<b>CI/CD &amp; Release Honesty.</b> Frozen staging verification on commit <code>94c204e</code> (310 non-merge commits, "
-        "CI <code>47530756362</code>, deploy <code>47531100193</code>, live site verify <code>47531335111</code>) and submission baseline "
-        "<code>main@100291d</code> (<code>https://github.com/umaritics/halite</code>, 317 non-merge commits, CI <code>47646309032</code>) "
-        "passed Ruff lint, <b>1,043 backend pytest</b> tests across 9 modules at <b>81.72%</b> coverage (gate &ge; 80%), <b>359 Vitest</b> "
-        "frontend tests, Docker Compose real Neo4j/PostgreSQL integration, Playwright E2E, and Vercel CD (see Appendix A and Appendix B)."
+        "<b>CI/CD &amp; Release Honesty.</b> Frozen staging verification (<code>94c204e</code>, site verify <code>47531335111</code>) "
+        "and submission baseline <code>main@e02fb26</code> (<b>323 non-merge commits</b>, CI <code>47666886425</code>, deploy "
+        "<code>47667318916</code>) passed Ruff lint, <b>1,043 pytest</b> tests across 9 modules at <b>81.72%</b> coverage (&ge;80% gate), "
+        "<b>359 Vitest</b> tests, Docker Compose Neo4j/PostgreSQL integration, Playwright E2E, and Vercel CD (Appendices A &amp; B)."
     )
 
     # --- List of Abbreviations ---
@@ -551,7 +547,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["FR-07", "Search &amp; sort assets by identifier", "Shahmeer", "Met", "Filter/sort by tail &amp; make renders deterministically (Assets.jsx + Assets.test)"],
         ["FR-08", "Display record validity &amp; conflict state", "Shahmeer", "Met", "ServiceRecords.jsx renders superseded banners &amp; R1 link badges"],
         ["FR-09", "Accept CSV, single-form &amp; .txt intake", "Shahmeer", "Partial", "CSV/form/.txt accepted; PDF returns explicit refusal without model call (test_integrity_intake.py)"],
-        ["FR-10", "Extract structured &amp; coded FAA fields", "Shahmeer / Usman", "Partial", "CSV &amp; coded backfill (backfill_coded_fields.py); LLM structured extraction experimental"],
+        ["FR-10", "Extract structured &amp; coded FAA fields", "Shahmeer / Usman", "Partial", "CSV &amp; live Aura coded backfill verified (2,079/2,079, 8,316 fields, 0 conflicts); LLM extraction experimental"],
         ["FR-11", "Retain original immutable record text", "Shahmeer", "Met", "Ingest &amp; reject preserve verbatim source text (test_integrity_review.py)"],
         ["FR-12", "Flag ambiguous or invalid intake fields", "Shahmeer", "Met", "Invalid tail/date triggers per-field alerts + skipped breakdown (test_integrity_intake.py)"],
         ["FR-13", "Create temporal &amp; taxonomy graph edges", "Umar", "Met", "ABOUT, PRECEDED_BY, INVOLVES, CONCERNS, OF_MODEL edges materialized in Neo4j"],
@@ -614,8 +610,8 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     iter_rows = [
         ["Proposal Defense", "Sep 14, 2026", "Problem framing, CCP validation, 13 objectives, 9 modules, POC-lite (approved 24.83/30; 0 panel changes)", "Proposal doc, Form 1; voluntary T1&ndash;T3 refinements", "Completed"],
         ["Iteration 1 (FYP-I Mid)", "Sep&ndash;Oct 18, 2026 (tag mid1-submission, 06bc614)", "Horizontal vertical slice: maintenance UI, 118-aircraft history, 3D graph, bounded lexical ranker, Copilot, conflict review, GitHub CI/CD", "200 backend + 171 frontend tests, verify_mid1_runtime.py, 2,079-record Aura DB", "Completed"],
-        ["Iteration 2 (FYP-I Final)", "Oct 19&ndash;Dec 6, 2026 (94c204e &rarr; 100291d)", "Vertical reorganization (V1/V2/V3): B0&ndash;B6 + B5 RRF; Rule R1 + M2 + L2 ECE 4.6%; Auth/RBAC; Postgres sessions + EIG + UTF-16 grounding + M4 7B bench", "1,043 pytest (81.72% cov) + 359 Vitest, Docker/Playwright E2E, live staging &amp; Vercel, Form 10/13", "Completed"],
-        ["Iteration 3 (FYP-II Mid / Pre-Job Fair)", "FYP-II Wk 1&ndash;8", "V1 2,000-query Suite A + causal RESOLVED_BY edges; V2 top-3 expansion + L/R guard + staging calibrated cutover; V3 human grounding sign-off + Neo4j tenancy + M07 slice", "VM Suite A logs, 60-item V2 human kappa, staging health with calibrated policy", "Planned"],
+        ["Iteration 2 (FYP-I Final)", "Oct 19&ndash;Dec 6, 2026 (94c204e &rarr; e02fb26)", "Vertical reorganization (V1/V2/V3): B0&ndash;B6 + B5 RRF; Rule R1 + M2 + L2 ECE 4.6% + staging re-triage; Auth/RBAC; Postgres sessions + EIG + WP-S5 Aura backfill + UTF-16 grounding + M4 7B bench", "1,043 pytest (81.72% cov) + 359 Vitest, Docker/Playwright E2E, live staging &amp; Vercel, WP-S5/re-triage receipts, Form 10/13", "Completed"],
+        ["Iteration 3 (FYP-II Mid / Pre-Job Fair)", "FYP-II Wk 1&ndash;8", "V1 2,000-query Suite A + causal RESOLVED_BY edges; V2 top-3 expansion + L/R guard + staging calibrated cutover; V3 human grounding sign-off + live EIG cutover + Neo4j tenancy + M07 slice", "VM Suite A logs, 60-item V2 human kappa, staging health with calibrated policy &amp; live EIG", "Planned"],
         ["Iteration 4 (FYP-II Final)", "FYP-II Wk 9&ndash;15", "M07 Technician Academy pre/post study (RQ5), moderated technician UAT (SUS &ge; 75), PDF/DOCX intake &amp; fleet analytics export, Job Fair readiness", "Formal SUS report, Academy trial stats, final thesis &amp; handover", "Planned"],
     ]
     add_tbl(
@@ -685,7 +681,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "served from <code>https://halite-mu.vercel.app</code>. "
         "The verified runtime toolchain targets <b>Python 3.11</b>, <b>Node.js 20</b>, <b>Neo4j 5.20 / Aura</b>, <b>PostgreSQL 16</b>, "
         "and local <b>Ollama</b> (<code>phi4-mini</code> 3.8B on staging; <code>qwen2.5:7b-instruct</code> / <code>mistral:7b-instruct</code> on Apple M4). "
-        "From repo root (branch <code>main</code>, commit <code>94c204e</code> / <code>100291d</code>), operators start backing services via "
+        "From repo root (branch <code>main</code>, commit <code>94c204e</code> / <code>e02fb26</code>), operators start backing services via "
         "<code>docker compose up -d</code>, configure <code>backend/.env</code> (Neo4j URI, PostgreSQL DSN, JWT secret, Ollama base URL), "
         "fetch/build the FAA SDR corpus via <code>backend/scripts/fetch_sdr_data.py</code> (generating the 2,079-record CSV loaded via "
         "<code>POST /api/maintenance/ingest</code> plus offline 2023/2024/2025 pairs), and run verification or benchmarks from <code>backend/</code>:"
@@ -766,22 +762,22 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     p(
         "Directly addressing the FYP Committee's Dec 2 CI/CD and individual-contribution requirements, Halite operates an automated "
         "GitHub Actions pipeline gating every pull request and commit to <code>main</code> (Figure 6 shows deployment topology; Figure 7 shows "
-        "CI/CD stages and commit provenance). Across frozen staging freeze <code>94c204e</code> (310 non-merge commits) through submission "
-        "<code>main</code> baseline <code>100291d</code>, <code>git shortlog</code> records <b>317 non-merge commits</b> across all three students: "
-        "<b>Muhammad Usman Al Haq (155)</b>, <b>Shahmeer Atif (110)</b>, and <b>Muhammad Umar (52)</b>, cleanly segregated by vertical ownership "
+        "CI/CD stages and commit provenance). Across frozen staging freeze <code>94c204e</code> (310 non-merge commits) through final submission "
+        "<code>main</code> baseline <code>e02fb26</code>, <code>git shortlog</code> records <b>323 non-merge commits</b> across all three students: "
+        "<b>Muhammad Usman Al Haq (155)</b>, <b>Shahmeer Atif (114)</b>, and <b>Muhammad Umar (54)</b>, cleanly segregated by vertical ownership "
         "(69 of Usman's earlier commits appear on GitHub under misconfigured local git identity <code>Your Name &lt;i230585@isb.nu.edu.pk&gt;</code>, "
         "matching his student roll <code>23I-0585</code>; see Appendix A)."
     )
     add_fig("fig_deployment_diagram.png", "Halite Production Staging, Demo Hardware, and CI/CD Deployment Topology.", max_h=225.0)
     add_fig("fig_cicd_pipeline.png", "Halite Automated CI/CD Verification Flow, Live Deployment Health, and Individual Commit History.", max_h=238.0)
     p(
-        "Authoritative CI runs <code>47530756362</code> (<code>94c204e</code>) and <code>47646309032</code> (<code>100291d</code>) passed all three "
+        "Authoritative CI runs <code>47530756362</code> (<code>94c204e</code>) and <code>47666886425</code> (<code>e02fb26</code>) passed all three "
         "workflows: (1) <b>Backend CI</b> (Ruff zero errors; <b>1,043</b> Pytest checks passing across all 9 modules <code>api</code>, "
         "<code>agents</code>, <code>services</code>, <code>graph</code>, <code>db</code>, <code>investigation</code>, <code>integrity</code>, "
         "<code>retrieval</code>, <code>evaluation</code> reaching <b>81.72%</b> coverage against the 80% hard floor); (2) <b>Frontend CI</b> "
         "(<b>359</b> Vitest tests + production Vite bundle); and (3) <b>Docker Compose Full-Stack Smoke + Playwright E2E</b> (real Neo4j + "
-        "PostgreSQL verification and signed-in UI checks). Post-merge deployment workflow <code>47531100193</code> and live production probe "
-        "<code>47531335111</code> verified <code>https://dev1.corp.curatech.pk/halite-api/api/health</code> matching frozen runtime SHA <code>94c204e</code>."
+        "PostgreSQL verification and signed-in UI checks). Post-merge deployment workflow <code>47667318916</code> and live production probe "
+        "<code>47531335111</code> verified <code>https://dev1.corp.curatech.pk/halite-api/api/health</code> matching live staging SHA <code>e02fb26</code>."
     )
 
     # -------------------------------------------------------------------------
@@ -864,9 +860,27 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "14.9%; both raw JSON artifacts remain committed verbatim under <code>docs/mid1/logs/</code>. "
         "<b>RQ3 &amp; Latency:</b> Correction demotion (lambda=0.3) nudged 2024 correcting-part promotion from 87.5% to 88.1% (n=160) and "
         "tied at 90.2% (11.0% Top-1) on 2025 (n=82). Serving latency on 141 test queries achieved p50 = <b>182.68 ms</b> and "
-        "p95 = <b>276.17 ms</b> (Target &le; 500 ms). Manual export of 30 2025 B2 failures identified symptom-to-root-cause "
-        "vocabulary shift as the primary bottleneck (50.0%, 15/30), followed by part synonymy (20.0%, 6/30) and multi-cause "
-        "blank-part logs (13.3%, 4/30)."
+        "p95 = <b>276.17 ms</b> (Target &le; 500 ms). "
+        "<b>Qualitative Error &amp; Abbreviation Audit (<code>3de7be2</code>):</b> Reading 30 held-out 2025 B2 Top-1 failures against original and "
+        "correcting FAA narratives identified symptom-to-root-cause vocabulary shift as the dominant bottleneck (<b>56.7%, 17/30</b>; Table 16). "
+        "Auditing 100 sampled 2025 narratives cataloged manual/structural codes as glossary-only while reserving a curated component/action subset "
+        "(<code>XMTR</code>, <code>INOP</code>, <code>HYD</code>, <code>PWR</code>, <code>EMER</code>, <code>APU</code>, <code>CB</code>, <code>R&amp;R</code>) "
+        "for FYP-II ablation on 2024; FYP-I production intentionally leaves <code>ABBREVIATIONS</code> empty."
+    )
+    v1_err_rows = [
+        ["Symptom &rarr; root-cause shift", "17", "56.7%", "Cockpit alert/indicator text vs. repaired COMPENSATOR, TRANSMITTER, CONNECTOR, WIRE, BLEED VALVE"],
+        ["Part taxonomy / synonymy", "6", "20.0%", "Lexical variants: SIGN/LIGHT, BUTTON/FLASHLIGHT ASSY, DOOR/THRESHOLD, TUBING/TUBE"],
+        ["Blank original + multi-cause", "3", "10.0%", "Missing initial PartName with odor/vibration complaints (TRANSFER TUBE, CONTROL SERVO)"],
+        ["Near-miss Top-5", "3", "10.0%", "True part ranked #2&ndash;#3 (OVEN, APU, RIB) behind high-frequency generics such as DOOR"],
+        ["Early-year sparse history", "1", "3.3%", "3 Jan 2025 query with minimal prior local slice history"],
+    ]
+    add_tbl(
+        "V1 Qualitative Error Analysis of 30 Held-Out 2025 B2 Top-1 Failures (docs/work/umar/)",
+        ["Failure Category", "Count", "Share", "Observed FAA Maintenance Pattern"],
+        v1_err_rows,
+        [0.24, 0.08, 0.09, 0.59],
+        right_cols={1, 2},
+        compact=True,
     )
 
     add_h2("6.3 V2 Record Integrity Empirical Results (Shahmeer Atif)")
@@ -874,7 +888,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "Under pre-registered M2 citation masking on untouched 2025 pairs (520 pairs/decisions), a zero-LLM deterministic text rule "
         "achieved <b>96.6% [93.5, 99.3]</b> precision, <b>91.7% [87.3, 95.7]</b> recall, and <b>1.4% [0.3, 2.6]</b> false-link rate "
         "&mdash; beating the deployed 3.8B <code>phi4-mini</code> classifier (62.9% precision, 80.9% recall, 20.7% false-link rate) "
-        "without overlapping intervals (Figures 9&ndash;11, Table 16). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
+        "without overlapping intervals (Figures 9&ndash;11, Table 17). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit "
         "contradiction phrasing (10/15) and false positives to left/right sibling location pairs (10/15)."
     )
     v2_rows = [
@@ -907,7 +921,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         [0.42, 0.28, 0.30],
     )
     p(
-        "<b>Why the Rule Beats the Shipped Policy &mdash; and Why Both Remain Needed (Exploratory):</b> As shown in Table 17, "
+        "<b>Why the Rule Beats the Shipped Policy &mdash; and Why Both Remain Needed (Exploratory):</b> As shown in Table 18, "
         "the frozen text rule dominates on raw 2025 counts because 2024 label noise (unlabelled real corrections blocking "
         "alpha=0.02) forced <code>t_high=0.9584</code> to be conservative. However, a binary text rule cannot output a calibrated "
         "probability, expose a configurable risk dial (<code>alpha/beta</code>), or compute a finite-sample Clopper-Pearson upper "
@@ -915,13 +929,35 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "copy the original narrative verbatim and append the update; collecting multi-operator labels via <code>review_decisions</code> "
         "is therefore an explicit FYP-II priority."
     )
+    retriage_rows = [
+        ["Explicit links (Rule R1 citations)", "0", "<b>139</b>", "+139 deterministic supplemental links without LLM calls"],
+        ["Auto-accepted (confidence &ge; t_high)", "356", "<b>35</b>", "Eliminates 321 overconfident legacy hand-weighted auto-links"],
+        ["No action / dismissed (&lt; t_low)", "954", "<b>1,498</b>", "+544 low-risk pairs cleanly cleared"],
+        ["Routed to human review (needs_review)", "446", "<b>84</b>", "<b>&minus;81.2% reduction</b> in supervisor review backlog"],
+        ["Human-reviewed (immutable) / Skipped", "0 / &mdash;", "0 / 323", "304 unreadable stored outcomes + 19 supplemental-without-ID text"],
+    ]
+    add_tbl(
+        "Live Staging Neo4j Aura Calibrated Re-Triage Dry-Run (2026-12-06, Read-Only, retriage_staging_20261206.txt)",
+        ["Staging Queue Bucket", "Before (Legacy)", "After (Calibrated)", "Operational Impact (t_high=0.9584, t_low=0.6715)"],
+        retriage_rows,
+        [0.29, 0.13, 0.14, 0.44],
+        right_cols={1, 2},
+        compact=True,
+    )
+    p(
+        "<b>Live Staging Re-Triage Dry-Run (Commit <code>3de7be2</code>, Table 19):</b> Executing the read-only calibrated policy "
+        "against the live 2,079-record staging Neo4j Aura corpus (<code>2026-12-06 13:22&ndash;13:54 UTC</code>, <code>EXIT=0</code>) "
+        "confirmed that activating <code>INTEGRITY_POLICY=calibrated</code> reduces the human review queue from 446 to <b>84 items</b> "
+        "(&minus;81.2%) while resolving <b>139</b> explicit Rule R1 supplemental citations deterministically and curbing 321 legacy "
+        "overconfident automatic links."
+    )
 
     add_h2("6.4 V3 Investigation Sessions, EIG & Grounding Results (Muhammad Usman Al Haq)")
     p(
         "The frozen 2025 diagnostic policy test evaluated <b>157</b> correction pairs (140 originals, pre-access manifest hash "
         "verified) at Usman's pre-registered operating point (<code>tau_answer=0.80, g_min=0.50 bits</code>). Enabling calibrated "
         "abstention cut catastrophic Top-3 outcome misses across all cases from <b>74.52% to 1.27%</b> and raised accuracy among "
-        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 18, Figure 12). Across fixed question budgets, "
+        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 20, Figure 12). Across fixed question budgets, "
         "EIG outperformed random questioning by <b>+8.92 pp</b> at budget 2 (21.02% vs 12.10%, 95% CI [3.07, 14.67]; Figure 13). Importantly, "
         "113/157 (71.97%) cases lacked the true outcome component in the top-10 candidate list (Figure 14)&mdash;identifying upstream retrieval "
         "recall expansion as the key FYP-II priority."
@@ -943,7 +979,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "constructed FAA grounding packet with two independent blinded AI raters and a blinded adjudicator achieved 91.33% agreement "
         "(137/150, Cohen's [13] <b>kappa = 0.8610</b>), fitting experimental thresholds (<code>theta_lo=0.40, theta_hi=1.00</code>) with "
         "<b>88.24% (45/51)</b> disjoint validation accuracy (<code>supported</code> P=100%, R=94.12%). Applying this scorer to 30 real "
-        "<code>phi4-mini</code> completions at 600s deadline (GitHub Actions run <code>47524371435</code>, zero timeouts, Table 19) "
+        "<code>phi4-mini</code> completions at 600s deadline (GitHub Actions run <code>47524371435</code>, zero timeouts, Table 21) "
         "demonstrated that supplying retrieved graph evidence yielded <b>64/66 (96.97%)</b> valid in-evidence citations versus <b>0/47 (0%)</b> "
         "when prompted without evidence (as expected when no context records are supplied), while still revealing 86.01% advisory/paraphrase "
         "weakness and slow CPU inference (mean 206.16 s evidence prose)&mdash;empirically justifying Halite's degraded deterministic fallback."
@@ -959,7 +995,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<b>Apple M4 7B Interactive Model Comparison (<code>WP-S10</code>, PR #92):</b> Executing Usman's frozen 20-prompt, "
         "30-call comparison bundle directly on Shahmeer's Apple Silicon M4 (16 GiB RAM, local Ollama 0.31.1, experimental "
         "lexical thresholds <code>theta_lo=0.40, theta_hi=1.00</code>) yielded <b>60/60</b> valid completions with zero provider "
-        "errors across two 7B candidates (Table 20). Compared against the 206.16 s CPU staging baseline (different hardware), both "
+        "errors across two 7B candidates (Table 22). Compared against the 206.16 s CPU staging baseline (different hardware), both "
         "7B models deliver interactive demo latency (16.30 s to 24.92 s prose) with a clear speed-versus-citation trade-off: "
         "<code>qwen2.5:7b-instruct</code> is 34.6% faster (16.30 s mean prose; 6.65 s no-evidence baseline, 51/51 uncited) with 96.30% (26/27) in-evidence citations, whereas "
         "<code>mistral:7b-instruct</code> emits nearly twice as many citations (49/52, 94.23%) and lowers strict unsupported+uncited "
@@ -975,6 +1011,16 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         m4_rows,
         [0.24, 0.16, 0.24, 0.18, 0.18],
     )
+    p(
+        "<b>Live Staging Aura Coded-Field Backfill (<code>WP-S5</code>, Commit <code>e02fb26</code>):</b> Following pre-run Neo4j Aura "
+        "backup verification (<code>nodes_sha256: c2a5844b...</code>, <code>relationships_sha256: 2df7caf6...</code>), running "
+        "<code>backfill_coded_fields.py</code> against the live 2,079-record staging corpus (<code>2026-12-06T15:16:16Z</code>, "
+        "<code>docs/mid1/logs/wp_s5_coded_fields_backfill_receipt.json</code>) matched <b>2,079/2,079</b> records with <b>0 missing</b> "
+        "and <b>0 conflicts</b>, writing <b>8,316 coded FAA fields</b> (<code>StageOfOperationCode</code>, <code>HowDiscoveredCode</code>, "
+        "<code>NatureOfConditionA</code>, <code>PrecautionaryProcedureA</code>). An immediate second <code>--apply</code> rerun confirmed "
+        "strict idempotency (<b>2,079 unchanged, 0 updated</b>) with post-run <code>/api/health</code> green (<code>neo4j</code>, "
+        "<code>2,079</code> records); <code>SESSION_QUESTIONS_ENABLED</code> remains <code>false</code> pending controlled FYP-II cutover."
+    )
 
     # -------------------------------------------------------------------------
     # CHAPTER 7: R&D CONTINUATION, FYP-2 PLAN, RISKS & LIMITATIONS
@@ -984,24 +1030,25 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     add_h2("7.1 Structured FYP-II Engineering & Evaluation Plan")
     p(
         "To resolve the quantitative bottlenecks discovered in FYP-I Final, each vertical enters FYP-II with a pre-registered "
-        "baseline, dated schedule (Table 21), and acceptance protocol (satisfying Form 5 Clause 6 [11]):"
+        "baseline, dated schedule (Table 23), and acceptance protocol (satisfying Form 5 Clause 6 [11]):"
     )
     bullets([
         "<b>V1 Retrieval Expansion (Umar):</b> Execute full 2,000-query multi-year Suite A/A-masked benchmark on staging VM corpus; "
-        "mine causal <code>(SymptomPattern)-[:RESOLVED_BY]-&gt;(Part)</code> links from confirmed corrections to cut the 50% "
+        "mine causal <code>(SymptomPattern)-[:RESOLVED_BY]-&gt;(Part)</code> links from confirmed corrections to cut the 56.7% "
         "symptom-to-root-cause gap; ablate curated FAA abbreviations on 2024 tune; test cross-encoder top-candidate reranking.",
         "<b>V2 Integrity Hardening &amp; Reviewer Kappa (Shahmeer):</b> Enable <code>INTEGRITY_POLICY=calibrated</code> in production "
-        "after staging re-triage dry-run; expand candidate classification from top-1 to top-3 (~8% recall recovery); add left/right "
-        "location-token guard against sibling findings; conduct a 60-item human supervisor agreement study (Cohen's kappa [13]).",
+        "(validated by the Dec 6 staging dry-run cutting review load 446 &rarr; 84); expand candidate classification from top-1 to top-3 "
+        "(~8% recall recovery); add left/right location-token guard against sibling findings; conduct a 60-item human supervisor agreement study (Cohen's kappa [13]).",
         "<b>V3 Grounding Sign-Off, Model Selection &amp; Academy Study (Usman):</b> Complete human spot-check of grounding labels before "
         "enabling <code>SESSION_GROUNDING_FILE</code>; record final interactive model choice from M4-verified 7B runs "
-        "(<code>qwen2.5:7b-instruct</code> 16.30 s vs. <code>mistral:7b-instruct</code> 24.92 s, Table 20); expand upstream retrieval coverage beyond the 71.97% top-10 "
+        "(<code>qwen2.5:7b-instruct</code> 16.30 s vs. <code>mistral:7b-instruct</code> 24.92 s, Table 22) and enable live EIG questions "
+        "(now backed by 8,316 backfilled Aura coded fields); expand upstream retrieval coverage beyond the 71.97% top-10 "
         "omission rate; launch M07 Technician Academy (RQ5) using consented closed investigations with pre/post learner testing.",
         "<b>Formal Usability Evaluation (NFR-08):</b> Conduct moderated task-completion and System Usability Scale (SUS &ge; 75) "
         "evaluation with domain reviewers across Assets, Review Workbench, and Conversational Investigations.",
     ])
     fyp2_sched_rows = [
-        ["Weeks 1&ndash;4", "V1 / V2 / V3", "VM Aura coded backfill; V2 re-triage dry-run &amp; calibrated cutover; V3 human grounding spot-check", "Staging /api/health shows calibrated; grounding audit signed off"],
+        ["Weeks 1&ndash;4", "V1 / V2 / V3", "Production cutover to INTEGRITY_POLICY=calibrated &amp; SESSION_QUESTIONS_ENABLED=true; V3 human grounding spot-check", "Staging /api/health confirms calibrated policy &amp; live EIG; grounding signed off"],
         ["Weeks 5&ndash;8 (FYP-II Mid)", "V1 / V2 / V3", "Suite A 2,000-query VM run + RESOLVED_BY causal mining; V2 top-3 + L/R guard; Neo4j graph tenancy; M07 Academy slice", "Suite A vs B5 beats Mid baseline; V2 kappa &ge; 0.80; Job Fair gate"],
         ["Weeks 9&ndash;12", "V2 / V3", "Multi-operator review_decisions collection; M07 Academy pre/post cohort trials (RQ5); M06 PDF/DOCX &amp; M08 export hardening", "Statistically tested RQ5 learning gain; PDF intake parser validated"],
         ["Weeks 13&ndash;15 (FYP-II Final)", "All", "Moderated technician usability evaluation (NFR-08); consolidated ablation suite &amp; final FYP-II report submission", "SUS &ge; 75 achieved; 100% open Form 10 actions closed with evidence"],
@@ -1016,7 +1063,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
 
     story.append(CondPageBreak(155))
     add_h2("7.2 Consolidated Threats to Validity, Risks, and Limitations")
-    p("Table 22 consolidates the principal threats to validity, empirical limitations, and engineering controls carried forward into FYP-II.")
+    p("Table 24 consolidates the principal threats to validity, empirical limitations, and engineering controls carried forward into FYP-II.")
     risk_rows = [
         ["Single-operator announcement skew", "V2 / V3", "All 2023&ndash;2025 supplemental headers come from operator AALA", "Unannounced evaluation relies on blinded audits rather than header presence alone"],
         ["Upstream top-10 omission (71.97%)", "V1 / V3", "Decision policy abstains cleanly when true part is missing", "Candidate expansion and causal symptom edges targeted in FYP-II Week 1&ndash;4"],
@@ -1089,8 +1136,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     ])
     p(
         "<b>Recommendations for FYP-II:</b> Prioritize expanding upstream candidate recall (solving the 71.97% top-10 omission gap "
-        "and 50% symptom-to-root-cause mismatch), completing human review sign-off over AI-rater audit samples, deploying M4-verified "
-        "7B&ndash;8B local inference, and executing controlled technician trials for the M07 Academy and SUS usability benchmarks."
+        "and 56.7% symptom-to-root-cause mismatch), completing human review sign-off over AI-rater audit samples, switching staging "
+        "to calibrated integrity &amp; live EIG questions (now backed by verified Dec 6 re-triage and Aura backfill receipts), "
+        "deploying M4-verified 7B local inference, and executing controlled technician trials for the M07 Academy and SUS usability benchmarks."
     )
 
     # -------------------------------------------------------------------------
@@ -1123,28 +1171,28 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     # -------------------------------------------------------------------------
     add_chapter("Appendix A: Form 10 &mdash; Panel Action Register", toc_label="Appendix A: Form 10 &mdash; Panel Action Register", mode="body")
     p(
-        "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 10, p. 45). Table 23 records proposal/Mid-I "
+        "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 10, p. 45). Table 25 records proposal/Mid-I "
         "outcomes, formally logged methodological changes from Mid-I (CHG-001 to CHG-006), internal engineering remediation "
-        "actions (INT-001 to INT-007), and open carry-forward validation items (OPEN-001 to OPEN-003). The Panel status column is "
-        "reserved for faculty panel sign-off at the defense."
+        "actions (INT-001 to INT-007), and carry-forward validation items (OPEN-001 to OPEN-003, with OPEN-002 completed Dec 6). "
+        "The Panel status column is reserved for faculty panel sign-off at the defense."
     )
     f10_rows = [
         ["MID-001", "Proposal / Mid-I", "Proposal approved (Sep 14, 2026; 24.83/30, 0 panel changes); Mid-I clarification confirmed 0 written panel feedback issued", "All (logged Usman)", "Mid-I", "Done", "WORK_LOG.md L1140 (docs/work/usman/); Mid ch.3", "Carry fwd (panel confirm)"],
-        ["CHG-001", "Proposal &sect;14", "Reorganize horizontal split into 3 end-to-end vertical sub-problems (V1/V2/V3) with isolated code &amp; tests", "All", "FYP-1 Final", "Done", "DEC-20261120; 317 non-merge commits (100291d)*", "Pending panel review"],
+        ["CHG-001", "Proposal &sect;14", "Reorganize horizontal split into 3 end-to-end vertical sub-problems (V1/V2/V3) with isolated code &amp; tests", "All", "FYP-1 Final", "Done", "DEC-20261120; 323 non-merge commits (e02fb26)*", "Pending panel review"],
         ["CHG-002", "Proposal &sect;9.2", "Expand evaluation from 2,079 records to 3-year FAA temporal split (2023 fit / 2024 tune / 2025 test)", "Umar", "FYP-1 Final", "Done", "BENCHMARK_PROTOCOL.md; suite_b_*.json", "Pending panel review"],
         ["CHG-003", "Proposal &sect;11.9 / Mid", "Retire circular F1 0.762; adopt citation-masked M2 benchmark + L2 ECE 4.6%", "Shahmeer", "FYP-1 Final", "Done", "RECORD_INTEGRITY_EVIDENCE.md; PR #81/#84/#85", "Pending panel review"],
         ["CHG-004", "Proposal &sect;10.8", "Fix softmax+Other beliefs, Answer/Ask/Abstain gate (0.80/0.50), EIG questions", "Usman", "FYP-1 Final", "Done", "DECISION_LAYER_DESIGN.md; PR #48/#56", "Pending panel review"],
         ["CHG-005", "Mid-I Report", "Separate named-to-named part shifts &amp; enforce SubmissionDate temporal split", "Umar / Shahmeer", "FYP-1 Final", "Done", "test_held_out.py, test_investigation_temporal_evaluation.py; 981 pairs", "Pending panel review"],
-        ["CHG-006", "Timeline PDF", "Prioritize calibrated policy, EIG, grounding (Must); slice intake &amp; insights", "All", "FYP-1 Final", "Done", "Frozen staging 94c204e &amp; main 100291d live", "Pending panel review"],
+        ["CHG-006", "Timeline PDF", "Prioritize calibrated policy, EIG, grounding (Must); slice intake &amp; insights", "All", "FYP-1 Final", "Done", "Frozen staging 94c204e &amp; main e02fb26 live", "Pending panel review"],
         ["INT-001", "WP-S0 Audit", "Split vertical extension ports (graph/repo, db/models) &amp; retire software fixtures", "Usman", "FYP-1 Final", "Done", "PRs #27,#42,#43,#48;<br/>refactor-equivalence.json", "Pending panel review"],
         ["INT-002", "WP-S1 Audit", "Separate JSON vs prose model modes; add allow_degraded &amp; 2,048-B prompt cap", "Usman", "FYP-1 Final", "Done", "prose.py; test_investigation_degraded.py", "Pending panel review"],
         ["INT-003", "WP-S2/#82/#83", "PostgreSQL session snapshots, RBAC, ChatGPT/Gemini UX, 3.3 KB summary payload", "Usman", "FYP-1 Final", "Done", "PRs #48, #56, #82, #83; site verify 47531335111", "Pending panel review"],
         ["INT-004", "WP-S6/#S8/#S10", "Source-word spans, 150-pair blinded audit (kappa 0.861), 600s staging ref &amp; M4 7B runs", "Usman / Shahmeer", "FYP-1 Final", "Partly", "PR #87, #92; human spot-check open (OPEN-003)", "Carry fwd"],
         ["INT-005", "V1 D1&ndash;D4 Audit", "Fix UUID tail exclusion, symptom weights, SUPERSEDES validity &amp; scan cap", "Umar / Usman", "FYP-1 Final", "Done", "d7982ba &amp; 8b962f6; test_diagnostic_retrieval.py, test_diagnostics_validity.py", "Pending panel review"],
         ["INT-006", "V2 D1&ndash;D10 Audit", "Wire Rule R1 links, atomic review graph updates &amp; INTEGRITY_POLICY toggle", "Shahmeer", "FYP-1 Final", "Done", "PRs #58, #84, #85; test_integrity_*.py", "Pending panel review"],
-        ["INT-007", "WP-S11 CI Gate", "Enforce Ruff + >=80% pytest cov across all 9 modules (1,043 pass, 81.72%) + E2E", "Usman", "FYP-1 Final", "Done", "CI 47530756362 / 47646309032; 359 Vitest + E2E", "Pending panel review"],
+        ["INT-007", "WP-S11 CI Gate", "Enforce Ruff + >=80% pytest cov across all 9 modules (1,043 pass, 81.72%) + E2E", "Usman", "FYP-1 Final", "Done", "CI 47530756362 / 47666886425; 359 Vitest + E2E", "Pending panel review"],
         ["OPEN-001", "FYP-1 Audit", "Execute full 2,000-query multi-year Suite A/A-masked benchmark on staging VM corpus", "Umar", "FYP-2 Mid", "Open", "suite_a.py implemented; awaiting VM corpus run", "Carry fwd"],
-        ["OPEN-002", "FYP-1 Audit", "Execute staging Aura coded-field backfill (WP-S5) &amp; V2 calibrated re-triage dry-run", "Umar / Shahmeer", "FYP-2 Wk 2", "Open", "STAGING_BACKFILL_RUNBOOK.md; RETRIAGE_FOR_UMAR.md", "Carry fwd"],
+        ["OPEN-002", "FYP-1 Audit", "Execute staging Aura coded-field backfill (WP-S5) &amp; V2 calibrated re-triage dry-run", "Umar / Shahmeer", "FYP-1 Final", "Done", "wp_s5_coded_fields_backfill_receipt.json (2,079/8,316, 0 conflicts); retriage_staging_20261206.txt (446&rarr;84 review, 0&rarr;139 R1)", "Pending panel review"],
         ["OPEN-003", "FYP-1 Audit", "Complete human spot-checks on V2 AI-audited pairs &amp; V3 150-pair grounding packet", "Shahmeer / Usman", "FYP-2 Wk 3", "Open", "label_audit_2025_M2.json; rater_a_blinded.csv", "Carry fwd"],
     ]
     add_tbl(
@@ -1169,7 +1217,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     add_chapter("Appendix B: Form 13 &mdash; External Tool / API / GenAI Disclosure Sheet", toc_label="Appendix B: Form 13 &mdash; Tool / API / GenAI Disclosure", mode="body")
     p(
         "Submitted in compliance with FAST-NUCES BS FYP Handbook [11] (3rd Edition, Form 13, p. 46, and AI Log Countersignature Policy, "
-        "p. 65). Table 24 declares contribution boundaries and validation controls for every external tool, model, AI rater, and API across "
+        "p. 65). Table 26 declares contribution boundaries and validation controls for every external tool, model, AI rater, and API across "
         "all three project verticals. Companion disclosure files live under <code>docs/fyp1-final/</code> "
         "(<code>FORM13_TOOL_GENAI_DISCLOSURE.md</code>) and per-owner logs in <code>docs/work/*/AI_DISCLOSURE_DECEMBER.md</code>."
     )
