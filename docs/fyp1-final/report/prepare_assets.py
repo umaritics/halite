@@ -307,11 +307,11 @@ def build_cicd_pipeline_fig() -> Path:
             yy -= 3.05
 
     stage(1.5, 13.5, 20.5, 26.5, "1. GitHub PR / Push", [
-        "317 non-merge commits",
-        "on main (SHA 100291d):",
+        "323 non-merge commits",
+        "on main (SHA e02fb26):",
         "• Usman: 155 commits*",
-        "• Shahmeer: 110 commits",
-        "• Umar: 52 commits",
+        "• Shahmeer: 114 commits",
+        "• Umar: 54 commits",
         "Vertical ownership rules",
         "enforced per PR review.",
     ], "#F8FAFC", "#334155")
@@ -353,8 +353,8 @@ def build_cicd_pipeline_fig() -> Path:
     banner = mpatches.FancyBboxPatch((1.5, 2.0), 97.0, 8.6, boxstyle="round,pad=0.2,rounding_size=0.8",
                                      facecolor="#F1F5F9", edgecolor="#64748B", lw=1.0)
     ax.add_patch(banner)
-    ax.text(50, 8.0, "CI/CD Proof: Staging Freeze 94c204e (CI 47530756362 | Deploy 47531100193 | Site Verify 47531335111) & Main 100291d (CI 47646309032)",
-            ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0F172A")
+    ax.text(50, 8.0, "CI/CD Proof: Staging Freeze 94c204e (Site Verify 47531335111) & Main e02fb26 (CI 47666886425 | Deploy 47667318916)",
+            ha="center", va="center", fontsize=8.1, fontweight="bold", color="#0F172A")
     ax.text(50, 5.2, "Live /api/health: status=ok | graph_mode=neo4j | llm_mode=live (phi4-mini) | auth_db_mode=postgresql | maintenance_record_count=2079",
             ha="center", va="center", fontsize=7.8, color="#334155")
     ax.text(50, 2.9, "*Includes 69 Usman commits authored via local git identity 'Your Name <i230585@isb.nu.edu.pk>' (roll 23I-0585); github.com/umaritics/halite",
