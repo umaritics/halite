@@ -108,6 +108,17 @@ Response fields expected by UI (verify in code before renaming): `ranked_checks`
 - U1 audit (executed inventory): [diagnostics_u1_audit.md](diagnostics_u1_audit.md)
 - WP-U6 UI & evaluation APIs: [DEC-20261202-wp-u6-evaluation-search-ui](../../decisions/DEC-20261202-wp-u6-evaluation-search-ui.md) — `frontend/src/features/retrieval/EvidenceSearchPage.jsx` (`/app/search`) and `frontend/src/features/evaluation/EvaluationLabPage.jsx` (`/app/evaluation`) backed by `/api/retrieval/*` and `/api/evaluation/*` (`docs/mid1/logs/` artifacts + `evaluation_runs` model).
 - V1 completion (WP-U0..U7): [DEC-20261205-umar-v1-completion](../../decisions/DEC-20261205-umar-v1-completion.md) — `backend/common/faa_text.py`, `backend/evaluation/{protocol,suite_a,error_analysis_export}.py`, live-graph BM25/Graph/RRF + per-hypothesis `breakdown`, `EvaluationRun` sync, and multi-method Case Replay.
+- Retrieval v2 (`hybrid_v2` / `B7`): [DEC-20261207-retrieval-v2-symptom-part](../../decisions/DEC-20261207-retrieval-v2-symptom-part.md) — `backend/common/{faa_abbreviations,part_canon}.py`, `backend/evaluation/{bm25_prefix,assoc,rerank,rank_b7,tune_b7}.py`, `backend/retrieval/resources/assoc_v1.json.gz`, and `_rank_live_graph_v2` in `backend/retrieval/service.py`.
+
+## Retrieval v2 (`hybrid_v2` / `B7`) design
+
+- **Channels (`rank_b7.py` / `V2Config`):**
+  1. `lexical`: append-mode abbreviation expansion (`165` verified shorthands, `tokenize_expanded`) + `PrefixBM25` (`np.searchsorted` prefix IDF/avgdl, removing the `fleet_cap=2500` bottleneck).
+  2. `dense` *(optional offline)*: FastEmbed ONNX `bge-small-en-v1.5` over the same visible prefix when cached.
+  3. `assoc`: pruned Multinomial NB (`SymptomPartAssociation`) fit on expanded `Discrepancy` text (never `PartName`) and shipped in Python package resources (`retrieval/resources/assoc_v1.json.gz`, avoiding `/app/data` Docker volume shadowing).
+  4. `graph`: `same_aircraft` / `same_model` scope weighting.
+  5. `rerank` *(optional offline)*: `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder over top-50 candidate records.
+- **Live vs Offline routing (`retrieval/service.py`):** Offline `hybrid_v2` runs `B7` (`b7_config_v1.json`) and falls back explicitly to `B7-lite` with a warning when `fastembed` is absent; live `_rank_live_graph_v2` uses `b7_lite_config_v1.json`, applies conservative part canonicalization (`canonical_part`), enforces the **live citation rule** (drops `assoc`-only parts with zero live graph records), includes `"assoc"` alongside the 4 standard `breakdown` keys, and warns `"assoc model unavailable"` if the artifact is missing.
 
 ## Investigation session extension
 

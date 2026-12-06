@@ -114,6 +114,8 @@ def test_offline_hybrid_v2_falls_back_to_lite_when_embedder_fails(tmp_path, monk
     ).to_csv(raw_dir / "SDR-2024.csv", index=False)
 
     monkeypatch.setattr(svc, "_resolve_raw_dir", lambda: raw_dir)
+    monkeypatch.setattr(svc, "_B7_CONFIG_PATH", tmp_path / "missing_full_cfg.json")
+    monkeypatch.setattr(svc, "_B7_LITE_CONFIG_PATH", tmp_path / "missing_lite_cfg.json")
     monkeypatch.setattr(svc, "_ASSOC_RESOURCE_PATH", tmp_path / "missing.json.gz")
     monkeypatch.setattr(svc, "_LIVE_ASSOC_CACHE", None)
 

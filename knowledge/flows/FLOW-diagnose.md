@@ -168,3 +168,22 @@ Quick diagnosis keeps its source/JSON contract but requests at most60words and
 512tokens; malformed structured fragments are withheld. Complete legacy plain
 prose remains compatible. Runtime prompt/cache versions change; published frozen
 question/abstention/model-comparison methods and generation budgets do not.
+
+## Retrieval v2 (`hybrid_v2` / `B7`) ranking pipeline
+
+When `RETRIEVAL_MODE` (or `mode` override) resolves to `hybrid_v2` (`b7`),
+`investigation/ranker_port.py` delegates to `retrieval/service.py`:
+
+```mermaid
+flowchart LR
+  Q[Symptom + Observations] --> EXP[Append-Mode Abbreviation Expansion]
+  EXP --> BM25[PrefixBM25 over live or visible prefix]
+  EXP --> ASSOC[SymptomPartAssociation prior]
+  Q --> GRAPH[Graph Scope: same_aircraft / same_model]
+  BM25 --> RRF[weighted_rrf fusion]
+  ASSOC --> CITE[Live Citation Filter: drop 0-record assoc parts]
+  CITE --> RRF
+  GRAPH --> RRF
+  RRF --> RO[Canonical ruled_out + breakdown incl. assoc]
+  RO --> PORT[ranker_port.rank -> Copilot / Sessions / Search]
+```

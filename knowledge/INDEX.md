@@ -49,6 +49,8 @@ Use Ctrl/Cmd+F. Prefer exact code paths when searching.
 | frontend shows backend fields (rank score, confidence, JASC, health flags), never hides | decisions/DEC-20261016-frontend-reflects-backend-outputs.md |
 | legacy software UI, domain lock, Settings reset removed | decisions/DEC-20261016-frontend-maintenance-only.md |
 | Usman audit, A1–A4 | decisions/DEC-20261016-usman-baseline.md |
+| V1 completion (WP-U0..U7), Suite A, `faa_text`, live breakdowns | decisions/DEC-20261205-umar-v1-completion.md, backend/common/faa_text.py, backend/evaluation/suite_a.py, backend/retrieval/service.py |
+| Retrieval v2, abbreviation, canonical part, assoc, RESOLVED_BY, hybrid_v2, B7 | decisions/DEC-20261207-retrieval-v2-symptom-part.md, backend/common/{faa_abbreviations,part_canon}.py, backend/evaluation/{bm25_prefix,assoc,rerank,rank_b7,tune_b7}.py, backend/retrieval/resources/assoc_v1.json.gz, docs/work/umar/retrieval_v2/README.md |
 
 ## Code path → docs
 

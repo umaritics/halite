@@ -37,6 +37,10 @@ updated: 2026-10-16
 | Production CD / multi-tenant SaaS hardening | Ops authority + green CI required |
 | react-router 7 upgrade | `npm audit` leaves 2 moderate advisories on 6.x whose fix is a breaking major; client-only SPA with fixed `/app/...` link prefixes. Do after Mid-I with full test run |
 | vitest 5 upgrade | Dev-only advisories; breaking major |
+| Materialize `RESOLVED_BY` edges in Neo4j Aura | Requires VM Neo4j backup + schema migration; Retrieval v2 ships the offline-learned symptom→part `assoc_v1.json.gz` prior instead ([DEC-20261207](../decisions/DEC-20261207-retrieval-v2-symptom-part.md)) |
+| Expand Aura corpus beyond 2,079 records | Staging Aura holds 2,079 POC records; broader historical coverage uses offline FAA CSVs or `assoc_v1.json.gz` filtered through live citations |
+| Re-fit V3 belief temperature / policy for `hybrid_v2-v1` | `investigation/beliefs.py` checks `ranker_version`; `SESSION_QUESTIONS_ENABLED` stays `false` until new calibration parameters are fit and verified for `hybrid_v2-v1` |
+| Build 196k `bge-small` dense `.npy` cache on workstation/VM | Skipped on constrained Windows CPU (~70 min / 1.55 GB ONNX batch buffer); `use_dense` remains wired in `rank_b7.py`, `suite_b.py`, and `scripts/build_embedding_cache.py` |
 
 ## Legacy software domain
 
