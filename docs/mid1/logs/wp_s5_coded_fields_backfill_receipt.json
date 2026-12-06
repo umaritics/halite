@@ -1,0 +1,45 @@
+{
+  "work_package": "WP-S5",
+  "ran_utc": "2026-12-06T15:16:16Z",
+  "operator": "Muhammad Umar (VM staging operator)",
+  "mode_sequence": ["dry_run", "apply", "apply_idempotent_rerun"],
+  "source_csv": "corpus_data/processed/staging_sdr_2025_coded_2079.csv",
+  "source_parent": "corpus_data/raw/SDR-2025.csv",
+  "source_sha256": "eab5346fd961886d48cfdf75dee675fd3eae714ef684a0c95741fc903dee79f4",
+  "identical_duplicate_rows": 0,
+  "source_records": 2079,
+  "matched_records": 2079,
+  "missing_count": 0,
+  "conflicts_count": 0,
+  "dry_run": {
+    "unchanged_records": 0,
+    "would_update_records": 2079,
+    "would_update_fields": 8316,
+    "updated_records": 0
+  },
+  "apply": {
+    "unchanged_records": 0,
+    "would_update_records": 2079,
+    "would_update_fields": 8316,
+    "updated_records": 2079
+  },
+  "apply_idempotent_rerun": {
+    "unchanged_records": 2079,
+    "would_update_records": 0,
+    "would_update_fields": 0,
+    "updated_records": 0
+  },
+  "backup": {
+    "path": "/home/umar/halite/backups/wp_s5_neo4j/neo4j-aura-pre-wp-s5-20261206T140325Z",
+    "stamp": "20261206T140325Z",
+    "nodes_sha256": "c2a5844b7d1da728d52617ccbc31581d3f8e4e72d2a192225f6596d643bfa451",
+    "relationships_sha256": "2df7caf688aea4b7220d2ffce4697cf6a4fcf765f140da48be8e1228350dfc4c"
+  },
+  "health_after": {
+    "status": "ok",
+    "graph_mode": "neo4j",
+    "maintenance_record_count": 2079
+  },
+  "session_questions_enabled": false,
+  "notes": "Sanitized receipt only (counts + hashes). Omitted missing_record_ids, changes[], and conflict value payloads. SESSION_QUESTIONS_ENABLED left false."
+}
