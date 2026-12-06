@@ -107,13 +107,51 @@ Figure~\ref{fig:domain} depicts Halite's unified UML domain class model and cros
 \end{figure}
 
 \section{Process / Behavior Design}
-Figure~\ref{fig:sequence} depicts the end-to-end execution sequence of a multi-turn diagnostic investigation across retrieval, calibrated belief update, EIG questioning, bounded LLM prose generation with citation validation, and PostgreSQL snapshot persistence. Figure~\ref{fig:deploy} documents Halite's production staging, Vercel edge frontend, Apple~M4 local accelerator, and CI/CD deployment topology.
+Figure~\ref{fig:sequence} depicts the end-to-end execution sequence of a multi-turn diagnostic investigation across retrieval, calibrated belief update, EIG questioning, bounded LLM prose generation with citation validation, and PostgreSQL snapshot persistence. Figure~\ref{fig:integrity_state} formalizes the M05 Record Integrity state machine governing Rule~R1 deterministic links, calibrated risk-bounded triage ($t_{\text{high}}, t_{\text{low}}$), HTTP~422 rationale-guarded rejections, and immutable human audit locks. Figure~\ref{fig:deploy} documents Halite's production staging, Vercel edge frontend, Apple~M4 local accelerator, and CI/CD deployment topology.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth, height=3.1in, keepaspectratio]{fig_investigation_sequence.png}
   \caption{End-to-End Multi-Turn Investigation Sequence Across Vertical Ports and Persistence.}
   \label{fig:sequence}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    scale=0.80, transform shape,
+    node distance=0.80cm and 1.15cm,
+    state/.style={rectangle, rounded corners=4pt, draw=HaliteNavy, thick, fill=HaliteRowTint,
+      font=\sffamily\scriptsize, align=center, minimum width=2.2cm, minimum height=0.68cm, inner sep=3pt},
+    term/.style={rectangle, rounded corners=4pt, draw=HaliteNavy, very thick, fill=HaliteNavy!12,
+      font=\sffamily\scriptsize\bfseries, align=center, minimum width=2.2cm, minimum height=0.68cm, inner sep=3pt},
+    arr/.style={->, >=stealth, thick, draw=HaliteNavy},
+    lbl/.style={font=\sffamily\tiny, fill=white, inner sep=1pt, align=center}
+  ]
+    \node[state] (in) {Ingested Record\\(\code{unscored})};
+    \node[state, right=1.15cm of in] (r1) {Rule R1 Citation Scan\\(\code{citations.py})};
+    \node[term, right=1.25cm of r1] (exp) {Explicit Link\\\code{SUPERSEDES}};
+
+    \node[state, below=0.85cm of r1] (cal) {M2 Mask + L2 Logistic\\($t_{\text{high}}=0.9584$, $t_{\text{low}}=0.6715$)};
+    \node[term, left=1.20cm of cal] (auto) {Auto-Accepted\\\code{SUPERSEDES}};
+    \node[state, right=1.20cm of cal] (noact) {No Action /\\Dismissed ($<t_{\text{low}}$)};
+
+    \node[state, below=0.90cm of cal] (rev) {Supervisor Queue\\(\code{needs\_review})};
+    \node[term, left=1.45cm of rev] (acc) {Human Accepted\\(Immutable Lock)};
+    \node[term, right=1.45cm of rev] (rej) {Human Rejected\\\code{NOT\_SUPERSEDES}};
+
+    \draw[arr] (in) -- (r1);
+    \draw[arr] (r1) -- node[lbl, above=2pt] {match} (exp);
+    \draw[arr] (r1) -- node[lbl, right=2pt] {unannounced} (cal);
+    \draw[arr] (cal) -- node[lbl, above=2pt] {$p \ge t_{\text{high}}$} (auto);
+    \draw[arr] (cal) -- node[lbl, above=2pt] {$p < t_{\text{low}}$} (noact);
+    \draw[arr] (cal) -- node[lbl, right=2pt] {$t_{\text{low}} \le p < t_{\text{high}}$} (rev);
+    \draw[arr] (rev) -- node[lbl, above=2pt] {Accept\\+ audit} (acc);
+    \draw[arr] (rev) -- node[lbl, above=2pt] {Reject\\(note req.)} (rej);
+    \draw[arr] (rev.south) .. controls +(0,-0.48) and +(0.75,-0.48) .. node[lbl, below=1pt] {blank note $\rightarrow$ HTTP 422} (rev.south east);
+  \end{tikzpicture}
+  \caption{M05 Record Integrity State Machine: Rule~R1 Screening, Calibrated Triage, and Immutable Supervisor Review Lock.}
+  \label{fig:integrity_state}
 \end{figure}
 
 \begin{figure}[htbp]

@@ -23,6 +23,7 @@
 \RequirePackage{amssymb, amsmath, amsthm, amstext}
 \RequirePackage{graphicx}
 \RequirePackage{tikz}
+\usetikzlibrary{positioning}
 \RequirePackage{xcolor}
 \RequirePackage{colortbl}
 \RequirePackage{booktabs}
@@ -211,7 +212,7 @@
 \def\acknowledge#1{\gdef\@acknowledge{#1}}
 
 \def\@runningtitle{Halite: AI-Powered Maintenance Diagnostics and Asset Intelligence Platform}
-\def\@subtitle{FYP-I Final Report (Version 2.0)}
+\def\@subtitle{FYP-I Final Report}
 \def\@projectid{F26-131}
 
 % Headers & Page Numbers: Exact FAST-NUCES Handbook p. 22
