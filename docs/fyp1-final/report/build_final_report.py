@@ -1059,11 +1059,12 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     ])
     p(
         "Figures 15 and 16 illustrate Halite's delivered application shell in light mode (the How Halite Decides research view with "
-        "full workspace navigation) and the Conversational Investigation Workspace captured during automated browser verification "
-        "(showing Relative Support bars, EIG clarification prompt, verified record citations, and deterministic fallback honesty notice)."
+        "full workspace navigation) and the Conversational Investigation Workspace from a local automated browser verification check "
+        "on a synthetic seeded session under LLM-unavailable deterministic fallback (showing Relative Support bars, EIG clarification "
+        "prompt, cited record links, and honesty badges)."
     )
     add_fig("fig_ui_experiments.png", "Delivered Application Shell (Light Mode): /app/investigations/experiments View with Full Workspace Navigation and Frozen 2025 Evaluation Controls.", max_h=285.0)
-    add_fig("fig_ui_investigation.png", "Conversational Investigation Workspace (Automated Browser Verification Capture of Delivered App Shell): Relative Support Bars, EIG Clarification Prompt, and Verified Citations.", max_h=285.0)
+    add_fig("fig_ui_investigation.png", "Conversational Investigation Workspace (Local Automated Browser Check, Synthetic Seeded Session, LLM-Unavailable Deterministic Fallback): Relative Support Bars, EIG Clarification Prompt, and Cited Record Links.", max_h=285.0)
 
     # -------------------------------------------------------------------------
     # CHAPTER 9: CONCLUSIONS AND RECOMMENDATIONS
