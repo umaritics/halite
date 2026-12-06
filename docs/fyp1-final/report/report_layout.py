@@ -117,11 +117,11 @@ def build_styles() -> dict[str, ParagraphStyle]:
     """Exact Handbook typography: TNR 11pt 1.5 spacing; Arial 16/14/13 headings."""
     return {
         "TitleMain": ParagraphStyle(
-            "TitleMain", fontName="TNR-Bold", fontSize=24, leading=30,
+            "TitleMain", fontName="TNR-Bold", fontSize=26, leading=32,
             alignment=TA_CENTER, textColor=NAVY, spaceAfter=10,
         ),
         "SubtitleMain": ParagraphStyle(
-            "SubtitleMain", fontName="TNR-Bold", fontSize=18, leading=24,
+            "SubtitleMain", fontName="TNR-Bold", fontSize=20, leading=26,
             alignment=TA_CENTER, textColor=SLATE, spaceAfter=18,
         ),
         "TitleMeta": ParagraphStyle(
@@ -154,7 +154,7 @@ def build_styles() -> dict[str, ParagraphStyle]:
         ),
         "Bullet": ParagraphStyle(
             "Bullet", fontName="TNR", fontSize=11, leading=16.5,
-            alignment=TA_JUSTIFY, leftIndent=16, firstLineIndent=-10, spaceAfter=4,
+            alignment=TA_LEFT, leftIndent=16, firstLineIndent=-10, spaceAfter=4,
             textColor=colors.black,
         ),
         "Caption": ParagraphStyle(
@@ -183,6 +183,26 @@ def build_styles() -> dict[str, ParagraphStyle]:
         ),
         "CellHeaderRight": ParagraphStyle(
             "CellHeaderRight", fontName="Arial-Bold", fontSize=8.1, leading=10.5,
+            alignment=TA_RIGHT, textColor=colors.white,
+        ),
+        "CellCompact": ParagraphStyle(
+            "CellCompact", fontName="TNR", fontSize=7.5, leading=9.8,
+            alignment=TA_LEFT, textColor=colors.black,
+        ),
+        "CellCompactRight": ParagraphStyle(
+            "CellCompactRight", fontName="TNR", fontSize=7.5, leading=9.8,
+            alignment=TA_RIGHT, textColor=colors.black,
+        ),
+        "CellCompactCenter": ParagraphStyle(
+            "CellCompactCenter", fontName="TNR", fontSize=7.5, leading=9.8,
+            alignment=TA_CENTER, textColor=colors.black,
+        ),
+        "CellHeaderCompact": ParagraphStyle(
+            "CellHeaderCompact", fontName="Arial-Bold", fontSize=7.3, leading=9.3,
+            alignment=TA_LEFT, textColor=colors.white,
+        ),
+        "CellHeaderCompactRight": ParagraphStyle(
+            "CellHeaderCompactRight", fontName="Arial-Bold", fontSize=7.3, leading=9.3,
             alignment=TA_RIGHT, textColor=colors.white,
         ),
         "CodeBlock": ParagraphStyle(
@@ -242,6 +262,7 @@ class HaliteReportDoc(BaseDocTemplate):
             **kw,
         )
         self.index_store = index_store
+        self._first_frontmatter_pdf_page: int | None = None
         self._first_body_pdf_page: int | None = None
         self._current_chapter_title: str = ""
         self._is_chapter_first_page: bool = False
@@ -255,12 +276,14 @@ class HaliteReportDoc(BaseDocTemplate):
 
         self.addPageTemplates([
             PageTemplate(id="cover", frames=[frame], onPageEnd=self._draw_cover),
+            PageTemplate(id="blank", frames=[frame], onPageEnd=self._draw_cover),
             PageTemplate(id="frontmatter", frames=[frame], onPageEnd=self._draw_frontmatter),
             PageTemplate(id="body", frames=[frame], onPageEnd=self._draw_body),
         ])
 
     def handle_documentBegin(self) -> None:
         super().handle_documentBegin()
+        self._first_frontmatter_pdf_page = None
         self._first_body_pdf_page = None
         self._current_chapter_title = ""
         self._is_chapter_first_page = False
@@ -272,8 +295,9 @@ class HaliteReportDoc(BaseDocTemplate):
     def _page_label(self) -> str:
         pdf_page = self.page
         if self._current_mode == "frontmatter":
-            # Page 1 is cover (unnumbered); frontmatter starts on PDF page 2 -> Roman 'i'
-            return int_to_roman(max(1, pdf_page - 1))
+            # Page 1 is Title Page, Page 2 is required Blank Page; frontmatter starts on Page 3 -> Roman 'i'
+            start_pg = self._first_frontmatter_pdf_page or 3
+            return int_to_roman(max(1, pdf_page - start_pg + 1))
         if self._current_mode == "body":
             if self._first_body_pdf_page is None:
                 self._first_body_pdf_page = pdf_page
@@ -285,6 +309,8 @@ class HaliteReportDoc(BaseDocTemplate):
             return
         if flowable.section_mode:
             self._current_mode = flowable.section_mode
+            if flowable.section_mode == "frontmatter" and self._first_frontmatter_pdf_page is None:
+                self._first_frontmatter_pdf_page = self.page
             if flowable.section_mode == "body" and self._first_body_pdf_page is None:
                 self._first_body_pdf_page = self.page
         if flowable.chapter_title:
@@ -313,7 +339,8 @@ class HaliteReportDoc(BaseDocTemplate):
 
     def _draw_frontmatter(self, canvas, doc) -> None:
         canvas.saveState()
-        roman_num = int_to_roman(max(1, doc.page - 1))
+        start_pg = self._first_frontmatter_pdf_page or 3
+        roman_num = int_to_roman(max(1, doc.page - start_pg + 1))
         canvas.setFont("TNR", 10)
         canvas.setFillColor(SLATE)
         canvas.drawCentredString((MARGIN_L + PAGE_W - MARGIN_R) / 2.0, MARGIN_B * 0.55, roman_num)
@@ -358,20 +385,29 @@ def make_table(
     right_cols: set[int] | None = None,
     center_cols: set[int] | None = None,
     repeat_rows: int = 1,
+    compact: bool = False,
 ) -> Table:
     right_cols = right_cols or set()
     center_cols = center_cols or set()
 
+    hdr_l = styles["CellHeaderCompact"] if compact else styles["CellHeader"]
+    hdr_r = styles["CellHeaderCompactRight"] if compact else styles["CellHeaderRight"]
+    cell_l = styles["CellCompact"] if compact else styles["Cell"]
+    cell_r = styles["CellCompactRight"] if compact else styles["CellRight"]
+    cell_c = styles["CellCompactCenter"] if compact else styles["CellCenter"]
+    pad_x = 2.5 if compact else 4
+    pad_y = 2.5 if compact else 3
+
     header_row = [
-        Paragraph(h, styles["CellHeaderRight"] if i in right_cols else styles["CellHeader"])
+        Paragraph(h, hdr_r if i in right_cols else hdr_l)
         for i, h in enumerate(headers)
     ]
     data = [header_row]
     for row in rows:
         data_row = []
         for i, cell in enumerate(row):
-            st = styles["CellRight"] if i in right_cols else (
-                styles["CellCenter"] if i in center_cols else styles["Cell"]
+            st = cell_r if i in right_cols else (
+                cell_c if i in center_cols else cell_l
             )
             txt = str(cell).replace("_", "_<font size=1> </font>") if "_" in str(cell) and "<" not in str(cell) else str(cell)
             data_row.append(Paragraph(txt, st))
@@ -385,10 +421,10 @@ def make_table(
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, ROW_ALT]),
         ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
         ("LINEBELOW", (0, 0), (-1, 0), 1.0, NAVY),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), pad_x),
+        ("RIGHTPADDING", (0, 0), (-1, -1), pad_x),
+        ("TOPPADDING", (0, 0), (-1, -1), pad_y),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), pad_y),
     ]))
     return tbl
 
