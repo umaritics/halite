@@ -1,0 +1,23 @@
+{
+  "expand": true,
+  "canon": false,
+  "fleet_cap": null,
+  "top_records": 40,
+  "use_dense": false,
+  "use_assoc": false,
+  "assoc_lambda": 0.5,
+  "use_graph": false,
+  "use_rerank": true,
+  "rerank_pool": 50,
+  "w_bm25": 1.0,
+  "w_dense": 0.0,
+  "w_assoc": 0.0,
+  "w_graph": 0.0,
+  "w_rerank": 0.5,
+  "rrf_k": 60,
+  "assoc_min_part_support": 5,
+  "assoc_min_token_df": 3,
+  "assoc_max_token_df_ratio": 0.3,
+  "assoc_beta": 0.1,
+  "assoc_top_parts_per_token": 30
+}

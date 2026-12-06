@@ -1,0 +1,469 @@
+{
+  "poc_corpus_records": 2085,
+  "poc_corpus_tails": 117,
+  "seed": 42,
+  "query_record_ids": [
+    "AWKA202504030232",
+    "YENA2025012200101",
+    "SIMA20250727002",
+    "SWAA2025063086118",
+    "GTIA2025062338967",
+    "SWAA2025042119351",
+    "IPXA2025032676695",
+    "DXTA2025031702661",
+    "SIMA20251109002",
+    "CALA2025020400272",
+    "DALA2025020300779",
+    "YENA2025032000280",
+    "DXTA2025061803937",
+    "AALA202506308927",
+    "DALA2025012400617",
+    "IPXA2025060434318",
+    "SWAA2025110732316",
+    "FDEA202506191012",
+    "SWAA2025120332827",
+    "DALA2025080105766",
+    "HALA20250109014",
+    "SIMA20250427001",
+    "DALA2025111308323",
+    "SWI2025F01311",
+    "IXXA20250801001",
+    "DALA2025050503415",
+    "CALA2025061605572",
+    "IPXA2025091257708",
+    "DALA2025032702257",
+    "SWAA2025031906158",
+    "CALA2025101309968",
+    "CALA2025032403124",
+    "FDEA202509261839",
+    "SWAA2025091707853",
+    "CALA2025072206844",
+    "AALA202502175170",
+    "DALA2025121109063",
+    "IPXA2025040873394",
+    "DALA2025101007407",
+    "QR9R2025031100001"
+  ],
+  "modes": {
+    "mid_heuristic": {
+      "n_queries": 40,
+      "empty_hypotheses_count": 27,
+      "empty_hypotheses_rate": 0.675,
+      "mean_hypotheses": 0.8,
+      "p50_ms": 113.63,
+      "p95_ms": 155.8,
+      "queries": [
+        {
+          "record_id": "AWKA202504030232",
+          "hypothesis_count": 0,
+          "latency_ms": 149.45
+        },
+        {
+          "record_id": "YENA2025012200101",
+          "hypothesis_count": 0,
+          "latency_ms": 151.41
+        },
+        {
+          "record_id": "SIMA20250727002",
+          "hypothesis_count": 0,
+          "latency_ms": 99.49
+        },
+        {
+          "record_id": "SWAA2025063086118",
+          "hypothesis_count": 2,
+          "latency_ms": 125.99
+        },
+        {
+          "record_id": "GTIA2025062338967",
+          "hypothesis_count": 0,
+          "latency_ms": 85.02
+        },
+        {
+          "record_id": "SWAA2025042119351",
+          "hypothesis_count": 2,
+          "latency_ms": 139.84
+        },
+        {
+          "record_id": "IPXA2025032676695",
+          "hypothesis_count": 1,
+          "latency_ms": 128.07
+        },
+        {
+          "record_id": "DXTA2025031702661",
+          "hypothesis_count": 0,
+          "latency_ms": 114.04
+        },
+        {
+          "record_id": "SIMA20251109002",
+          "hypothesis_count": 1,
+          "latency_ms": 114.64
+        },
+        {
+          "record_id": "CALA2025020400272",
+          "hypothesis_count": 2,
+          "latency_ms": 122.57
+        },
+        {
+          "record_id": "DALA2025020300779",
+          "hypothesis_count": 1,
+          "latency_ms": 118.81
+        },
+        {
+          "record_id": "YENA2025032000280",
+          "hypothesis_count": 0,
+          "latency_ms": 199.1
+        },
+        {
+          "record_id": "DXTA2025061803937",
+          "hypothesis_count": 0,
+          "latency_ms": 153.52
+        },
+        {
+          "record_id": "AALA202506308927",
+          "hypothesis_count": 5,
+          "latency_ms": 113.9
+        },
+        {
+          "record_id": "DALA2025012400617",
+          "hypothesis_count": 0,
+          "latency_ms": 139.02
+        },
+        {
+          "record_id": "IPXA2025060434318",
+          "hypothesis_count": 0,
+          "latency_ms": 147.27
+        },
+        {
+          "record_id": "SWAA2025110732316",
+          "hypothesis_count": 3,
+          "latency_ms": 107.98
+        },
+        {
+          "record_id": "FDEA202506191012",
+          "hypothesis_count": 0,
+          "latency_ms": 148.71
+        },
+        {
+          "record_id": "SWAA2025120332827",
+          "hypothesis_count": 0,
+          "latency_ms": 87.71
+        },
+        {
+          "record_id": "DALA2025080105766",
+          "hypothesis_count": 0,
+          "latency_ms": 97.49
+        },
+        {
+          "record_id": "HALA20250109014",
+          "hypothesis_count": 0,
+          "latency_ms": 101.93
+        },
+        {
+          "record_id": "SIMA20250427001",
+          "hypothesis_count": 0,
+          "latency_ms": 96.97
+        },
+        {
+          "record_id": "DALA2025111308323",
+          "hypothesis_count": 0,
+          "latency_ms": 91.44
+        },
+        {
+          "record_id": "SWI2025F01311",
+          "hypothesis_count": 0,
+          "latency_ms": 114.52
+        },
+        {
+          "record_id": "IXXA20250801001",
+          "hypothesis_count": 1,
+          "latency_ms": 101.86
+        },
+        {
+          "record_id": "DALA2025050503415",
+          "hypothesis_count": 0,
+          "latency_ms": 137.85
+        },
+        {
+          "record_id": "CALA2025061605572",
+          "hypothesis_count": 0,
+          "latency_ms": 83.11
+        },
+        {
+          "record_id": "IPXA2025091257708",
+          "hypothesis_count": 2,
+          "latency_ms": 96.64
+        },
+        {
+          "record_id": "DALA2025032702257",
+          "hypothesis_count": 0,
+          "latency_ms": 97.62
+        },
+        {
+          "record_id": "SWAA2025031906158",
+          "hypothesis_count": 1,
+          "latency_ms": 104.06
+        },
+        {
+          "record_id": "CALA2025101309968",
+          "hypothesis_count": 0,
+          "latency_ms": 84.12
+        },
+        {
+          "record_id": "CALA2025032403124",
+          "hypothesis_count": 0,
+          "latency_ms": 129.4
+        },
+        {
+          "record_id": "FDEA202509261839",
+          "hypothesis_count": 0,
+          "latency_ms": 208.34
+        },
+        {
+          "record_id": "SWAA2025091707853",
+          "hypothesis_count": 1,
+          "latency_ms": 102.85
+        },
+        {
+          "record_id": "CALA2025072206844",
+          "hypothesis_count": 0,
+          "latency_ms": 105.94
+        },
+        {
+          "record_id": "AALA202502175170",
+          "hypothesis_count": 10,
+          "latency_ms": 126.46
+        },
+        {
+          "record_id": "DALA2025121109063",
+          "hypothesis_count": 0,
+          "latency_ms": 113.36
+        },
+        {
+          "record_id": "IPXA2025040873394",
+          "hypothesis_count": 0,
+          "latency_ms": 95.41
+        },
+        {
+          "record_id": "DALA2025101007407",
+          "hypothesis_count": 0,
+          "latency_ms": 111.71
+        },
+        {
+          "record_id": "QR9R2025031100001",
+          "hypothesis_count": 0,
+          "latency_ms": 91.66
+        }
+      ]
+    },
+    "hybrid_v2": {
+      "n_queries": 40,
+      "empty_hypotheses_count": 0,
+      "empty_hypotheses_rate": 0.0,
+      "mean_hypotheses": 10.0,
+      "p50_ms": 133.46,
+      "p95_ms": 194.51,
+      "queries": [
+        {
+          "record_id": "AWKA202504030232",
+          "hypothesis_count": 10,
+          "latency_ms": 194.07
+        },
+        {
+          "record_id": "YENA2025012200101",
+          "hypothesis_count": 10,
+          "latency_ms": 137.91
+        },
+        {
+          "record_id": "SIMA20250727002",
+          "hypothesis_count": 10,
+          "latency_ms": 130.55
+        },
+        {
+          "record_id": "SWAA2025063086118",
+          "hypothesis_count": 10,
+          "latency_ms": 130.31
+        },
+        {
+          "record_id": "GTIA2025062338967",
+          "hypothesis_count": 10,
+          "latency_ms": 132.97
+        },
+        {
+          "record_id": "SWAA2025042119351",
+          "hypothesis_count": 10,
+          "latency_ms": 145.88
+        },
+        {
+          "record_id": "IPXA2025032676695",
+          "hypothesis_count": 10,
+          "latency_ms": 129.5
+        },
+        {
+          "record_id": "DXTA2025031702661",
+          "hypothesis_count": 10,
+          "latency_ms": 169.33
+        },
+        {
+          "record_id": "SIMA20251109002",
+          "hypothesis_count": 10,
+          "latency_ms": 232.91
+        },
+        {
+          "record_id": "CALA2025020400272",
+          "hypothesis_count": 10,
+          "latency_ms": 202.89
+        },
+        {
+          "record_id": "DALA2025020300779",
+          "hypothesis_count": 10,
+          "latency_ms": 166.35
+        },
+        {
+          "record_id": "YENA2025032000280",
+          "hypothesis_count": 10,
+          "latency_ms": 153.06
+        },
+        {
+          "record_id": "DXTA2025061803937",
+          "hypothesis_count": 10,
+          "latency_ms": 133.95
+        },
+        {
+          "record_id": "AALA202506308927",
+          "hypothesis_count": 10,
+          "latency_ms": 145.75
+        },
+        {
+          "record_id": "DALA2025012400617",
+          "hypothesis_count": 10,
+          "latency_ms": 144.66
+        },
+        {
+          "record_id": "IPXA2025060434318",
+          "hypothesis_count": 10,
+          "latency_ms": 129.6
+        },
+        {
+          "record_id": "SWAA2025110732316",
+          "hypothesis_count": 10,
+          "latency_ms": 132.98
+        },
+        {
+          "record_id": "FDEA202506191012",
+          "hypothesis_count": 10,
+          "latency_ms": 134.24
+        },
+        {
+          "record_id": "SWAA2025120332827",
+          "hypothesis_count": 10,
+          "latency_ms": 153.34
+        },
+        {
+          "record_id": "DALA2025080105766",
+          "hypothesis_count": 10,
+          "latency_ms": 131.54
+        },
+        {
+          "record_id": "HALA20250109014",
+          "hypothesis_count": 10,
+          "latency_ms": 134.06
+        },
+        {
+          "record_id": "SIMA20250427001",
+          "hypothesis_count": 10,
+          "latency_ms": 132.07
+        },
+        {
+          "record_id": "DALA2025111308323",
+          "hypothesis_count": 10,
+          "latency_ms": 130.58
+        },
+        {
+          "record_id": "SWI2025F01311",
+          "hypothesis_count": 10,
+          "latency_ms": 151.16
+        },
+        {
+          "record_id": "IXXA20250801001",
+          "hypothesis_count": 10,
+          "latency_ms": 130.69
+        },
+        {
+          "record_id": "DALA2025050503415",
+          "hypothesis_count": 10,
+          "latency_ms": 126.47
+        },
+        {
+          "record_id": "CALA2025061605572",
+          "hypothesis_count": 10,
+          "latency_ms": 122.06
+        },
+        {
+          "record_id": "IPXA2025091257708",
+          "hypothesis_count": 10,
+          "latency_ms": 121.92
+        },
+        {
+          "record_id": "DALA2025032702257",
+          "hypothesis_count": 10,
+          "latency_ms": 133.95
+        },
+        {
+          "record_id": "SWAA2025031906158",
+          "hypothesis_count": 10,
+          "latency_ms": 125.29
+        },
+        {
+          "record_id": "CALA2025101309968",
+          "hypothesis_count": 10,
+          "latency_ms": 129.6
+        },
+        {
+          "record_id": "CALA2025032403124",
+          "hypothesis_count": 10,
+          "latency_ms": 130.43
+        },
+        {
+          "record_id": "FDEA202509261839",
+          "hypothesis_count": 10,
+          "latency_ms": 153.19
+        },
+        {
+          "record_id": "SWAA2025091707853",
+          "hypothesis_count": 10,
+          "latency_ms": 128.41
+        },
+        {
+          "record_id": "CALA2025072206844",
+          "hypothesis_count": 10,
+          "latency_ms": 129.34
+        },
+        {
+          "record_id": "AALA202502175170",
+          "hypothesis_count": 10,
+          "latency_ms": 130.8
+        },
+        {
+          "record_id": "DALA2025121109063",
+          "hypothesis_count": 10,
+          "latency_ms": 129.55
+        },
+        {
+          "record_id": "IPXA2025040873394",
+          "hypothesis_count": 10,
+          "latency_ms": 145.03
+        },
+        {
+          "record_id": "DALA2025101007407",
+          "hypothesis_count": 10,
+          "latency_ms": 139.04
+        },
+        {
+          "record_id": "QR9R2025031100001",
+          "hypothesis_count": 10,
+          "latency_ms": 135.25
+        }
+      ]
+    }
+  }
+}

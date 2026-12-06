@@ -90,6 +90,7 @@ services:
       GIT_SHA: ${GIT_SHA:-unknown}
       DEPLOYED_AT: ${DEPLOYED_AT:-}
       DEMO_MODE: "false"
+      RETRIEVAL_MODE: "hybrid_v2"
       EXPOSE_OPENAPI: "false"
       ENABLE_GITEA_INTEGRATION: "false"
     ports:
