@@ -523,66 +523,64 @@ def build_investigation_sequence_fig() -> Path:
 
 def build_use_case_diagram_fig() -> Path:
     out = ASSETS_DIR / "fig_use_case_diagram.png"
-    fig, ax = plt.subplots(figsize=(10.5, 5.2), dpi=300)
+    fig, ax = plt.subplots(figsize=(10.5, 5.4), dpi=300)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 52)
+    ax.set_ylim(0, 54)
     ax.axis("off")
 
-    ax.text(50, 49.5, "Halite System Use-Case Boundary & Role-Based Governance (UC-01 to UC-12)",
-            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A")
+    ax.text(50, 51.5, "Halite System Use-Case Boundary & Role-Based Governance (UC-01 to UC-12)",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F172A")
 
-    # System boundary
-    sys_box = mpatches.FancyBboxPatch((22, 3), 56, 43.5, boxstyle="round,pad=0.3,rounding_size=1.2",
+    sys_box = mpatches.FancyBboxPatch((21, 3.2), 58, 45.2, boxstyle="round,pad=0.3,rounding_size=1.2",
                                       facecolor="#F8FAFC", edgecolor="#1E3A8A", lw=1.6)
     ax.add_patch(sys_box)
-    ax.text(50, 44.5, "Halite Maintenance Diagnostics & Integrity Platform",
-            ha="center", va="center", fontsize=9.2, fontweight="bold", color="#1E3A8A")
+    ax.text(50, 46.3, "Halite Maintenance Diagnostics & Integrity Platform",
+            ha="center", va="center", fontsize=9.8, fontweight="bold", color="#1E3A8A")
 
     def actor(x, y, label, col="#0F172A"):
-        ax.add_patch(mpatches.Circle((x, y + 3.2), 1.4, facecolor="white", edgecolor=col, lw=1.4))
-        ax.plot([x, x], [y + 1.8, y - 0.8], color=col, lw=1.4)
-        ax.plot([x - 1.6, x + 1.6], [y + 1.0, y + 1.0], color=col, lw=1.4)
-        ax.plot([x, x - 1.2], [y - 0.8, y - 2.6], color=col, lw=1.4)
-        ax.plot([x, x + 1.2], [y - 0.8, y - 2.6], color=col, lw=1.4)
-        ax.text(x, y - 4.3, label, ha="center", va="center", fontsize=8.5, fontweight="bold", color=col)
+        ax.add_patch(mpatches.Circle((x, y + 3.2), 1.4, facecolor="white", edgecolor=col, lw=1.5))
+        ax.plot([x, x], [y + 1.8, y - 0.8], color=col, lw=1.5)
+        ax.plot([x - 1.6, x + 1.6], [y + 1.0, y + 1.0], color=col, lw=1.5)
+        ax.plot([x, x - 1.2], [y - 0.8, y - 2.6], color=col, lw=1.5)
+        ax.plot([x, x + 1.2], [y - 0.8, y - 2.6], color=col, lw=1.5)
+        ax.text(x, y - 4.4, label, ha="center", va="center", fontsize=9.2, fontweight="bold", color=col)
 
-    actor(9, 34, "Technician", "#047857")
-    actor(9, 13, "Supervisor / QA", "#7C2D12")
-    actor(91, 24, "Workspace Admin", "#1D4ED8")
+    actor(8.5, 35, "Technician", "#047857")
+    actor(8.5, 13, "Supervisor / QA", "#7C2D12")
+    actor(91.5, 24, "Workspace Admin", "#1D4ED8")
 
     def usecase(cx, cy, label, fc, ec, dashed=False):
         ls = "--" if dashed else "-"
-        ov = mpatches.Ellipse((cx, cy), 22.5, 5.2, facecolor=fc, edgecolor=ec, lw=1.3, linestyle=ls, zorder=3)
+        ov = mpatches.Ellipse((cx, cy), 25.0, 5.8, facecolor=fc, edgecolor=ec, lw=1.35, linestyle=ls, zorder=3)
         ax.add_patch(ov)
-        ax.text(cx, cy, label, ha="center", va="center", fontsize=7.6, fontweight="bold", color="#0F172A", zorder=4)
-        return (cx - 11.25, cy), (cx + 11.25, cy)
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=8.2, fontweight="bold", color="#0F172A", zorder=4)
+        return (cx - 12.5, cy), (cx + 12.5, cy)
 
     ucs = [
-        (36, 39.0, "UC-01 Authenticate & RBAC\n(/login, JWT + Argon2)", "#EFF6FF", "#1D4ED8", False),
-        (36, 32.0, "UC-03/04 Assets & 3D Graph\n(/app/assets, /app/graph)", "#ECFDF5", "#047857", False),
-        (36, 25.0, "UC-05 Evidence Search & Eval\n(/app/search, /app/evaluation)", "#ECFDF5", "#047857", False),
-        (36, 18.0, "UC-06 Multi-Turn Investigation\n(EIG, Grounding, PDF)", "#EFF6FF", "#1D4ED8", False),
-        (36, 10.5, "UC-10 Technician Academy\n[Deferred FYP-II]", "#F1F5F9", "#64748B", True),
-        (64, 39.0, "UC-12 Workspace & Team Admin\n(/app/team Invites & Roles)", "#EFF6FF", "#1D4ED8", False),
-        (64, 31.5, "UC-02 Register Aircraft Assets\n(/api/maintenance/assets)", "#FFF7ED", "#C2410C", False),
-        (64, 24.0, "UC-07/09 Intake & CSV Upload\n(/app/maintenance-ingest)", "#FFF7ED", "#C2410C", False),
-        (64, 16.5, "UC-08 Conflict Review Queue\n(/app/integrity/review, 422 Note)", "#FFF7ED", "#C2410C", False),
-        (64, 9.0, "UC-11 Descriptive Fleet Insights\n(/app/integrity/insights)", "#FFF7ED", "#C2410C", False),
+        (35.5, 40.5, "UC-01 Authenticate & RBAC\n(/login, JWT + Argon2)", "#EFF6FF", "#1D4ED8", False),
+        (35.5, 33.2, "UC-03/04 Assets & 3D Graph\n(/app/assets, /app/graph)", "#ECFDF5", "#047857", False),
+        (35.5, 25.9, "UC-05 Evidence Search & Eval\n(/app/search, /app/evaluation)", "#ECFDF5", "#047857", False),
+        (35.5, 18.6, "UC-06 Multi-Turn Investigation\n(EIG, Grounding, PDF)", "#EFF6FF", "#1D4ED8", False),
+        (35.5, 10.8, "UC-10 Technician Academy\n[Deferred FYP-II]", "#F1F5F9", "#64748B", True),
+        (64.5, 40.5, "UC-12 Workspace & Team Admin\n(/app/team Invites & Roles)", "#EFF6FF", "#1D4ED8", False),
+        (64.5, 32.8, "UC-02 Register Aircraft Assets\n(/api/maintenance/assets)", "#FFF7ED", "#C2410C", False),
+        (64.5, 25.1, "UC-07/09 Intake & CSV Upload\n(/app/maintenance-ingest)", "#FFF7ED", "#C2410C", False),
+        (64.5, 17.4, "UC-08 Conflict Review Queue\n(/app/integrity/review, 422 Note)", "#FFF7ED", "#C2410C", False),
+        (64.5, 9.7, "UC-11 Descriptive Fleet Insights\n(/app/integrity/insights)", "#FFF7ED", "#C2410C", False),
     ]
     anchors = []
     for cx, cy, lbl, fc, ec, d in ucs:
         anchors.append(usecase(cx, cy, lbl, fc, ec, d))
 
-    # Actor connections
     for idx in [0, 1, 2, 3, 4]:
-        ax.plot([12.2, anchors[idx][0][0]], [34, anchors[idx][0][1]], color="#047857", lw=1.0, alpha=0.75)
+        ax.plot([11.8, anchors[idx][0][0]], [35, anchors[idx][0][1]], color="#047857", lw=1.1, alpha=0.75)
     for idx in [0, 7, 8, 9]:
-        ax.plot([12.2, anchors[idx][0][0]], [13, anchors[idx][0][1]], color="#C2410C", lw=1.0, alpha=0.75)
+        ax.plot([11.8, anchors[idx][0][0]], [13, anchors[idx][0][1]], color="#C2410C", lw=1.1, alpha=0.75)
     for idx in [5, 6, 7, 8]:
-        ax.plot([87.8, anchors[idx][1][0]], [24, anchors[idx][1][1]], color="#1D4ED8", lw=1.0, alpha=0.75)
+        ax.plot([88.2, anchors[idx][1][0]], [24, anchors[idx][1][1]], color="#1D4ED8", lw=1.1, alpha=0.75)
 
-    ax.text(50, 1.0, "Solid ovals: Delivered FYP-I Final (Full or Slice)   |   Dashed oval: Deferred to FYP-II (M07)",
-            ha="center", va="center", fontsize=7.8, style="italic", color="#475569")
+    ax.text(50, 1.1, "Solid ovals: Delivered FYP-I Final (Full or Slice)   |   Dashed oval: Deferred to FYP-II (M07)",
+            ha="center", va="center", fontsize=8.3, style="italic", color="#475569")
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
@@ -592,53 +590,217 @@ def build_use_case_diagram_fig() -> Path:
 
 def build_deployment_diagram_fig() -> Path:
     out = ASSETS_DIR / "fig_deployment_diagram.png"
-    fig, ax = plt.subplots(figsize=(10.5, 4.5), dpi=300)
+    fig, ax = plt.subplots(figsize=(10.5, 4.7), dpi=300)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 45)
+    ax.set_ylim(0, 46)
     ax.axis("off")
 
-    ax.text(50, 42.6, "Halite Production Staging, Demo Hardware & CI/CD Deployment Topology",
-            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A")
+    ax.text(50, 43.8, "Halite Production Staging, Demo Hardware & CI/CD Deployment Topology",
+            ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0F172A")
 
     def node(x, y, w, h, title, body, fc, ec):
         box = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.9",
                                       facecolor=fc, edgecolor=ec, lw=1.5)
         ax.add_patch(box)
-        ax.text(x + w / 2, y + h - 2.3, title, ha="center", va="center", fontsize=8.4, fontweight="bold", color=ec)
-        ax.plot([x + 0.8, x + w - 0.8], [y + h - 4.3, y + h - 4.3], color=ec, lw=0.7, alpha=0.5)
-        ax.text(x + w / 2, y + (h - 4.3) / 2, body, ha="center", va="center", fontsize=7.6, color="#1E293B")
+        ax.text(x + w / 2, y + h - 2.4, title, ha="center", va="center", fontsize=8.8, fontweight="bold", color=ec)
+        ax.plot([x + 0.8, x + w - 0.8], [y + h - 4.5, y + h - 4.5], color=ec, lw=0.7, alpha=0.5)
+        ax.text(x + w / 2, y + (h - 4.5) / 2, body, ha="center", va="center", fontsize=8.1, color="#1E293B")
 
-    node(2, 22, 18, 16.5, "<<client>>\nUser Browser", "Desktop & Mobile SPA\nhalite-mu.vercel.app\nJWT Bearer Session", "#F8FAFC", "#334155")
-    node(24, 22, 21, 16.5, "<<CDN / Edge>>\nVercel Frontend", "React 19 + Vite Bundle\n(~954 KB Lazy Split)\nHTTPS Edge Delivery", "#EFF6FF", "#1D4ED8")
-    node(49, 17, 25, 22.5, "<<Staging VM>>\ndev1.corp.curatech.pk", "Reverse Proxy -> FastAPI :8000\nPython 3.11 + FastEmbed ONNX\nOllama 3.8B phi4-mini (CPU VM)\n/api/health + Docker Compose", "#FFF7ED", "#C2410C")
-    node(78, 28, 20, 11.5, "<<Managed Graph>>\nNeo4j Aura Cloud", "2,079 ServiceRecords\n118 Assets | 300 Parts\nSUPERSEDES Edges", "#ECFDF5", "#047857")
-    node(78, 13.5, 20, 12.0, "<<Relational Store>>\nPostgreSQL 16", "Users, RBAC, Audit Log\nReview Decisions, Models\nInvestigation Snapshots", "#EEF2FF", "#4338CA")
-    node(2, 2.0, 43, 11.2, "<<GitHub Actions CI/CD>> github.com/umaritics/halite",
+    node(1.5, 22.5, 18.5, 17.0, "<<client>>\nUser Browser", "Desktop & Mobile SPA\nhalite-mu.vercel.app\nJWT Bearer Session", "#F8FAFC", "#334155")
+    node(23.5, 22.5, 21.5, 17.0, "<<CDN / Edge>>\nVercel Frontend", "React 19 + Vite Bundle\n(~954 KB Lazy Split)\nHTTPS Edge Delivery", "#EFF6FF", "#1D4ED8")
+    node(48.5, 17.5, 25.5, 23.0, "<<Staging VM>>\ndev1.corp.curatech.pk", "Reverse Proxy -> FastAPI :8000\nPython 3.11 + FastEmbed ONNX\nOllama phi4-mini 3.8B (CPU VM)\n/api/health + Docker Compose", "#FFF7ED", "#C2410C")
+    node(77.5, 28.5, 21.0, 12.0, "<<Managed Graph>>\nNeo4j Aura Cloud", "2,079 ServiceRecords\n118 Assets | 300 Parts\nSUPERSEDES Edges", "#ECFDF5", "#047857")
+    node(77.5, 14.0, 21.0, 12.2, "<<Relational Store>>\nPostgreSQL 16", "Users, RBAC, Audit Log\nReview Decisions, Models\nInvestigation Snapshots", "#EEF2FF", "#4338CA")
+    node(1.5, 2.0, 43.5, 11.4, "<<GitHub Actions CI/CD>> github.com/umaritics/halite",
          "Ruff + 1,043 Pytest (81.72% cov >= 80%) + 359 Vitest\nDocker/Playwright Smoke + Vercel & dev1 Auto-Deploy", "#F1F5F9", "#475569")
-    node(49, 2.0, 49, 10.2, "<<Local Demo Accelerator (WP-S10)>>\nApple Silicon M4 (16 GiB RAM)",
+    node(48.5, 2.0, 50.0, 10.4, "<<Local Demo Accelerator (WP-S10)>>\nApple Silicon M4 (16 GiB RAM)",
          "Ollama 0.31.1: qwen2.5:7b-instruct (16.30s prose)\n& mistral:7b-instruct (24.92s prose, 60/60 ok)", "#FDF4FF", "#86198F")
 
     def link(x1, y1, x2, y2, lbl="", lx=None, ly=None):
         ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="<->", color="#334155", lw=1.3, mutation_scale=10))
+                    arrowprops=dict(arrowstyle="<->", color="#334155", lw=1.4, mutation_scale=10))
         if lbl:
             ax.text(lx or (x1 + x2) / 2, ly or (y1 + y2) / 2 + 1.1, lbl,
-                    ha="center", va="center", fontsize=6.9, fontweight="bold", color="#334155",
+                    ha="center", va="center", fontsize=7.3, fontweight="bold", color="#334155",
                     bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none"))
 
-    link(20.2, 30.2, 23.8, 30.2, "HTTPS", 22.0, 32.0)
-    link(45.2, 30.2, 48.8, 30.2, "REST", 47.0, 32.0)
-    link(74.2, 33.5, 77.8, 33.5, "Bolt", 76.0, 35.3)
-    link(74.2, 22.0, 77.8, 19.8, "SQL", 76.0, 22.4)
-    ax.annotate("", xy=(58.0, 16.8), xytext=(45.2, 12.0),
-                arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.3, linestyle="--", mutation_scale=10))
-    ax.text(50.2, 14.9, "Auto-Deploy", ha="center", va="center", fontsize=6.8, color="#475569",
+    link(20.2, 31.0, 23.3, 31.0, "HTTPS", 21.75, 32.9)
+    link(45.2, 31.0, 48.3, 31.0, "REST", 46.75, 32.9)
+    link(74.2, 34.5, 77.3, 34.5, "Bolt", 75.75, 36.3)
+    link(74.2, 22.5, 77.3, 20.3, "SQL", 75.75, 22.9)
+    ax.annotate("", xy=(58.0, 17.3), xytext=(45.2, 12.0),
+                arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.4, linestyle="--", mutation_scale=10))
+    ax.text(50.2, 15.1, "Auto-Deploy", ha="center", va="center", fontsize=7.2, color="#475569",
             bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none"))
 
     fig.tight_layout(pad=0.3)
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return out
+
+
+def build_domain_class_diagram_fig() -> Path:
+    out = ASSETS_DIR / "fig_domain_class_diagram.png"
+    fig, ax = plt.subplots(figsize=(10.5, 5.6), dpi=300)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 56)
+    ax.axis("off")
+
+    ax.text(50, 53.6, "Halite Domain Class Model & Vertical Service Interfaces (UML Structure Design)",
+            ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0F172A")
+
+    def cls_box(x, y, w, h, name, attrs, methods, hdr_fc, body_fc):
+        rect = mpatches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.7",
+                                       facecolor=body_fc, edgecolor=hdr_fc, lw=1.4, zorder=2)
+        ax.add_patch(rect)
+        hdr = mpatches.FancyBboxPatch((x, y + h - 3.5), w, 3.5, boxstyle="round,pad=0.2,rounding_size=0.7",
+                                      facecolor=hdr_fc, edgecolor=hdr_fc, lw=1.0, zorder=3)
+        ax.add_patch(hdr)
+        ax.text(x + w / 2, y + h - 1.75, name, ha="center", va="center",
+                fontsize=8.3, fontweight="bold", color="white", zorder=4)
+        ay = y + h - 4.4
+        for a in attrs:
+            ax.text(x + 0.9, ay, a, ha="left", va="top", fontsize=7.2, color="#1E293B", zorder=4)
+            ay -= 2.15
+        sep_y = ay + 0.35
+        ax.plot([x + 0.5, x + w - 0.5], [sep_y, sep_y], color=hdr_fc, lw=0.7, alpha=0.5, zorder=3)
+        my = sep_y - 0.85
+        for m in methods:
+            ax.text(x + 0.9, my, m, ha="left", va="top", fontsize=7.0, style="italic", color="#334155", zorder=4)
+            my -= 2.05
+
+    cls_box(1.5, 30.0, 26.0, 20.5, "Asset (Neo4j Hub)", [
+        "+ tail_number: str",
+        "+ make: str",
+        "+ model: str",
+        "+ total_records: int",
+    ], [
+        "+ get_history_chronological()",
+        "+ register_asset(role>=sup)",
+    ], "#047857", "#ECFDF5")
+
+    cls_box(35.5, 29.5, 29.0, 21.0, "ServiceRecord (Neo4j)", [
+        "+ record_id: str",
+        "+ submitted_ts: datetime",
+        "+ difficulty_date: date",
+        "+ part_name: str",
+        "+ narrative: text",
+        "+ status: active | superseded",
+    ], [
+        "+ split_symptom_and_finding()",
+        "+ precedes() / supersedes()",
+    ], "#047857", "#ECFDF5")
+
+    cls_box(72.5, 30.0, 26.0, 20.5, "ReviewDecision (PG)", [
+        "+ decision_id: uuid",
+        "+ target_id / prior_id: str",
+        "+ action: accept | reject",
+        "+ rationale: str (req reject)",
+        "+ policy_prob: float",
+    ], [
+        "+ route_by_alpha(0.03)",
+        "+ apply_atomic_graph_edge()",
+    ], "#C2410C", "#FFF7ED")
+
+    cls_box(1.5, 6.5, 26.0, 18.5, "UserAccount & Org (PG)", [
+        "+ user_id / org_id: uuid",
+        "+ role: tech | sup | admin",
+        "+ argon2_hash: str",
+    ], [
+        "+ issue_jwt() / revoke_family()",
+        "+ check_org_scope()",
+    ], "#334155", "#F8FAFC")
+
+    cls_box(35.5, 6.5, 29.0, 18.5, "DiagnosticSession (PG)", [
+        "+ session_id: uuid",
+        "+ org_id / owner_id: uuid",
+        "+ status: open | closed",
+    ], [
+        "+ start_or_turn() [atomic]",
+        "+ export_a4_pdf()",
+    ], "#1D4ED8", "#EFF6FF")
+
+    cls_box(72.5, 6.5, 26.0, 18.5, "SessionSnapshot (PG)", [
+        "+ turn_index: int",
+        "+ beliefs_softmax: float[]",
+        "+ entropy_bits: float",
+        "+ evidence_ids / spans",
+    ], [
+        "+ select_eig_question(g>=0.5)",
+        "+ check_graph_citations()",
+    ], "#1D4ED8", "#EFF6FF")
+
+    def rel(x1, y1, x2, y2, mult1, mult2, lbl=""):
+        ax.plot([x1, x2], [y1, y2], color="#475569", lw=1.3, zorder=1)
+        mx = (x1 + x2) / 2
+        if lbl:
+            ax.text(mx, y1 + 1.35, lbl, ha="center", va="center", fontsize=7.0, fontweight="bold",
+                    color="#0F172A", bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none"))
+        ax.text(x1 + 1.1, y1 - 1.3, mult1, ha="center", va="center", fontsize=6.9, color="#334155")
+        ax.text(x2 - 1.3, y2 - 1.3, mult2, ha="center", va="center", fontsize=6.9, color="#334155")
+
+    rel(27.7, 39.5, 35.3, 39.5, "1", "1..*", "ABOUT")
+    rel(64.7, 39.5, 72.3, 39.5, "1", "0..*", "AUDITS")
+    rel(27.7, 15.5, 35.3, 15.5, "1", "0..*", "OWNS")
+    rel(64.7, 15.5, 72.3, 15.5, "1", "1..*", "SAVES")
+    ax.annotate("", xy=(50.0, 29.3), xytext=(50.0, 25.2),
+                arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.2, mutation_scale=10))
+    ax.text(51.2, 27.2, "cites active IDs", ha="left", va="center", fontsize=7.0, color="#475569",
+            bbox=dict(boxstyle="round,pad=0.08", facecolor="white", edgecolor="none"))
+
+    ftr = mpatches.FancyBboxPatch((1.5, 0.8), 97.0, 4.0, boxstyle="round,pad=0.15,rounding_size=0.6",
+                                  facecolor="#F1F5F9", edgecolor="#64748B", lw=0.9)
+    ax.add_patch(ftr)
+    ax.text(50, 2.8, "Ports: V1 RetrievalService (BM25+bge-small RRF)  |  V2 IntegrityPolicy (Rule R1+M2+L2)  |  V3 InvestigationEngine (Softmax+Other, EIG, Grounding)",
+            ha="center", va="center", fontsize=6.5, fontweight="bold", color="#0F172A")
+
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
+def build_ui_screenshots_figs() -> tuple[Path, Path]:
+    from PIL import ImageDraw, ImageFont
+
+    # 1. Combined 2-panel Graph + Integrity Review figure
+    out_gr = ASSETS_DIR / "fig_ui_graph_review.png"
+    p_graph = REPO_ROOT / "docs/mid1/screenshots/18_graph_800NN_amber_corrections.jpg"
+    p_rev = REPO_ROOT / "docs/mid1/screenshots/16_review_queue_800NN.jpg"
+    im_g = Image.open(p_graph).convert("RGB")
+    im_r = Image.open(p_rev).convert("RGB")
+    target_w = 820
+    im_g = im_g.resize((target_w, int(target_w * im_g.height / im_g.width)), Image.Resampling.LANCZOS)
+    im_r = im_r.resize((target_w, int(target_w * im_r.height / im_r.width)), Image.Resampling.LANCZOS)
+    panel_h = max(im_g.height, im_r.height)
+    pad = 26
+    hdr_h = 44
+    canvas = Image.new("RGB", (target_w * 2 + pad * 3, panel_h + hdr_h + pad * 2), "white")
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 22)
+    except OSError:
+        font = ImageFont.load_default()
+    draw.text((pad, 14), "(a) 3D Knowledge Graph — Tail 800NN & SUPERSEDES Edges", fill="#1B365D", font=font)
+    draw.text((pad * 2 + target_w, 14), "(b) Record Integrity Review Queue — Rationale-Enforced Action", fill="#1B365D", font=font)
+    canvas.paste(im_g, (pad, hdr_h + 6))
+    draw.rectangle([pad - 2, hdr_h + 4, pad + target_w + 2, hdr_h + 6 + im_g.height + 2], outline="#94A3B8", width=2)
+    canvas.paste(im_r, (pad * 2 + target_w, hdr_h + 6))
+    draw.rectangle([pad * 2 + target_w - 2, hdr_h + 4, pad * 2 + target_w * 2 + 2, hdr_h + 6 + im_r.height + 2], outline="#94A3B8", width=2)
+    canvas.save(out_gr, dpi=(300, 300))
+
+    # 2. Framed Investigation Workspace UI figure
+    out_inv = ASSETS_DIR / "fig_ui_investigation.png"
+    p_inv = REPO_ROOT / "docs/work/usman/evidence/phase3-workspace-light.png"
+    im_i = Image.open(p_inv).convert("RGB")
+    tw = 1320
+    im_i = im_i.resize((tw, int(tw * im_i.height / im_i.width)), Image.Resampling.LANCZOS)
+    c2 = Image.new("RGB", (tw + 24, im_i.height + 24), "white")
+    d2 = ImageDraw.Draw(c2)
+    c2.paste(im_i, (12, 12))
+    d2.rectangle([10, 10, tw + 14, im_i.height + 14], outline="#64748B", width=3)
+    c2.save(out_inv, dpi=(300, 300))
+    return out_gr, out_inv
 
 
 def main() -> None:
@@ -655,7 +817,11 @@ def main() -> None:
         print("Rasterized:", [o.name for o in outs])
 
     outs = rasterize_vector(REPO_ROOT / "docs/fyp1-final/figures/frozen-2025-results.pdf", "fig_v3_frozen_2025", dpi=300)
-    print("Rasterized:", [o.name for o in outs])
+    # Crop bottom "Saved results SHA-256 ... 1/3, 2/3, 3/3" footer (below y=0.905)
+    for out in outs:
+        with Image.open(out) as im:
+            im.crop((0, 0, im.width, int(im.height * 0.905))).save(out)
+    print("Rasterized & footer-cropped:", [o.name for o in outs])
 
     print("Generated:", build_system_architecture_fig().name)
     print("Generated:", build_data_schema_fig().name)
@@ -664,6 +830,9 @@ def main() -> None:
     print("Generated:", build_cicd_pipeline_fig().name)
     print("Generated:", build_use_case_diagram_fig().name)
     print("Generated:", build_deployment_diagram_fig().name)
+    print("Generated:", build_domain_class_diagram_fig().name)
+    gr_path, inv_path = build_ui_screenshots_figs()
+    print("Generated UI screenshots:", gr_path.name, inv_path.name)
 
 
 if __name__ == "__main__":
