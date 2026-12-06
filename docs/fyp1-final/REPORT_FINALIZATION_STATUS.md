@@ -2,19 +2,20 @@
 
 **Purpose:** Shared source of truth for **Muhammad Usman Al Haq**, **Muhammad Umar**, **Shahmeer Atif**, and all three teammates' coding agents tracking what is finalized in `FYP1-FinalReport-F26-131-Halite.pdf` versus the narrow remaining pre-defense / FYP-II items.  
 **Canonical Report Deliverable:** `docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`  
-**Build Command (from repo root):**
+**Build Command (from repo root — Official FAST-NUCES LaTeX Source):**
 ```powershell
-python docs/fyp1-final/report/build_final_report.py
+tectonic -X compile docs/fyp1-final/latex/main.tex
+Copy-Item docs/fyp1-final/latex/main.pdf docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf -Force
 ```
-*(Run `python docs/fyp1-final/report/prepare_assets.py` only when intentionally regenerating diagrams; UI captures `fig_ui_*.png` and signatures `sig_*.png` / `supervisor_signature.png` are committed directly under `docs/fyp1-final/report/assets/`.)*
+*(Or compile `docs/fyp1-final/latex/main.tex` with `xelatex` + `bibtex` or Overleaf; all 16 figures and 4 cleaned navy signatures are shared directly from `docs/fyp1-final/report/assets/` alongside the official FAST seal `docs/fyp1-final/latex/ThesisFigs/FASTLogo.jpg`.)*
 
-**Strict Rule Across All 3 Agents:** *Do NOT introduce `TODO`, `TBD`, `INSERT`, `XXX`, or placeholder text into the PDF generator.* Only insert verified artifact-backed numbers, then recompile and visually inspect.
+**Strict Rule Across All 3 Agents:** *Do NOT introduce `TODO`, `TBD`, `INSERT`, `XXX`, or placeholder text into `docs/fyp1-final/latex/`.* Only insert verified artifact-backed numbers, then recompile and visually inspect.
 
 ---
 
-## 1. What Is Finalized Inside `FYP1-FinalReport-F26-131-Halite.pdf` (Synced to `e02fb26`)
+## 1. What Is Finalized Inside `FYP1-FinalReport-F26-131-Halite.pdf` (Official FAST LaTeX, Synced to `e02fb26`)
 
-- **FAST-NUCES Handbook 2026 Compliance & Balanced Layout (PRs #88–#95 + Dec 6 Final Sync):** **46 A4 pages** (`1` cover + Roman frontmatter `i–xi` + Arabic body `1–34`), balanced `0.85"` L/R / `1.05"` T / `0.85"` B digital margins (print-binding rule noted in `report_layout.py`), Times New Roman `11 pt` (`1.5x` spacing), Arial `16/14/13` headings, embedded `Consolas` monospace code, Arabic top-right body pagination suppressed on chapter first pages, odd/even running headers, converged 3-pass TOC / List of Figures (`16` figures) / List of Tables (`26` tables), zero blank/orphan pages, zero placeholders.
+- **Official FAST-NUCES LaTeX Template + Exact Handbook 2026 Margins & Typography:** **68 A4 pages** (`1` cover with official `FASTLogo.jpg` seal + Roman frontmatter `i–xiii` + Arabic body `1–54` across 10 template chapters, BibTeX IEEEtran References, and Appendices A–C), exact FAST Handbook p. 22 margins (**Top `1.5"`**, **Bottom `1.0"`**, **Left `2.0"`**, **Right `1.0"`**), native **Times New Roman `11 pt`** (`1.5x` line spacing, `6 pt` paragraph spacing), **Title `26 pt` / Subtitle `20 pt` bold**, **Arial `16/14/13` headings**, embedded **Consolas** monospace code, Arabic top-right body pagination suppressed on chapter first pages, odd-page Report Title / even-page Chapter Title headers, `16` figures, `24` tables, `0` undefined refs/citations, `0` overfull hboxes `> 1.6 pt`, `0` sparse trailing pages, `0` placeholders.
 - **Title Page & Signed Declarations:** Project ID `F26-131`, all 3 students + supervisor (`Syed Muhammad Saad Salman`), **all 4 cleaned, ballpoint-navy color-matched signatures** (`sig_shahmeer.png`, `sig_umar.png`, `sig_usman.png`, `supervisor_signature.png`) embedded cleanly on Students' Submission, Anti-Plagiarism Declaration, Appendix A (Form 10), and Appendix B (Form 13).
 - **All Three Verticals Fully Integrated (Including Dec 6 Releases):**
   - **V1 (Umar):** Suite B 2024/2025 (`B0–B6`, `B5` RRF `20.6%` Top-1 / `40.4%` Top-5, `p95=276.17 ms`), RQ3 demotion, **finalized `3de7be2` 30-case error breakdown table** (`56.7%` symptom→root-cause shift, `20.0%` taxonomy, `10.0%` blank, `10.0%` near-miss, `3.3%` early-year) and **100-narrative abbreviation decision** (`ABBREVIATIONS` empty in FYP-I; curated FYP-II ablation list).

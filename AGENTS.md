@@ -71,7 +71,7 @@ Never claim live Neo4j or live LLM without `/api/health` agreeing (`graph_mode`,
 
 ## Gotchas (build, test, run)
 
-- The final report PDF is generated. Edit `docs/fyp1-final/report/build_final_report.py`, then run `python docs/fyp1-final/report/prepare_assets.py` and `python docs/fyp1-final/report/build_final_report.py`. Never hand-edit the PDF or leave TODO/TBD text in it.
+- The final report PDF (`docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`) is compiled from the official FAST-NUCES LaTeX project under `docs/fyp1-final/latex/` (`main.tex`, `fast-nuces-bs.cls`, `chapters/*.tex`, `references/references.bib`, sharing figures/signatures from `docs/fyp1-final/report/assets/`). Compile with `tectonic -X compile docs/fyp1-final/latex/main.tex` (or `xelatex` + `bibtex` / Overleaf) and copy `main.pdf` to `docs/fyp1-final/FYP1-FinalReport-F26-131-Halite.pdf`. Never hand-edit the PDF or leave TODO/TBD text in it.
 - Run backend modules and tests from `backend/` (`cd backend && python -m pytest`, `python -m integrity.bench.run ...`); from the repo root the imports fail.
 - 2025 is the held-out test year. The integrity bench refuses it without `--unlock-test "<reason>"` and logs every unlock in `backend/integrity/bench/results/test_split_log.jsonl`. Tune on 2023/2024 only.
 - Merging to `main` deploys the backend to staging. The image is built from `./backend` only, so nothing under `docs/` reaches the server; files the API reads must live under `backend/data/`.

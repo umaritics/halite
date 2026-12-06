@@ -1,0 +1,108 @@
+\chapter{Introduction and Project Vision}
+
+\section{Project Overview}
+Halite is an AI-powered maintenance diagnostics and asset-intelligence platform engineered for safety-aware decision support over historical service archives. Rather than indexing maintenance logs as a flat collection of isolated text blobs, Halite constructs a temporal and structural knowledge graph anchored on individual aircraft tails, chronological inspection chains, and verified correction links. When a technician enters an aircraft tail and symptom, Halite retrieves strictly prior evidence, ranks candidate components deterministically, isolates contradicted or superseded interventions, asks high-information clarifying questions when uncertain, and binds every narrative sentence back to stored source records.
+
+Halite is strictly a diagnostic \textit{decision-support aid}. It never authorizes maintenance release, certifies airworthiness, or treats ranking scores as failure probabilities. Every metric and model status indicator exposed in the user interface carries explicit operational meaning and provenance.
+
+\section{Problem Statement}
+Given an identified physical asset (aircraft tail), a natural-language symptom, and a large archive of multi-year FAA Service Difficulty Reports (SDRs)~\cite{faa2025sdr} in which follow-up filings frequently revise, contradict, or supersede earlier diagnoses, design and validate an end-to-end platform that: (1)~prevents temporal data leakage during retrieval and evaluation, (2)~detects and governs superseding record relationships with risk-bounded human-in-the-loop review, and (3)~sustains durable multi-turn diagnostic investigations capable of calibrated abstention and verifiable sentence-level citation grounding.
+
+\section{Problem Context and Motivation}
+Maintenance organizations lose diagnostic accuracy and incur repeat troubleshooting hours when technicians retrieve unflagged, superseded inspection narratives. Standard keyword search engines and unconstrained large language models fail to distinguish an obsolete initial repair from a subsequent corrective inspection naming a different root-cause part, and unconstrained generators readily fabricate record identifiers when context is sparse. By unifying explicit graph provenance, calibrated statistical routing, and deterministic abstention policies, Halite reduces misleading troubleshooting suggestions without replacing human engineering sign-off.
+
+\section{Project Vision}
+Halite's vision is to deliver an auditable, domain-grounded maintenance intelligence workbench where every diagnostic recommendation is traceable to non-superseded historical service evidence, every uncertain conflict or hypothesis is explicitly escalated or abstained rather than guessed, and every algorithmic claim is backed by leakage-free temporal evaluation.
+
+\section{Project Objectives}
+All thirteen objectives defined in the initial proposal remain active. Table~\ref{tab:objectives} summarizes objective-level progress at FYP-I Final, showing eleven objectives fully or substantially completed and verified on live staging or frozen held-out benchmarks, with Objectives~9 and~10 scoped primarily for FYP-II.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{C{0.05\textwidth} L{0.27\textwidth} L{0.12\textwidth} L{0.47\textwidth}}
+\caption{Project Objectives and Verified FYP-I Final Status}\label{tab:objectives}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{\#} & \tblhdr{Objective} & \tblhdr{Status} & \tblhdr{Verified Evidence}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{\#} & \tblhdr{Objective} & \tblhdr{Status} & \tblhdr{Verified Evidence}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Structured maintenance knowledge graph & Met & 2,079 records, 118 aircraft, 300 Parts, 159 Systems, 13 AircraftModels in Neo4j Aura\\
+\rowcolor{HaliteRowTint} 2 & Record ingestion and normalization & Met (Slice) & FAA CSV ingest, coded-field parser, free-text \& \code{.txt} intake slice (PDF dropped after \code{pypdf} cleanup)\\
+3 & Asset-aware historical retrieval & Met & Same-tail chronology (\code{PRECEDED\_BY}) + same-model fleet graph + D1-fixed exclusion\\
+\rowcolor{HaliteRowTint} 4 & Semantic \& hybrid retrieval & Met & B2 BM25 + B3 FastEmbed (\code{bge-small-en-v1.5}) + B5 RRF beating dense/graph baselines\\
+5 & Evidence-aware diagnostic ranking & Met & Deterministic B5/B1 ranking + calibrated softmax beliefs with explicit \textit{Other} bucket\\
+\rowcolor{HaliteRowTint} 6 & Interactive conversational investigation & Met & PostgreSQL persistent sessions, multi-turn belief shift, EIG questioning, A4 PDF report\\
+7 & Detect superseded \& contradictory findings & Met & Rule~R1 + citation-masked M2 benchmark + calibrated logistic confidence (4.6\% ECE)\\
+\rowcolor{HaliteRowTint} 8 & Human review for uncertain decisions & Met & Paginated Review Workbench with rationale-enforced Reject \& immutable audit trail\\
+9 & Educational diagnostic scenarios (Academy) & FYP-II & Consent-gated closed-session cases prepared at data contract boundary\\
+\rowcolor{HaliteRowTint} 10 & Recurring-fault and fleet analytics & Partial & Descriptive Fleet Insights (\code{/app/integrity/insights}) live; full drilldown \& UAT in FYP-II\\
+11 & Secure multi-user SaaS application & Met (FYP-I) & JWT + Argon2 + RBAC + PostgreSQL tenancy \& cross-user 403/404 isolation live\\
+\rowcolor{HaliteRowTint} 12 & Evaluation against controlled baselines & Met & Leakage-free 2023/2024/2025 protocol implemented \& frozen across V1, V2, and V3\\
+13 & Automated CI/CD \& release verification & Met & Ruff, 1,043 pytest (81.72\% cov), 359 Vitest, Docker Compose + Playwright, live CD\\
+\end{longtable}
+\endgroup
+
+\section{Project Scope}
+Per university criteria~\cite{fast2026handbook}, FYP-I Final requires meaningful implementation of at least 60\% of committed scope. Across the nine proposal modules (Table~\ref{tab:modules}), eight modules are delivered either completely (five full modules) or as verified functional slices (three slices), leaving only M07 (Technician Academy) and expanded M08/M09 analytics and multi-tenant Neo4j graph partitioning as planned FYP-II deliverables.
+
+\section{Project Modules}
+Table~\ref{tab:modules} lists all nine proposal modules, their owning vertical leads, FYP-I Final delivery status, and verified capabilities.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.07\textwidth} L{0.20\textwidth} L{0.15\textwidth} L{0.11\textwidth} L{0.36\textwidth}}
+\caption{Scope and Delivery Status of Proposal Modules (M01--M09)}\label{tab:modules}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Module} & \tblhdr{Owner(s)} & \tblhdr{Status} & \tblhdr{Implemented Capability}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Module} & \tblhdr{Owner(s)} & \tblhdr{Status} & \tblhdr{Implemented Capability}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+M01 & Workspace \& Identity & Shahmeer / Umar & Met & PostgreSQL users/orgs, Argon2 passwords, JWT, invites, RBAC (\code{/app/team})\\
+\rowcolor{HaliteRowTint} M02 & Assets \& History & Shahmeer & Met & 118 aircraft, searchable fleet records, chronological tail view, validity badges\\
+M03 & Knowledge Graph & Umar & Met & Neo4j Aura subgraph visualization + Part/System/Model taxonomy overlay\\
+\rowcolor{HaliteRowTint} M04 & Diagnostics \& Investigations & Usman / Umar & Met & Evidence Search (B1--B5), Eval Lab, Conversational Investigations, EIG, Grounding, PDF\\
+M05 & Record Integrity & Shahmeer & Met & Rule~R1 links, M2 features, \code{INTEGRITY\_POLICY} toggle, Review Workbench, Open Cases\\
+\rowcolor{HaliteRowTint} M06 & Report Intelligence & Shahmeer / Usman & Slice Met & CSV batch upload, single-record form, coded FAA backfill, free-text \& \code{.txt} intake\\
+M07 & Technician Academy & Usman & FYP-II & RQ5 prospective training study using consented closed sessions scheduled in FYP-II\\
+\rowcolor{HaliteRowTint} M08 & Fleet Analytics & Shahmeer & Slice Met & Descriptive monthly \& ATA trends and repeat faults (\code{/app/integrity/insights})\\
+M09 & Administration \& Ops & Usman / Umar & Slice Met & TeamAccess invites, \code{/api/health} runtime honesty contract, \code{/api/ops/logs} telemetry\\
+\end{longtable}
+\endgroup
+
+\section{Stakeholders and User Classes}
+Halite serves three primary operational user classes plus academic evaluators:
+\begin{itemize}
+  \item \textbf{Line Maintenance Technicians:} Need fast, tail-grounded evidence highlighting active components and warning against invalidated past repairs, with clarifying EIG prompts instead of silent guesswork.
+  \item \textbf{Maintenance Supervisors \& QA Reviewers:} Need bounded human-in-the-loop conflict triage with deterministic Rule~R1 pre-screening, configurable error tolerance ($\alpha$), mandatory rejection notes, and immutable audit logs.
+  \item \textbf{Fleet Leads \& Workspace Administrators:} Need multi-tenant RBAC isolation, recurring ATA/tail trend visibility clearly labeled as descriptive, and reproducible deployment health verification.
+\end{itemize}
+
+\section{Success Criteria}
+Quantitative FYP-I Final success criteria require: (1)~hybrid retrieval outperforming graph-only and Mid-I baselines within $p_{95} \le 500$~ms serving latency; (2)~calibrated integrity confidence reducing ECE well below the legacy hand-weighted baseline under strict citation masking; (3)~selective abstention drastically reducing catastrophic top-3 diagnostic errors while EIG questioning outperforms random questioning; (4)~zero invented graph record citations; and (5)~automated CI/CD passing $\ge 80\%$ backend coverage across all modules alongside live staging verification.
+
+\section{Constraints and Assumptions}
+Halite operates under five explicit engineering constraints: (1)~strict advisory framing (never issuing maintenance release or certifying airworthiness); (2)~reliance on public-domain FAA SDR text~\cite{faa2025sdr}, where supplemental inspection headers derive from a single operator (\code{AALA}); (3)~zero external SaaS LLM egress during production inference; (4)~interactive versus batch compute asymmetry (2~vCPU staging VM running \code{phi4-mini} at 206~s prose vs.\ local Apple~M4 7B runs at 16--25~s); and (5)~full temporal leakage prevention across 2023/2024/2025 benchmarks.
+
+\section{Ethical, Legal and DEI Considerations}
+\begin{itemize}
+  \item \textbf{Airworthiness \& Safety Guardrails:} Outputs state explicitly that rankings reflect historical support rather than certified failure probabilities; degraded-mode explanations display explicit banners when local LLM inference is unavailable.
+  \item \textbf{Public-Domain Corpus Hygiene:} Raw FAA SDR dumps~\cite{faa2025sdr} are public domain (17~U.S.C.~\S105), excluded from git, and fetched reproducibly via \code{backend/scripts/fetch\_sdr\_data.py}.
+  \item \textbf{Privacy \& Least-Privilege Isolation:} Authenticated investigation sessions are isolated per user/organization in PostgreSQL; client logout purges local session artifacts; cross-user lookups return HTTP~404 to prevent existence leakage.
+  \item \textbf{Accessibility \& Honest Empirical Disclosure:} The web shell supports light/dark themes, keyboard navigation, and responsive mobile/desktop layouts. Circular Mid-I F1 (0.762) was retired openly (\code{CHG-003}, Appendix~A), AI-assisted label audits are disclosed explicitly alongside $\kappa$ statistics in Form~13 (Appendix~B) and never masqueraded as human labels, and marginal statistical bounds (e.g., 10.01\% Clopper--Pearson upper bound) are reported without omission.
+\end{itemize}

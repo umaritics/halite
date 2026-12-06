@@ -1,0 +1,124 @@
+\chapter{System Design}
+
+\section{System Architecture}
+In response to FAST-NUCES guidance ensuring every team member owns schema design, backend logic, user interface, automated testing, and empirical validation end-to-end (\code{DEC-20261120} / \code{CHG-001}, Appendix~A), Halite transitioned from horizontal layers to three isolated vertical slices mediated by explicit service interfaces (Figure~\ref{fig:arch}). Deterministic graph retrieval, calibrated integrity routing, and Bayesian/EIG decision control are strictly decoupled from local LLM phrasing (\code{phi4-mini} 3.8B via Ollama) so that model outages or slow CPU inference degrade prose safely without corrupting ranked component evidence.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=3.3in, keepaspectratio]{fig_system_architecture.png}
+  \caption{Halite FYP-I Final Three-Vertical Production and Research Architecture.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Architectural Components}
+Halite partitions backend services and React workspace modules into three independently testable vertical subsystems:
+\begin{itemize}
+  \item \textbf{Vertical 1 --- Retrieval \& Ranking (Muhammad Umar):} \code{backend/retrieval/}, \code{backend/evaluation/}, \code{backend/common/faa\_text.py}, Evidence Search, Evaluation Lab, and 3D Knowledge Graph taxonomy overlays.
+  \item \textbf{Vertical 2 --- Record Integrity \& App Shell (Shahmeer Atif):} \code{backend/integrity/}, Conflict Engine, Authentication/RBAC shell, Review Workbench, Intake, Integrity Dashboard, Fleet Insights, and Open Cases.
+  \item \textbf{Vertical 3 --- Investigation Sessions \& CI/CD Infra (Muhammad Usman Al Haq):} \code{backend/investigation/}, Home Telemetry Dashboard, Conversational Investigations UI, EIG Questions, Grounding/Source Spans, Printable PDF Reports, Backend Vertical Prep, and GitHub Actions Coverage/Production Verification Gates.
+\end{itemize}
+
+\section{Interfaces and Dependencies}
+All client-to-server interactions flow through a unified FastAPI gateway protected by JWT Bearer authentication, RBAC role guards, and bounded payload contracts. Table~\ref{tab:api} documents Halite's live REST API surface and role access contract.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.35\textwidth} L{0.21\textwidth} L{0.37\textwidth}}
+\caption{Core REST API Surface and Role Access Contract}\label{tab:api}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Endpoint Prefix} & \tblhdr{Route Module (Slice)} & \tblhdr{Operational Responsibility}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Endpoint Prefix} & \tblhdr{Route Module (Slice)} & \tblhdr{Operational Responsibility}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{/api/auth/*}, \code{/api/admin/*} & \code{auth.py} (M01) & Login/refresh/logout revocation, invite acceptance, admin user/role management\\
+\rowcolor{HaliteRowTint} \code{/api/maintenance/\{assets,records,ingest*\}} & \code{maintenance.py} (M02/M06) & Asset registration, tail chronology with validity state, CSV \& free-text/\code{.txt} intake\\
+\code{/api/graph/\{overview,component/*,export/context\}} & \code{graph.py} (M03) & 3D Neo4j subgraph \& Part/System/Model traversal, decision metadata\\
+\rowcolor{HaliteRowTint} \code{/api/retrieval/\{summary,search,rank\}}, \code{/api/evaluation/*} & \code{retrieval.py}, \code{evaluation.py} (V1) & B1--B5 evidence search, Suite~A/B evaluation summary \& case replay logs\\
+\code{/api/integrity/\{queue,calibration,insights\}}, \code{/api/maintenance/review-queue/*} & \code{integrity.py}, \code{maintenance.py} (V2) & Paginated conflict queue, ECE curve metrics, descriptive insights, rationale-locked accept/reject\\
+\rowcolor{HaliteRowTint} \code{/api/sessions/*}, \code{/api/maintenance/\{diagnose,copilot/turn\}} & \code{sessions.py}, \code{diagnostics.py} (V3) & Durable multi-turn PostgreSQL sessions, EIG questions, citations, quick diagnose\\
+\code{/api/health}, \code{/api/ops/logs} & \code{main.py}, \code{ops.py} (M09) & Runtime honesty probe (graph/LLM/DB mode, SHA) \& token-gated ops logs\\
+\end{longtable}
+\endgroup
+
+\section{Architecture Decisions and Rationale}
+Four core architectural decisions govern Halite's reliability and honesty guarantees:
+\begin{enumerate}
+  \item \textbf{Dual-Store Separation (Neo4j + PostgreSQL):} Neo4j models asset/component provenance and multi-hop \code{SUPERSEDES} chains, whereas PostgreSQL guarantees ACID transactional integrity for users, RBAC invites, review decisions, and immutable investigation turn snapshots.
+  \item \textbf{Local Inference + Degraded Fallback:} Retiring external Groq SaaS calls eliminates rate quotas and log egress, while \code{allow\_degraded} guarantees deterministic rankings and verified citations even if local Ollama times out.
+  \item \textbf{Strict Policy Separation:} Ranking (\textit{B5}), conflict probability routing (\code{INTEGRITY\_POLICY}), and Answer/Ask/Abstain thresholds ($\tau_{\text{answer}}, g_{\min}$) execute deterministically without LLM intervention.
+  \item \textbf{Runtime Honesty Contract:} \code{/api/health} reports live \code{graph\_mode}, \code{llm\_mode}, \code{auth\_db\_mode}, \code{maintenance\_record\_count}, and deployed \code{git\_sha}, preventing silent mock substitution.
+\end{enumerate}
+
+\section{Design Evolution}
+Table~\ref{tab:evolution} documents the four major architectural and methodological evolutions executed between FYP-I Mid and FYP-I Final, together with their measured engineering impact.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.27\textwidth} L{0.35\textwidth} L{0.31\textwidth}}
+\caption{Design Evolution from FYP-I Mid to FYP-I Final}\label{tab:evolution}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Mid-I Limitation} & \tblhdr{FYP-I Final Design Decision} & \tblhdr{Measured Engineering Benefit}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Mid-I Limitation} & \tblhdr{FYP-I Final Design Decision} & \tblhdr{Measured Engineering Benefit}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Circular Mid-I F1 (0.762) exposed answer inside 800-char prompt & Strict citation-masked M2 benchmark + 2023/2024/2025 split + L2 calibration (V2) & Eliminates leakage; drops ECE from 33.5\% to 4.6\% \& surfaces rule superiority\\
+\rowcolor{HaliteRowTint} Broken D1--D4 heuristic retrieval (UUID vs.\ tail, symptom-blind scores) & Frozen B0 vs.\ fixed B1 vs.\ B2 BM25 / B3 Dense / B5 RRF with knowledge-time filter (V1) & Lifts 2025 Top-5 accuracy from 31.9\% (B0/B1) to 40.4\% (B5 RRF)\\
+Transient browser-only Copilot + slow Groq rate limits & PostgreSQL session snapshots + EIG beliefs + Ollama \code{phi4-mini} + degraded fallback (V3) & Enables exact replay, RBAC security, and graceful outage tolerance\\
+\rowcolor{HaliteRowTint} Legacy 1,185~KB Home JSON \& bloated 1.29~MB JS bundle & Route lazy splitting ($\sim$954~KB), SWR cache, single-SQL \code{?view=summary} (3.3~KB) (V3) & Maintains sub-second UX on Vercel free tier without trimming features\\
+\end{longtable}
+\endgroup
+
+\section{Domain Model}
+Figure~\ref{fig:domain} depicts Halite's unified UML domain class model and cross-vertical service ports spanning graph entities (\code{Asset}, \code{ServiceRecord}, \code{Part}, \code{System}, \code{AircraftModel}), integrity models (\code{ReviewDecision}, \code{CalibrationModel}), and durable session artifacts (\code{DiagnosticSession}, \code{SessionTurn}, \code{SessionSnapshot}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=3.1in, keepaspectratio]{fig_domain_class_diagram.png}
+  \caption{Halite Core Domain Class Model and Vertical Service Interfaces.}
+  \label{fig:domain}
+\end{figure}
+
+\section{Data Design}
+\textbf{Neo4j Aura Graph Store} holds \textbf{2,079} operational \code{ServiceRecord} nodes linked via \code{ABOUT} edges to \textbf{118} \code{Asset} nodes, chronologically ordered per tail via \code{PRECEDED\_BY}, and annotated by \textbf{300} normalized \code{Part} hubs (2,054 \code{INVOLVES} edges), \textbf{159} ATA \code{System} hubs (2,079 \code{CONCERNS} edges), and \textbf{13} \code{AircraftModel} nodes (118 \code{OF\_MODEL} edges). Integrity decisions materialize immutable \code{SUPERSEDES} or \code{NOT\_SUPERSEDES} edges, and all 2,079 records carry the four coded FAA attributes backfilled idempotently under \code{WP-S5} (8,316 fields).
+
+\textbf{PostgreSQL Relational Store} manages \code{users}, \code{organisations}, \code{invites}, and \code{audit\_events} (M01 identity/RBAC); \code{review\_decisions} and \code{calibration\_models} (V2 audit provenance); \code{evaluation\_runs} (V1 benchmark persistence); and \code{diagnostic\_sessions}, \code{session\_turns}, and \code{session\_snapshots} (V3 immutable replay state storing frozen beliefs, entropy, evidence IDs, and UTF-16 word spans). Figure~\ref{fig:schema} illustrates both persistence schemas.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=3.1in, keepaspectratio]{fig_data_schema.png}
+  \caption{Dual-Store Persistence Schema Across Neo4j Aura Graph DB and PostgreSQL Relational Tables.}
+  \label{fig:schema}
+\end{figure}
+
+\section{Process / Behavior Design}
+Figure~\ref{fig:sequence} depicts the end-to-end execution sequence of a multi-turn diagnostic investigation across retrieval, calibrated belief update, EIG questioning, bounded LLM prose generation with citation validation, and PostgreSQL snapshot persistence. Figure~\ref{fig:deploy} documents Halite's production staging, Vercel edge frontend, Apple~M4 local accelerator, and CI/CD deployment topology.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=3.1in, keepaspectratio]{fig_investigation_sequence.png}
+  \caption{End-to-End Multi-Turn Investigation Sequence Across Vertical Ports and Persistence.}
+  \label{fig:sequence}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.9in, keepaspectratio]{fig_deployment_diagram.png}
+  \caption{Halite Production Staging, Demo Hardware, and CI/CD Deployment Topology.}
+  \label{fig:deploy}
+\end{figure}

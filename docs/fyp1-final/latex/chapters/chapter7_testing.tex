@@ -1,0 +1,374 @@
+\chapter{Testing, Empirical Benchmarks, and Error Analysis}
+
+\section{Testing Strategy}
+Halite enforces automated verification across unit, contract, security/RBAC, temporal-leakage, degraded-runtime, and end-to-end browser layers. Every pull request and push to \code{main} runs Ruff static analysis, \textbf{1,043 backend Pytest} tests across all nine backend modules at \textbf{81.72\%} statement coverage (hard CI floor $\ge 80\%$), \textbf{359 frontend Vitest} specifications, production Vite bundling, Docker Compose real Neo4j/PostgreSQL integration smoke checks, and Playwright Chromium E2E verification.
+
+\section{Test Levels and Techniques}
+Table~\ref{tab:testmatrix} summarizes the automated verification gates across all three verticals and shared infrastructure.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.23\textwidth} L{0.31\textwidth} L{0.39\textwidth}}
+\caption{Automated Test \& Edge-Case Verification Matrix}\label{tab:testmatrix}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Verification Scope} & \tblhdr{Executed Suites} & \tblhdr{Observed Outcome}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Verification Scope} & \tblhdr{Executed Suites} & \tblhdr{Observed Outcome}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+V1 Evaluation Consistency & \code{test\_umar\_report\_numbers.py}, \code{suite\_b}, protocol & Leakage guard fails closed; all report stats match JSON logs verbatim\\
+\rowcolor{HaliteRowTint} V2 Integrity \& Review Lock & \code{test\_integrity\_*.py} (unit, calibration, policy, heldout) & 2025 split hash-locked; empty reject note returns 422; human decisions immutable\\
+V3 Sessions, RBAC \& Degraded & \code{test\_investigation\_sessions.py}, \code{test\_investigation\_degraded.py} & 1,043 backend pytest pass (81.72\% cov); cross-org returns 404; fallback preserves ranking\\
+\rowcolor{HaliteRowTint} Frontend \& Live Browser E2E & 359 Vitest specs + \code{verify-production-site.cjs} & Dark/light themes, phone/desktop responsiveness, source hover highlights verified\\
+\end{longtable}
+\endgroup
+
+\section{Test Cases}
+Table~\ref{tab:testcases} documents ten representative functional, edge-case, security, and regression test cases (\code{TC-01}--\code{TC-10}) satisfying Form~5 Clause~5~\cite{fast2026handbook}.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.07\textwidth} L{0.16\textwidth} L{0.19\textwidth} L{0.17\textwidth} L{0.17\textwidth} L{0.14\textwidth}}
+\caption{Representative Functional, Edge-Case, and Regression Test Cases (TC-01 to TC-10)}\label{tab:testcases}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{TC ID} & \tblhdr{Module \& Suite} & \tblhdr{Test Input} & \tblhdr{Expected Result} & \tblhdr{Actual Result} & \tblhdr{Status / Fix}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{TC ID} & \tblhdr{Module \& Suite} & \tblhdr{Test Input} & \tblhdr{Expected Result} & \tblhdr{Actual Result} & \tblhdr{Status / Fix}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+TC-01 & M01 Auth / RBAC (\code{test\_auth\_rbac.py}) & Technician JWT calls \code{POST .../review-queue/<id>/accept} & HTTP 403 Forbidden; state unchanged & HTTP 403 returned; supervisor succeeds & Pass (RBAC verified)\\
+\rowcolor{HaliteRowTint} TC-02 & M04 Tenant Isolation (\code{test\_investigation\_sessions.py}) & Org~B user GET/POST on Org~A session UUID & HTTP 404 Not Found (no existence leak) & HTTP 404 returned across clients & Pass (Fixed cross-org leak)\\
+TC-03 & M05 Reject Guard (\code{test\_api\_maintenance.py}) & Supervisor \code{POST /reject} with blank note & HTTP 422 validation error; link kept & HTTP 422 returned; non-empty succeeds & Pass (Fixed D5--D7 lock)\\
+\rowcolor{HaliteRowTint} TC-04 & V2 Split Lock (\code{test\_integrity\_heldout.py}) & CLI bench run on 2025 without \code{--unlock-test} & Fail-closed refusal; non-zero exit & Refused; unlock logs reason JSONL & Pass (Leakage lock verified)\\
+TC-05 & V1 Exclusion (\code{test\_diagnostic\_retrieval.py}) & Query passes UUID \code{record\_id} on tail N813SK & Excludes self \& future records by tail & UUID mismatch fixed; only priors returned & Pass (Fixed Mid-I D1 \code{d7982ba})\\
+\rowcolor{HaliteRowTint} TC-06 & V2 Rule R1 (\code{test\_integrity\_citations.py}) & Narrative with \code{SUPPLEMENTAL REPORT FOR <id>} & Extracts ID \& links without LLM & Exact ID extracted (order kept, deduped) & Pass (Fixed D1 unwired R1)\\
+TC-07 & V2 Policy (\code{test\_integrity\_policy.py}) & \code{INTEGRITY\_POLICY=calibrated} on frozen thresholds & Routes high/mid/low to auto/review/dismiss & Deterministic routing; upper bound checked & Pass (PR \#84/\#85 verified)\\
+\rowcolor{HaliteRowTint} TC-08 & V3 Outage Fallback (\code{test\_investigation\_degraded.py}) & Ollama raises connection error during turn & Preserves B5 ranking \& citations; degraded flag & Ranking preserved; \code{allow\_degraded} banner & Pass (Fixed WP-S1 crash)\\
+TC-09 & V3 Citation Guard (\code{test\_citation\_validation.py}) & LLM prose cites fabricated record ID & Invented ID stripped/flagged unverified & Invented ID caught in unverified list & Pass (NFR-07 enforced)\\
+\rowcolor{HaliteRowTint} TC-10 & M06 Intake Guard (\code{test\_integrity\_intake.py}) & Upload PDF or CSV/\code{.txt} with invalid tail/date & PDF refused (no model call); bad fields flagged & PDF refused cleanly; invalid fields flagged & Pass (FR-09/FR-12 verified)\\
+\end{longtable}
+\endgroup
+
+\section{Test Results and Empirical Validation}
+
+\subsection{V1 Retrieval \& Ranking Empirical Results (Muhammad Umar)}
+Evaluated under strict submission-time leakage discipline across 2024 Selection ($n=345$, 7 skipped) and untouched 2025 Held-Out Test ($n=141$, 0 skipped), Hybrid RRF (\textbf{B5: B2+B3}) led numerically across both years (\textbf{20.6\% Top-1}, \textbf{40.4\% Top-5} on 2025), exceeding dense-only (18.4\%) and graph-only (5.7\%) baselines with overlapping bootstrap intervals against B1/B2 (Table~\ref{tab:v1suiteb}, Figure~\ref{fig:v1}). Coordinate-ascent weight fitting (\textbf{B6}) collapsed onto pure BM25 on 2024 ($a_{\text{bm25}}=1.0, b_{\text{dense}}=0.0$) and trailed unweighted RRF on 2025 (19.1\% vs.\ 20.6\%), confirming parameter-free RRF avoids overfitting.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.26\textwidth} R{0.18\textwidth} R{0.23\textwidth} R{0.11\textwidth} R{0.11\textwidth}}
+\caption{V1 Suite B Accuracy Across 2024 Tune ($n=345$) and 2025 Held-Out Test ($n=141$)}\label{tab:v1suiteb}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Method} & \tblhdr{2024 Top-1/Top-5} & \tblhdr{2025 Top-1 [95\% CI]} & \tblhdr{2025 Top-3} & \tblhdr{2025 Top-5}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Method} & \tblhdr{2024 Top-1/Top-5} & \tblhdr{2025 Top-1 [95\% CI]} & \tblhdr{2025 Top-3} & \tblhdr{2025 Top-5}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+B0 Mid Frozen & 20.0\% / 32.5\% & 14.9\% [9.2, 20.6] & 27.7\% & 31.9\%\\
+\rowcolor{HaliteRowTint} B1 Mid Fixed (D1--D3) & 21.2\% / 32.5\% & 19.9\% [13.5, 26.2]* & 28.4\% & 31.9\%\\
+B2 BM25 Lexical & 26.4\% / 45.5\% & 19.9\% [12.8, 27.0] & 34.0\% & 39.7\%\\
+\rowcolor{HaliteRowTint} B3 Dense (\code{bge-small}) & 26.1\% / 46.1\% & 18.4\% [12.1, 25.5] & 33.3\% & 36.9\%\\
+B4 Graph Scope Only & 6.4\% / 17.4\% & 5.7\% [2.1, 9.9] & 10.6\% & 13.5\%\\
+\rowcolor{HaliteRowTint} \textbf{B5 Hybrid RRF (B2+B3)} & \textbf{27.0\% / 47.0\%} & \textbf{20.6\% [14.2, 27.7]} & \textbf{36.2\%} & \textbf{40.4\%}\\
+B5 Triple RRF (B2+B3+B4) & --- & 19.1\% [12.8, 26.2] & 34.8\% & 39.7\%\\
+\rowcolor{HaliteRowTint} B6 Fitted Linear (2024) & 24.4\% / 47.5\% & 19.1\% [12.8, 26.2] & 32.6\% & 39.7\%\\
+\end{longtable}
+\endgroup
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.55in, keepaspectratio]{fig_v1_suite_b_2025.png}
+  \caption{V1 Suite B Resolution-Part Accuracy Across B0--B6 with 95\% Bootstrap Intervals ($n=141$).}
+  \label{fig:v1}
+\end{figure}
+
+\textit{*B1 Snapshot Note:} The standalone B1 vs.\ B0/B2 rerun (\code{suite\_b\_test\_2025\_with\_b2.json}) scored 19.9\% Top-1, whereas the consolidated all-ranker bundle (\code{suite\_b\_test\_2025\_all\_rankers.json}) recorded 14.9\%; both raw JSON files remain committed verbatim under \code{docs/mid1/logs/}. \textbf{RQ3 \& Latency:} Correction demotion ($\lambda=0.3$) nudged 2024 correcting-part promotion from 87.5\% to 88.1\% ($n=160$) and tied at 90.2\% (11.0\% Top-1) on 2025 ($n=82$). Serving latency on 141 test queries achieved $p_{50}=\mathbf{182.68\text{~ms}}$ and $p_{95}=\mathbf{276.17\text{~ms}}$ ($\le 500$~ms target).
+
+\textbf{Qualitative Error \& Abbreviation Audit (Commit \code{3de7be2}):} Reading 30 held-out 2025 B2 Top-1 failures against original and correcting FAA narratives identified symptom-to-root-cause vocabulary shift as the dominant bottleneck (\textbf{56.7\%, 17/30}; Table~\ref{tab:v1err}). Auditing 100 sampled 2025 narratives cataloged manual/structural codes as glossary-only while reserving a curated component/action subset (\code{XMTR}, \code{INOP}, \code{HYD}, \code{PWR}, \code{EMER}, \code{APU}, \code{CB}, \code{R\&R}) for FYP-II ablation on 2024; FYP-I production intentionally leaves \code{ABBREVIATIONS} empty.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.24\textwidth} R{0.08\textwidth} R{0.09\textwidth} L{0.50\textwidth}}
+\caption{V1 Qualitative Error Analysis of 30 Held-Out 2025 B2 Top-1 Failures (\code{docs/work/umar/})}\label{tab:v1err}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Failure Category} & \tblhdr{Count} & \tblhdr{Share} & \tblhdr{Observed FAA Maintenance Pattern}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Failure Category} & \tblhdr{Count} & \tblhdr{Share} & \tblhdr{Observed FAA Maintenance Pattern}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Symptom $\rightarrow$ root-cause shift & 17 & 56.7\% & Cockpit alert/indicator text vs.\ repaired \code{COMPENSATOR}, \code{TRANSMITTER}, \code{CONNECTOR}, \code{WIRE}, \code{BLEED VALVE}\\
+\rowcolor{HaliteRowTint} Part taxonomy / synonymy & 6 & 20.0\% & Lexical variants: \code{SIGN/LIGHT}, \code{BUTTON/FLASHLIGHT ASSY}, \code{DOOR/THRESHOLD}, \code{TUBING/TUBE}\\
+Blank original + multi-cause & 3 & 10.0\% & Missing initial \code{PartName} with odor/vibration complaints (\code{TRANSFER TUBE}, \code{CONTROL SERVO})\\
+\rowcolor{HaliteRowTint} Near-miss Top-5 & 3 & 10.0\% & True part ranked \#2--\#3 (\code{OVEN}, \code{APU}, \code{RIB}) behind high-frequency generics such as \code{DOOR}\\
+Early-year sparse history & 1 & 3.3\% & 3~Jan~2025 query with minimal prior local slice history\\
+\end{longtable}
+\endgroup
+
+\subsection{V2 Record Integrity Empirical Results (Shahmeer Atif)}
+Under pre-registered M2 citation masking on untouched 2025 pairs (520 pairs/decisions), a zero-LLM deterministic text rule achieved \textbf{96.6\% [93.5, 99.3]} precision, \textbf{91.7\% [87.3, 95.7]} recall, and \textbf{1.4\% [0.3, 2.6]} false-link rate---beating the deployed 3.8B \code{phi4-mini} classifier (62.9\% precision, 80.9\% recall, 20.7\% false-link rate) without overlapping intervals (Table~\ref{tab:v2cal}, Figures~\ref{fig:v2sys}--\ref{fig:v2rc}). Thirty analyzed errors traced misses to unannounced follow-ups lacking explicit contradiction phrasing (10/15) and false positives to left/right sibling location pairs (10/15).
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.29\textwidth} L{0.34\textwidth} L{0.30\textwidth}}
+\caption{V2 Held-Out 2025 Integrity Calibration \& Risk-Bounded Policy Results (vs.\ \code{handweighted\_v0})}\label{tab:v2cal}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Metric (2025 Held-Out)} & \tblhdr{L2 Fitted Policy (FYP-I Final)} & \tblhdr{Legacy Hand-Weighted}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Metric (2025 Held-Out)} & \tblhdr{L2 Fitted Policy (FYP-I Final)} & \tblhdr{Legacy Hand-Weighted}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Calibration Error (ECE, rank-1) & \textbf{4.6\% [3.8, 6.9]} & 33.5\% [28.8, 39.2]\\
+\rowcolor{HaliteRowTint} Brier Score / Average Precision & \textbf{0.032} / \textbf{96.7\%} & 0.359 / 43.3\%\\
+True-correction routing ($n=157$) & \textbf{45.9\%} auto (72) / \textbf{43.9\%} review (69) / \textbf{10.2\%} dismiss (16); all 520: 75 auto / 77 review / 368 dismiss (85.2\% auto) & 55.4\% auto / 26.1\% review / 18.5\% dismiss\\
+\rowcolor{HaliteRowTint} Wrong-link share in auto-accepted & \textbf{4.0\%} raw (3/75; bound 10.01\%~\cite{clopper1934binomial}; false-link 0.8\%); \textbf{0/75} AI-audited & \textbf{24.3\% [16.7, 32.1]} auto-links wrong (false-link 7.7\%)\\
+\end{longtable}
+\endgroup
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.6in, keepaspectratio]{fig_v2_systems_2025.png}
+  \caption{V2 Held-Out 2025 M2 Detection Performance: Deterministic Rule vs.\ 3.8B Classifier.}
+  \label{fig:v2sys}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.75in, keepaspectratio]{fig_v2_reliability_2025.png}
+  \caption{V2 Reliability Calibration Curve on 2025 Rank-1 Pairs (4.6\% ECE vs.\ 33.5\% Legacy).}
+  \label{fig:v2rel}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.75in, keepaspectratio]{fig_v2_risk_coverage_2025.png}
+  \caption{V2 Selective Risk-Coverage Trade-Off at Primary Operating Point ($\alpha=0.03$).}
+  \label{fig:v2rc}
+\end{figure}
+
+\textit{Transparent Boundary Disclosure:} Under raw benchmark labels, the 3/75 (4.0\%) automatic error count yields a one-sided Clopper--Pearson~\cite{clopper1934binomial} upper bound of \textbf{10.01\%}, crossing the 10\% protocol target marginally due to sample size. A secondary blinded audit by two AI raters (\code{Claude Opus} and \code{Sonnet}; agreement 52/52, 2025 Cohen's $\kappa=1.00$~\cite{cohen1960kappa}) classified all three flagged auto-links as genuine unannounced corrections (audited share 0/75, bound 3.9\%); raw numbers remain primary pending human spot-checks (Appendix~B).
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.37\textwidth} L{0.26\textwidth} L{0.30\textwidth}}
+\caption{Exploratory Head-to-Head Comparison (2025, $n=520$ pairs): Best Text Rule vs.\ Shipped Calibrated Policy}\label{tab:v2head}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Outcome on 2025 Held-Out Pairs} & \tblhdr{Best Rule (Top-1 Only)} & \tblhdr{Calibrated Policy ($\alpha=0.03$, $t_{\text{high}}=0.9584$)}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Outcome on 2025 Held-Out Pairs} & \tblhdr{Best Rule (Top-1 Only)} & \tblhdr{Calibrated Policy ($\alpha=0.03$, $t_{\text{high}}=0.9584$)}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+True corrections auto-linked & 144 (of 157 positives) & 72 (of 157 positives)\\
+\rowcolor{HaliteRowTint} Wrong links among auto-accepted & 5 of 149 (3.4\%) & 3 of 75 (4.0\% raw; 0/75 AI-audited)\\
+Sent to human review & 0 (binary accept/dismiss) & 77 (14.8\% review load)\\
+\rowcolor{HaliteRowTint} True corrections silently dismissed & 13 & 16 (10.2\% of positives; exploratory)\\
+\end{longtable}
+\endgroup
+
+\textbf{Why Both Rule and Calibrated Policy Remain Needed:} In Table~\ref{tab:v2head}, the frozen text rule leads on raw 2025 counts because 2024 label noise forced $t_{\text{high}}=0.9584$ to be conservative. However, a binary text rule cannot emit calibrated probabilities, expose a configurable risk dial ($\alpha/\beta$), or compute finite-sample Clopper--Pearson upper bounds. Because all 981 announced pairs originate from a single operator (\code{AALA}), collecting multi-operator human labels via \code{review\_decisions} is an explicit FYP-II priority.
+
+\textbf{Live Staging Re-Triage Dry-Run (Commit \code{3de7be2}, Table~\ref{tab:retriage}):} Executing the read-only calibrated policy against the live 2,079-record staging Neo4j Aura corpus (\code{2026-12-06 13:22--13:54 UTC}, \code{EXIT=0}) confirmed that activating \code{INTEGRITY\_POLICY=calibrated} cuts the human review backlog from 446 to \textbf{84 items} ($-81.2\%$) while resolving \textbf{139} explicit Rule~R1 supplemental links deterministically and curbing 321 legacy overconfident automatic links.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.28\textwidth} R{0.11\textwidth} R{0.12\textwidth} L{0.40\textwidth}}
+\caption{Live Staging Neo4j Aura Calibrated Re-Triage Dry-Run (2026-12-06, Read-Only, \code{retriage\_staging\_20261206.txt})}\label{tab:retriage}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Staging Queue Bucket} & \tblhdr{Before} & \tblhdr{After} & \tblhdr{Operational Impact ($t_{\text{high}}=0.9584$, $t_{\text{low}}=0.6715$)}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Staging Queue Bucket} & \tblhdr{Before} & \tblhdr{After} & \tblhdr{Operational Impact ($t_{\text{high}}=0.9584$, $t_{\text{low}}=0.6715$)}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Explicit links (Rule~R1 citations) & 0 & \textbf{139} & +139 deterministic supplemental links without LLM calls\\
+\rowcolor{HaliteRowTint} Auto-accepted (conf $\ge t_{\text{high}}$) & 356 & \textbf{35} & Eliminates 321 overconfident legacy auto-links\\
+No action / dismissed ($< t_{\text{low}}$) & 954 & \textbf{1,498} & +544 low-risk pairs cleanly cleared\\
+\rowcolor{HaliteRowTint} Routed to review (\code{needs\_review}) & 446 & \textbf{84} & \textbf{$-$81.2\% reduction} in supervisor review backlog\\
+Human-reviewed / Skipped & 0 / --- & 0 / 323 & 304 unreadable stored outcomes + 19 supplemental-without-ID text\\
+\end{longtable}
+\endgroup
+
+\subsection{V3 Investigation Sessions, EIG, Grounding, and M4 Runs (Muhammad Usman Al Haq)}
+The frozen 2025 diagnostic policy test evaluated \textbf{157} correction pairs (140 originals, pre-access manifest hash verified) at Usman's pre-registered operating point ($\tau_{\text{answer}}=0.80, g_{\min}=0.50$~bits). Enabling calibrated abstention cut catastrophic Top-3 outcome misses across all cases from \textbf{74.52\% to 1.27\%} and raised accuracy among answered cases from \textbf{19.75\% to 71.43\% (5/7)} at 4.46\% coverage (Table~\ref{tab:v3}, Figure~\ref{fig:v3p1}). Across fixed question budgets, EIG outperformed random questioning by \textbf{+8.92~pp} at budget~2 (21.02\% vs.\ 12.10\%, 95\% CI [3.07, 14.67]; Figure~\ref{fig:v3p2}). Crucially, 113/157 (71.97\%) cases lacked the true outcome component in the top-10 candidate list (Figure~\ref{fig:v3p3})---pinpointing upstream retrieval recall expansion as the top FYP-II priority.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.34\textwidth} L{0.31\textwidth} L{0.28\textwidth}}
+\caption{V3 Frozen 2025 Decision Layer Results ($\tau_{\text{answer}}=0.80$, $g_{\min}=0.50$~bits)}\label{tab:v3}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Measurement ($n=157$ pairs)} & \tblhdr{Frozen 0.80 / 0.50 Policy} & \tblhdr{Abstention Off Baseline}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Measurement ($n=157$ pairs)} & \tblhdr{Frozen 0.80 / 0.50 Policy} & \tblhdr{Abstention Off Baseline}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Answers / Total Cases & 7 / 157 (4.46\% [1.32, 8.13]) & 157 / 157 (100\% [100, 100])\\
+\rowcolor{HaliteRowTint} Top-1 Accuracy Among Answers & \textbf{71.43\% [33.33, 100.0] (5/7)} & 19.75\% [13.66, 26.18] (31/157)\\
+Top-3 Accuracy Among Answers & \textbf{71.43\% [33.33, 100.0] (5/7)} & 25.48\% [18.40, 32.69] (40/157)\\
+\rowcolor{HaliteRowTint} Top-3 Wrong Suggestions / All Cases & \textbf{1.27\% [0.00, 3.33] (2/157)} & 74.52\% [67.31, 81.60] (117/157)\\
+Mean Questions Asked / Case & 1.46 [1.35, 1.57] & 1.46 [1.35, 1.57]\\
+\end{longtable}
+\endgroup
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.95in, keepaspectratio]{fig_v3_frozen_2025_p1.png}
+  \caption{V3 Frozen 2025 Selective Accuracy vs.\ Coverage Trade-Off.}
+  \label{fig:v3p1}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.95in, keepaspectratio]{fig_v3_frozen_2025_p2.png}
+  \caption{V3 Question Selection Budget Comparison: Expected Information Gain vs.\ Random.}
+  \label{fig:v3p2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.95in, keepaspectratio]{fig_v3_frozen_2025_p3.png}
+  \caption{V3 Retrieval Coverage Gap \& Error Strata Breakdown (71.97\% Top-10 Omission).}
+  \label{fig:v3p3}
+\end{figure}
+
+\textbf{Blinded Grounding Calibration \& Real 600~s Staging \code{phi4-mini} Reference:} Scoring the 150-pair constructed FAA grounding packet with two independent blinded AI raters and a blinded adjudicator achieved 91.33\% agreement (137/150, Cohen's~\cite{cohen1960kappa} $\kappa=\mathbf{0.8610}$), fitting experimental thresholds ($\theta_{\text{lo}}=0.40, \theta_{\text{hi}}=1.00$) with \textbf{88.24\% (45/51)} disjoint validation accuracy (\code{supported} $P=100\%, R=94.12\%$). Applying this scorer to 30 real \code{phi4-mini} completions at 600~s deadline (GitHub Actions run \code{47524371435}, zero timeouts, Table~\ref{tab:staging600}) confirmed that supplying retrieved graph evidence yielded \textbf{64/66 (96.97\%)} valid in-evidence citations versus \textbf{0/47 (0\%)} without evidence, while revealing 86.01\% advisory/paraphrase weakness and slow CPU inference (206.16~s mean evidence prose)---justifying Halite's degraded deterministic fallback.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.31\textwidth} L{0.33\textwidth} L{0.29\textwidth}}
+\caption{Real Staging \code{phi4-mini} 30-Call Grounding \& Latency Reference (Run \code{47524371435})}\label{tab:staging600}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Metric} & \tblhdr{Evidence-Grounded Arm} & \tblhdr{No-Evidence Baseline}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Metric} & \tblhdr{Evidence-Grounded Arm} & \tblhdr{No-Evidence Baseline}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Completions Without Timeout (600~s) & 20 / 20 (10 facts, 10 prose) & 10 / 10 (prose)\\
+\rowcolor{HaliteRowTint} Valid In-Evidence Citations & \textbf{64 / 66 (96.97\%)} & 0 / 47 (0.0\%)\\
+Strict Unsupported + Uncited Rate & 123 / 143 (86.01\%) & 47 / 47 (100.0\%)\\
+\rowcolor{HaliteRowTint} Mean / Max Latency (CPU Staging) & 206.16~s mean / 265.37~s max (prose); 45.24~s (facts) & 59.92~s mean / 121.19~s max\\
+\end{longtable}
+\endgroup
+
+\textbf{Apple M4 7B Interactive Model Comparison (\code{WP-S10}, PR~\#92):} Running Usman's frozen 20-prompt, 30-call comparison bundle on Shahmeer's physical Apple Silicon M4 (16~GiB unified RAM, Ollama 0.31.1, $\theta_{\text{lo}}=0.40, \theta_{\text{hi}}=1.00$) yielded \textbf{60/60} valid completions with zero errors across two 7B candidates (Table~\ref{tab:m4}). Both 7B models deliver interactive demo latency (16.30~s--24.92~s prose) with a clear speed-versus-citation trade-off: \code{qwen2.5:7b-instruct} is 34.6\% faster (16.30~s mean prose; 6.65~s no-evidence baseline, 51/51 uncited) with 96.30\% (26/27) in-evidence citations, whereas \code{mistral:7b-instruct} emits nearly twice as many citations (49/52, 94.23\%) and lowers strict unsupported+uncited sentences from 92.05\% to 77.11\% (8.80~s no-evidence baseline, 52/52 uncited). Final interactive model selection remains Usman's owner decision.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.21\textwidth} L{0.14\textwidth} L{0.22\textwidth} L{0.16\textwidth} L{0.16\textwidth}}
+\caption{Apple M4 Frozen 20-Prompt Interactive 7B Comparison (Evidence Arm + 10 No-Evidence Checks Each, 60/60 Ok)}\label{tab:m4}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Installed Model} & \tblhdr{Facts Valid} & \tblhdr{Prose Valid (Latency)} & \tblhdr{In-Evidence Citations} & \tblhdr{Unsupported + Uncited}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Installed Model} & \tblhdr{Facts Valid} & \tblhdr{Prose Valid (Latency)} & \tblhdr{In-Evidence Citations} & \tblhdr{Unsupported + Uncited}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{qwen2.5:7b-instruct} (7.6B) & 10/10 (4.75~s) & 10/10 (16.30~s mean / 15.50~s med) & 26/27 (96.30\%) & 81/88 (92.05\%)\\
+\rowcolor{HaliteRowTint} \code{mistral:7b-instruct} (7.2B) & 10/10 (5.79~s) & 10/10 (24.92~s mean / 25.09~s med) & 49/52 (94.23\%) & 64/83 (77.11\%)\\
+\end{longtable}
+\endgroup
+
+\textbf{Live Staging Aura Coded-Field Backfill (\code{WP-S5}, Commit \code{e02fb26}):} Following pre-run Neo4j Aura backup verification (\code{nodes\_sha256: c2a5844b...}, \code{relationships\_sha256: 2df7caf6...}), running \code{backfill\_coded\_fields.py} against the live 2,079-record staging corpus (\code{2026-12-06T15:16:16Z}, \code{docs/mid1/logs/wp\_s5\_coded\_fields\_backfill\_receipt.json}) matched \textbf{2,079/2,079} records with \textbf{0 missing} and \textbf{0 conflicts}, writing \textbf{8,316 coded FAA fields} (\code{StageOfOperationCode}, \code{HowDiscoveredCode}, \code{NatureOfConditionA}, \code{PrecautionaryProcedureA}). An immediate second \code{--apply} rerun confirmed strict idempotency (\textbf{2,079 unchanged, 0 updated}) with post-run \code{/api/health} green (\code{neo4j}, \code{2,079} records); \code{SESSION\_QUESTIONS\_ENABLED} remains \code{false} pending controlled FYP-II cutover.
+
+\section{Acceptance Testing / Validation}
+Live hosted acceptance testing via \code{verify-production-site.yml} (run \code{47531335111}) verified authenticated login, Executive Home telemetry widgets, Frozen Research charts, investigation session history, closed session replay and printable A4 PDF output, and logout storage cleanup against production staging and Vercel. Moderated human technician UAT and SUS ($\ge 75$, \code{NFR-08}) are formally scheduled for FYP-II.
+
+\section{Edge and Failure Cases}
+Deliberately tested edge and failure paths include: Ollama connection outage and timeout fallback (\code{TC-08}), fabricated LLM citation IDs (\code{TC-09}), cross-organization session access attempts returning HTTP~404 (\code{TC-02}), unauthorized technician mutations returning HTTP~403 (\code{TC-01}), blank rejection rationale returning HTTP~422 (\code{TC-03}), unflagged 2025 held-out CLI invocation failing closed (\code{TC-04}), and unsupported PDF uploads refused without triggering model calls (\code{TC-10}).
+
+\section{Defects and Corrective Actions}
+Table~\ref{tab:bugs} records five major defects and open failure cases diagnosed across Mid-I and FYP-I Final, together with root causes and verified fixes or mitigations.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{L{0.08\textwidth} L{0.10\textwidth} L{0.23\textwidth} L{0.24\textwidth} L{0.24\textwidth}}
+\caption{Diagnosed FYP-I Defects Fixed and Documented Open Failure Cases (BUG-01 to BUG-05)}\label{tab:bugs}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Bug ID} & \tblhdr{Vertical} & \tblhdr{Observed Failure Mode} & \tblhdr{Root Cause} & \tblhdr{Fix / Mitigation \& Status}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Bug ID} & \tblhdr{Vertical} & \tblhdr{Observed Failure Mode} & \tblhdr{Root Cause} & \tblhdr{Fix / Mitigation \& Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+BUG-01 & V1 Retrieval & Own-aircraft future records leaked into tail-based fleet ranking & API passed UUID node ID while exclusion matched tail strings (D1) & Fixed UUID/tail matching in \code{d7982ba}; locked via \code{test\_diagnostic\_retrieval.py} (Resolved)\\
+\rowcolor{HaliteRowTint} BUG-02 & V2 Integrity & Explicit supplemental citations missed; rejected links lingered in Neo4j & Rule~R1 unwired; reject skipped atomic edge removal (D1, D5--D7) & Wired \code{citations.py} Rule~R1 + atomic graph lock in PR~\#58 (Resolved)\\
+BUG-03 & V2 Benchmark & Mid-I conflict detector reported misleading F1 = 0.762 under leakage & \code{SUPPLEMENTAL REPORT FOR} string exposed inside 800-char prompt & Retired F1 0.762; built strict citation-masked M2 split + L2 ECE 4.6\% (Resolved)\\
+\rowcolor{HaliteRowTint} BUG-04 & V3 Runtime / UX & Ollama timeout crashed turns \& Home returned 1,185~KB payload & Unbounded prose inference \& unaggregated snapshot query (WP-S1/S2) & Added \code{allow\_degraded} fallback + 3.3~KB \code{?view=summary} in PR~\#48/\#83 (Resolved)\\
+BUG-05 & V2 / V3 Open & V2 raw auto bound 10.01\% ($>10\%$ at $n=75$); V3 71.97\% top-10 omission & Small auto-accept sample \& symptom-to-part lexical gap & Kept \code{handweighted} default \& abstention gate; targeted FYP-II \code{OPEN-001..003} (Open)\\
+\end{longtable}
+\endgroup
+
+\section{Current Validation Status}
+All automated CI checks, held-out 2025 benchmark validations, live staging Aura coded-field backfill (\code{2,079/8,316}), live staging calibrated re-triage dry-run (\code{446 $\rightarrow$ 84}), and physical Apple~M4 7B runs (\code{60/60}) pass cleanly at \code{main@e02fb26}. Open validation boundaries (\code{OPEN-001} full VM Suite~A and \code{OPEN-003} human spot-checks on AI-audited samples) remain explicitly disclosed and scheduled for FYP-II.

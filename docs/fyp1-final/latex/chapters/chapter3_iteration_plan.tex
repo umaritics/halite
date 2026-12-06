@@ -1,0 +1,60 @@
+\chapter{Proposal Feedback and Iteration Plan}
+
+\section{Proposal Feedback Summary}
+Halite's proposal defense on September~14, 2026 was approved at \textbf{24.83/30} with zero mandatory panel modifications. At the Mid-I supervisory evaluation (October~2026), clarification confirmed zero written panel criticisms were issued (\code{MID-001}). Rather than treating zero criticisms as an excuse for static scope, the team performed rigorous self-audits across all three verticals and formally logged six methodological changes (\code{CHG-001}--\code{CHG-006}) and seven internal engineering remediation actions (\code{INT-001}--\code{INT-007}).
+
+\section{Proposal Action Register}
+All proposal outcomes, Mid-I methodological changes, internal remediation actions, and carry-forward validation items are maintained in the exact eight-column official FAST-NUCES Form~10 register in \textbf{Appendix~A (Table~\ref{tab:form10})}, backed by the synchronized repository file \code{docs/fyp1-final/PANEL\_ACTION\_REGISTER.md}. Notably, \code{OPEN-002} (live staging Aura coded-field backfill and V2 calibrated re-triage dry-run) was executed and closed on December~6, 2026.
+
+\section{Iteration Strategy}
+Following the iterative evolutionary lifecycle prescribed in the FAST-NUCES Handbook~\cite{fast2026handbook}, Halite progressed through four planned increments spanning FYP-I and FYP-II. Each iteration delivers verifiable backend contracts, frontend views, automated regression tests, and empirical benchmark receipts rather than unverified mockups.
+
+\section{Iteration 1 Plan (FYP-I Mid)}
+Iteration~1 (September--October~18, 2026, tag \code{mid1-submission}, commit \code{06bc614}) delivered an end-to-end horizontal maintenance slice: 118-aircraft history over the 2,079-record Neo4j Aura slice, 3D Knowledge Graph, bounded lexical ranker, initial one-shot Copilot, conflict review queue, 200 backend tests, 171 frontend tests, and initial GitHub Actions CI/CD.
+
+\section{Iteration 2 Plan (FYP-I Final)}
+Iteration~2 (October~19--December~6, 2026, frozen staging \code{94c204e} through submission baseline \code{e02fb26}) reorganized the codebase into three vertically owned subsystems (V1/V2/V3) under \code{DEC-20261120}:
+\begin{itemize}
+  \item \textbf{V1 (Umar):} Multi-year FAA temporal split (2023/2024/2025), \textit{B0}--\textit{B6} rankers with Hybrid RRF (\textit{B5}), Evidence Search, Evaluation Lab, 30-case error analysis, and 100-narrative abbreviation audit.
+  \item \textbf{V2 (Shahmeer):} Rule~R1 deterministic links, M2 citation-masked benchmark, L2 calibrated logistic policy (\code{ECE 4.6\%}), \code{INTEGRITY\_POLICY} toggle, Auth/RBAC shell, Intake slice, Fleet Insights slice, and live staging re-triage dry-run.
+  \item \textbf{V3 (Usman):} PostgreSQL durable sessions and RBAC, softmax+\textit{Other} beliefs, Answer/Ask/Abstain gate (0.80/0.50), EIG questions + live \code{WP-S5} staging Aura backfill (8,316 fields), UTF-16 source spans, 150-pair blinded grounding calibration, 600~s staging \code{phi4-mini} reference, Apple~M4 7B comparison (\code{WP-S10}), Home telemetry compression (1,185~KB $\rightarrow$ 3.3~KB), and 9-module $\ge 80\%$ CI coverage gate.
+\end{itemize}
+
+\section{Work Breakdown and Responsibilities}
+Under \code{DEC-20261120} (\code{CHG-001}), each member holds full vertical accountability across database models, backend services, REST routes, frontend pages, automated tests, and empirical experiments:
+\begin{itemize}
+  \item \textbf{Muhammad Umar (23I-0782) --- V1 Retrieval \& Ranking:} \code{backend/retrieval/}, \code{backend/evaluation/}, \code{backend/common/faa\_text.py}, Evidence Search, Evaluation Lab, 3D Graph taxonomy, and staging VM operations.
+  \item \textbf{Shahmeer Atif (23I-0711) --- V2 Record Integrity \& Platform Shell:} \code{backend/integrity/}, Conflict Engine, Auth/RBAC app shell, Review Workbench, Intake, Integrity Dashboard, Fleet Insights, Open Cases, and physical M4 7B runs.
+  \item \textbf{Muhammad Usman Al Haq (23I-0585) --- V3 Investigation Sessions \& CI/CD:} \code{backend/investigation/}, Home Telemetry Dashboard, Conversational Investigations, EIG, Grounding, Printable PDF, backend vertical prep, and CI/CD coverage/production gates.
+\end{itemize}
+
+\section{Progress Against Plan}
+Table~\ref{tab:iterations} tracks planned versus verified milestone progress across Proposal, Mid-I, FYP-I Final, and upcoming FYP-II iterations.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.14\textwidth} L{0.14\textwidth} L{0.28\textwidth} L{0.23\textwidth} L{0.10\textwidth}}
+\caption{Iterative Development Plan and Delivery Schedule (FYP-I to FYP-II)}\label{tab:iterations}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Stage / Iteration} & \tblhdr{Window / Tag} & \tblhdr{Scope \& Core Use Cases} & \tblhdr{Key Artefacts \& Verification} & \tblhdr{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Stage / Iteration} & \tblhdr{Window / Tag} & \tblhdr{Scope \& Core Use Cases} & \tblhdr{Key Artefacts \& Verification} & \tblhdr{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Proposal Defense & Sep 14, 2026 & Problem framing, CCP validation, 13 objectives, 9 modules, POC-lite (24.83/30; 0 panel changes) & Proposal doc, Form~1; voluntary T1--T3 refinements & Completed\\
+\rowcolor{HaliteRowTint} Iteration~1 (FYP-I Mid) & Sep--Oct 18, 2026 (\code{06bc614}) & Horizontal slice: maintenance UI, 118-aircraft history, 3D graph, lexical ranker, Copilot, review queue, CI/CD & 200 backend + 171 frontend tests, \code{verify\_mid1\_runtime.py}, 2,079-record Aura DB & Completed\\
+Iteration~2 (FYP-I Final) & Oct 19--Dec 6, 2026 (\code{94c204e} $\rightarrow$ \code{e02fb26}) & Vertical split (V1/V2/V3): B0--B6 + B5 RRF; Rule~R1 + M2 + L2 ECE 4.6\% + re-triage; Auth/RBAC; Postgres sessions + EIG + \code{WP-S5} backfill + grounding + M4 7B & 1,043 pytest (81.72\% cov) + 359 Vitest, Docker/Playwright E2E, live staging \& Vercel, Form~10/13 & Completed\\
+\rowcolor{HaliteRowTint} Iteration~3 (FYP-II Mid) & FYP-II Wk 1--8 & V1 2,000-query Suite~A + \code{RESOLVED\_BY} edges; V2 top-3 + L/R guard + calibrated cutover; V3 human grounding sign-off + live EIG + Neo4j tenancy + M07 slice & VM Suite~A logs, 60-item V2 human $\kappa$, staging health with calibrated policy \& live EIG & Planned\\
+Iteration~4 (FYP-II Final) & FYP-II Wk 9--15 & M07 Technician Academy pre/post study (RQ5), moderated technician UAT (SUS $\ge 75$), PDF/DOCX intake \& analytics export, Job Fair readiness & Formal SUS report, Academy trial stats, final thesis \& handover & Planned\\
+\end{longtable}
+\endgroup
+
+\section{Delays, Deviations and Recovery Plan}
+Three deliberate, evidence-backed deviations occurred during Iteration~2 and were formally governed via Form~10: (1)~retiring Mid-I's leaky conflict F1 (0.762) and rebuilding a 3-year citation-masked benchmark (\code{CHG-003}); (2)~retiring Groq SaaS API quotas in favor of local Ollama \code{phi4-mini} plus \code{allow\_degraded} deterministic fallback and Apple~M4 7B testing (\code{WP-S10}); and (3)~retaining staging flags \code{INTEGRITY\_POLICY=handweighted}, \code{SESSION\_QUESTIONS\_ENABLED=false}, and \code{SESSION\_GROUNDING\_FILE=""} until controlled FYP-II cutover and human spot-checks (\code{OPEN-003}). Full 2,000-query multi-year Suite~A (\code{OPEN-001}) is cleanly scheduled for FYP-II Weeks~5--8.
