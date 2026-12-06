@@ -387,7 +387,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     )
     obj_rows = [
         ["1", "Structured maintenance knowledge graph", "Met", "2,079 records, 118 aircraft, 300 Parts, 159 Systems, 13 AircraftModels in Neo4j Aura"],
-        ["2", "Record ingestion and normalization", "Met (Slice)", "FAA CSV ingest, coded-field parser, free-text & PDF intake slice with validation"],
+        ["2", "Record ingestion and normalization", "Met (Slice)", "FAA CSV ingest, coded-field parser, free-text &amp; .txt intake slice (PDF dropped after pypdf cleanup)"],
         ["3", "Asset-aware historical retrieval", "Met", "Same-tail chronology (PRECEDED_BY) + same-model fleet graph + D1-fixed exclusion"],
         ["4", "Semantic & hybrid retrieval", "Met", "B2 BM25 + B3 FastEmbed (bge-small-en-v1.5) + B5 RRF beating dense/graph baselines"],
         ["5", "Evidence-aware diagnostic ranking", "Met", "Deterministic B5/B1 ranking + calibrated softmax beliefs with explicit Other bucket"],
@@ -395,7 +395,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["7", "Detect superseded & contradictory findings", "Met", "Rule R1 + citation-masked M2 benchmark + calibrated logistic confidence (4.6% ECE)"],
         ["8", "Human review for uncertain decisions", "Met", "Paginated Review Workbench with rationale-enforced Reject & immutable audit trail"],
         ["9", "Educational diagnostic scenarios (Academy)", "FYP-II", "Consent-gated closed-session cases prepared at data contract boundary"],
-        ["10", "Recurring-fault and fleet analytics", "Partial", "Descriptive Fleet Insights (/app/insights) live; full drilldown & UAT in FYP-II"],
+        ["10", "Recurring-fault and fleet analytics", "Partial", "Descriptive Fleet Insights (/app/integrity/insights) live; full drilldown & UAT in FYP-II"],
         ["11", "Secure multi-user SaaS application", "Met (FYP-I)", "JWT + Argon2 + RBAC + PostgreSQL tenancy & cross-user 403/404 isolation live"],
         ["12", "Evaluation against controlled baselines", "Met", "Leakage-free 2023/2024/2025 protocol implemented & frozen across V1, V2, and V3"],
         ["13", "Automated CI/CD & release verification", "Met", "Ruff, 81.72% pytest cov, 359 Vitest, Docker Compose + Playwright, live CD"],
@@ -414,9 +414,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["M03", "Knowledge Graph", "Umar", "Met", "Neo4j Aura subgraph visualization + Part/System/Model taxonomy overlay"],
         ["M04", "Diagnostics & Investigations", "Usman / Umar", "Met", "Evidence Search (B1&ndash;B5), Eval Lab, Conversational Investigations, EIG, Grounding, PDF"],
         ["M05", "Record Integrity", "Shahmeer", "Met", "Rule R1 links, M2 features, INTEGRITY_POLICY toggle, Review Workbench, Open Cases"],
-        ["M06", "Report Intelligence", "Shahmeer / Usman", "Slice Met", "CSV batch upload, single-record form, coded FAA backfill, free-text & PDF intake"],
+        ["M06", "Report Intelligence", "Shahmeer / Usman", "Slice Met", "CSV batch upload, single-record form, coded FAA backfill, free-text &amp; .txt intake"],
         ["M07", "Technician Academy", "Usman", "FYP-II", "RQ5 prospective training study using consented closed sessions scheduled in FYP-II"],
-        ["M08", "Fleet Analytics", "Shahmeer", "Slice Met", "Descriptive monthly & ATA trends and repeat faults (/app/insights), non-predictive label"],
+        ["M08", "Fleet Analytics", "Shahmeer", "Slice Met", "Descriptive monthly & ATA trends and repeat faults (/app/integrity/insights), non-predictive label"],
         ["M09", "Administration & Ops", "Usman / Umar", "Slice Met", "TeamAccess invites, /api/health runtime honesty contract, /api/ops/logs telemetry"],
     ]
     add_tbl("Scope and Delivery Status of Proposal Modules (M01&ndash;M09)", ["ID", "Module", "Owner(s)", "Status", "Implemented Capability"], mod_rows, [0.08, 0.21, 0.17, 0.12, 0.42])
@@ -509,12 +509,12 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["FR-01", "Authenticate authorized users", "Shahmeer", "Met", "auth.py, auth_service.py; test_auth.py (Argon2 + JWT)"],
         ["FR-02", "Associate users with organizations", "Shahmeer", "Met", "identity.py; organization-scoped queries"],
         ["FR-03", "Enforce role-based permissions", "Shahmeer / Usman", "Met", "Technician/Supervisor/Admin RBAC; 403/404 isolation tests"],
-        ["FR-04", "Prevent cross-tenant access", "Usman / Shahmeer", "Met", "test_investigation_sessions.py cross-org denial"],
-        ["FR-05", "Register &amp; manage maintenance assets", "Shahmeer", "Partial", "Populated via CSV/intake ingest (118 assets); manual asset CRUD FYP-II"],
+        ["FR-04", "Prevent cross-tenant access", "Usman / Shahmeer", "Partial", "PostgreSQL sessions enforce org/user isolation; Neo4j graph tenancy FYP-II"],
+        ["FR-05", "Register &amp; manage maintenance assets", "Shahmeer", "Met", "RegisterAircraft.jsx + POST /api/maintenance/assets (supervisor/admin); edit/delete FYP-II"],
         ["FR-06", "Chronological records per aircraft", "Shahmeer", "Met", "maintenance.py; PRECEDED_BY order; 404 unknown asset"],
         ["FR-07", "Search &amp; sort assets by identifier", "Shahmeer", "Met", "Assets.jsx + Assets.test"],
         ["FR-08", "Display record validity &amp; conflict state", "Shahmeer", "Met", "ServiceRecords.jsx + corrected-by banners &amp; R1 badges"],
-        ["FR-09", "Accept CSV, single-form &amp; text/PDF intake", "Shahmeer", "Partial", "CSV + form + free-text/PDF intake slice; DOCX deferred FYP-II"],
+        ["FR-09", "Accept CSV, single-form &amp; free-text/.txt intake", "Shahmeer", "Partial", "CSV + form + free-text/.txt intake slice; PDF/DOCX deferred FYP-II"],
         ["FR-10", "Extract structured &amp; coded FAA fields", "Shahmeer / Usman", "Partial", "CSV &amp; coded backfill (backfill_coded_fields.py); LLM field check"],
         ["FR-11", "Retain original immutable record text", "Shahmeer", "Met", "Reject/ingest preserve source FAA text verbatim"],
         ["FR-12", "Flag ambiguous or invalid intake fields", "Shahmeer", "Met", "Per-field validation alerts + skip breakdown in intake"],
@@ -537,7 +537,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["FR-29", "Record technician learner steps", "Usman", "Deferred", "FYP-II M07"],
         ["FR-30", "Provide evidence-linked learner feedback", "Usman", "Deferred", "FYP-II M07"],
         ["FR-31", "Store learner completion &amp; mastery log", "Usman", "Deferred", "FYP-II M07"],
-        ["FR-32", "Display descriptive monthly &amp; ATA trends", "Shahmeer", "Partial", "Fleet Insights (/app/insights) slice live; export FYP-II"],
+        ["FR-32", "Display descriptive monthly &amp; ATA trends", "Shahmeer", "Partial", "Fleet Insights (/app/integrity/insights) slice live; export FYP-II"],
         ["FR-33", "Identify repeated faults on same aircraft", "Shahmeer", "Met", "insights.py repeat-fault rollups verified"],
         ["FR-34", "Filter records by asset, component, date", "Shahmeer / Umar", "Met", "ServiceRecords &amp; EvidenceSearch filters live"],
         ["FR-35", "Explicitly label descriptive vs predictive stats", "Shahmeer", "Met", "UI &amp; API disclaimer on Fleet Insights page"],
@@ -548,9 +548,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     nfr_rows = [
         ["NFR-01", "Service availability &amp; health transparency", "Met", "/api/health contract checked by verify-production-site.yml"],
         ["NFR-02", "Retrieval API latency p95 &le; 500 ms", "Met", "Measured latency_mid_heuristic.json: p50=182.68 ms, p95=276.17 ms; home ?view=summary 3.3 KB"],
-        ["NFR-03", "LLM diagnostic latency measured cleanly", "Met", "600s staging reference run 47524371435: 30/30 responses, facts 45.24s, prose 206.16s"],
+        ["NFR-03", "LLM diagnostic latency measured cleanly", "Met", "600s staging reference run 47524371435: 30/30 ok (prose 206.16s); M4 7B 60/60 ok (prose 16.30s–24.92s)"],
         ["NFR-04", "Backend code coverage &ge; 80%", "Met", "CI run 47530756362 enforces &ge;80% across 9 modules; achieved 81.72%"],
-        ["NFR-05", "Zero unauthorized cross-tenant access", "Met", "RBAC + org scoping + 403/404 isolation tests pass on PostgreSQL/SQLite"],
+        ["NFR-05", "Zero unauthorized cross-tenant access", "Met", "RBAC + PostgreSQL session org scoping + 403/404 isolation tests pass (graph tenancy FYP-II)"],
         ["NFR-06", "Safe degradation on external/model faults", "Met", "Bounded retries, 503 stateless guard, explicit allow_degraded fallback"],
         ["NFR-07", "Zero unverified citations presented as fact", "Met", "Graph ID check + grounding_runtime audit marks"],
         ["NFR-08", "Formal SUS / human usability testing", "FYP-II", "Clean UI heuristics implemented; formal technician UAT scheduled FYP-II"],
@@ -625,7 +625,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     )
     cfg_rows = [
         ["RETRIEVAL_MODE", "mid_heuristic (safe parity) / hybrid_rrf / bm25", "Selects active diagnostic ranking channel while preserving graceful BM25 fallback"],
-        ["INTEGRITY_POLICY", "off (staging default) / calibrated", "Enables pre-registered 2024 calibrated auto-accept &amp; dismissal policy in conflict engine"],
+        ["INTEGRITY_POLICY", "handweighted (staging default) / calibrated", "Selects legacy hand-weighted score or pre-registered calibrated logistic routing"],
         ["SESSION_GROUNDING_FILE", "empty (disabled) / experimental path", "Loads sentence-grounding calibration thresholds pending final human sign-off"],
         ["LLM_PROVIDER &amp; DEMO_MODE", "openai_compatible (phi4-mini) / false", "Selects local Ollama runtime or explicit deterministic mock mode for isolated tests"],
     ]
@@ -643,7 +643,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<b>V2 Rule R1 &amp; Calibrated Integrity Engine (<code>backend/integrity/</code>):</b> Incoming reports are first scanned "
         "by <code>citations.py</code> (Rule R1): explicit FAA supplemental references link directly without an LLM call. For "
         "unannounced candidates, M2 masking strips citation headers/status boilerplate before feature extraction and optional "
-        "3.8B classification. An L2-regularized logistic regressor calibrated on 2024 tune outputs posterior link probabilities; "
+        "3.8B classification. An L2-regularized logistic regressor fitted on 2023 and selected (L2 regularization and thresholds) on 2024 outputs posterior link probabilities; "
         "thresholds <code>t_high</code> and <code>t_low</code> (target false-link bound alpha=0.03) route ambiguous pairs cleanly to humans."
     )
     p(
@@ -745,13 +745,34 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "kappa=1.00) classified all 3 flagged auto-links as genuine unannounced corrections (audited share 0/75, bound 3.9%); "
         "raw numbers remain primary pending human spot-checks."
     )
+    v2_head_rows = [
+        ["True corrections auto-linked", "144 (of 157 positives)", "72 (of 157 positives)"],
+        ["Wrong links among auto-accepted", "5 of 149 (3.4%)", "3 of 75 (4.0% raw; 0/75 AI-audited)"],
+        ["Sent to human review", "0 (binary accept/dismiss)", "77 (14.8% review load)"],
+        ["True corrections silently dismissed", "13", "16 (10.2% of positives; exploratory)"],
+    ]
+    add_tbl(
+        "Exploratory Head-to-Head Comparison (2025, n=520 pairs): Best Text Rule vs. Shipped Calibrated Policy",
+        ["Outcome on 2025 Held-Out Pairs", "Best Rule (Top-1 Only)", "Calibrated Policy (alpha=0.03, t_high=0.9584)"],
+        v2_head_rows,
+        [0.42, 0.28, 0.30],
+    )
+    p(
+        "<b>Why the Rule Beats the Shipped Policy &mdash; and Why Both Remain Needed (Exploratory):</b> As shown in Table 12, "
+        "the frozen text rule dominates on raw 2025 counts because 2024 label noise (unlabelled real corrections blocking "
+        "alpha=0.02) forced <code>t_high=0.9584</code> to be conservative. However, a binary text rule cannot output a calibrated "
+        "probability, expose a configurable risk dial (<code>alpha/beta</code>), or compute a finite-sample Clopper-Pearson upper "
+        "bound. Crucially, all 981 announced pairs originate from a single operator (<code>AALA</code>) where 787/981 supplementals "
+        "copy the original narrative verbatim and append the update; collecting multi-operator labels via <code>review_decisions</code> "
+        "is therefore an explicit FYP-II priority."
+    )
 
     add_h2("6.4 V3 Investigation Sessions, EIG & Grounding Results (Muhammad Usman Al Haq)")
     p(
         "The frozen 2025 diagnostic policy test evaluated <b>157</b> correction pairs (140 originals, pre-access manifest hash "
         "verified) at Usman's pre-registered operating point (<code>tau_answer=0.80, g_min=0.50 bits</code>). Enabling calibrated "
         "abstention cut catastrophic Top-3 outcome misses across all cases from <b>74.52% to 1.27%</b> and raised accuracy among "
-        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 12, Figure 9). Across fixed question budgets, "
+        "answered cases from <b>19.75% to 71.43% (5/7)</b> at 4.46% coverage (Table 13, Figure 9). Across fixed question budgets, "
         "EIG outperformed random questioning by <b>+8.92 pp</b> at budget 2 (21.02% vs 12.10%, 95% CI [3.07, 14.67]). Importantly, "
         "113/157 (71.97%) cases lacked the true outcome component in the top-10 candidate list&mdash;identifying upstream retrieval "
         "recall expansion as the key FYP-II priority."
@@ -773,7 +794,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "constructed FAA grounding packet with two independent blinded AI raters and a blinded adjudicator achieved 91.33% agreement "
         "(137/150, Cohen's <b>kappa = 0.8610</b>), fitting experimental thresholds (<code>theta_lo=0.40, theta_hi=1.00</code>) with "
         "<b>88.24% (45/51)</b> disjoint validation accuracy (<code>supported</code> P=100%, R=94.12%). Applying this scorer to 30 real "
-        "<code>phi4-mini</code> completions at 600s deadline (GitHub Actions run <code>47524371435</code>, zero timeouts, Table 13) "
+        "<code>phi4-mini</code> completions at 600s deadline (GitHub Actions run <code>47524371435</code>, zero timeouts, Table 14) "
         "demonstrated that supplying retrieved graph evidence raised valid in-evidence citations from <b>0/47 (0%)</b> in the "
         "no-evidence baseline to <b>64/66 (96.97%)</b>, while still revealing 86.01% advisory/paraphrase weakness and slow CPU "
         "inference (mean 206.16 s evidence prose)&mdash;empirically justifying Halite's degraded deterministic fallback."
@@ -785,6 +806,26 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["Mean / Max Latency (CPU Staging)", "206.16 s mean / 265.37 s max (prose); 45.24 s (facts)", "59.92 s mean / 121.19 s max"],
     ]
     add_tbl("Real Staging phi4-mini 30-Call Grounding & Latency Reference (Run 47524371435)", ["Metric", "Evidence-Grounded Arm", "No-Evidence Baseline"], gnd_rows, [0.34, 0.36, 0.30])
+    p(
+        "<b>Apple M4 7B Interactive Model Comparison (<code>WP-S10</code>, PR #92):</b> Executing Usman's frozen 20-prompt, "
+        "30-call comparison bundle directly on Shahmeer's Apple Silicon M4 (16 GiB RAM, local Ollama 0.31.1, experimental "
+        "lexical thresholds <code>theta_lo=0.40, theta_hi=1.00</code>) yielded <b>60/60</b> valid completions with zero provider "
+        "errors across two 7B candidates (Table 15). Compared against the 206.16 s CPU staging baseline (different hardware), both "
+        "7B models deliver interactive demo latency (16.30 s to 24.92 s prose) with a clear speed-versus-citation trade-off: "
+        "<code>qwen2.5:7b-instruct</code> is 34.6% faster (16.30 s mean prose; 6.65 s no-evidence baseline, 51/51 uncited) with 96.30% (26/27) in-evidence citations, whereas "
+        "<code>mistral:7b-instruct</code> emits nearly twice as many citations (49/52, 94.23%) and lowers strict unsupported+uncited "
+        "sentences from 92.05% to 77.11% (8.80 s no-evidence baseline, 52/52 uncited). Final model selection remains Usman's owner decision."
+    )
+    m4_rows = [
+        ["qwen2.5:7b-instruct (7.6B)", "10/10 (4.75 s)", "10/10 (16.30 s mean / 15.50 s med)", "26/27 (96.30%)", "81/88 (92.05%)"],
+        ["mistral:7b-instruct (7.2B)", "10/10 (5.79 s)", "10/10 (24.92 s mean / 25.09 s med)", "49/52 (94.23%)", "64/83 (77.11%)"],
+    ]
+    add_tbl(
+        "Apple M4 Frozen 20-Prompt Interactive 7B Comparison (Evidence Arm + 10 No-Evidence Checks Each, 60/60 Ok)",
+        ["Installed Model", "Facts Valid (Mean s)", "Prose Valid (Latency)", "In-Evidence Citations", "Unsupported + Uncited"],
+        m4_rows,
+        [0.24, 0.16, 0.24, 0.18, 0.18],
+    )
 
     # -------------------------------------------------------------------------
     # CHAPTER 7: R&D CONTINUATION, FYP-2 PLAN, RISKS & LIMITATIONS
@@ -803,9 +844,9 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<b>V2 Integrity Hardening &amp; Reviewer Kappa (Shahmeer):</b> Enable <code>INTEGRITY_POLICY=calibrated</code> in production "
         "after staging re-triage dry-run; expand candidate classification from top-1 to top-3 (~8% recall recovery); add left/right "
         "location-token guard against sibling findings; conduct a 60-item human supervisor agreement study (Cohen's kappa).",
-        "<b>V3 Grounding Sign-Off, M4 Speed &amp; Academy Study (Usman):</b> Complete human spot-check of grounding labels before "
-        "enabling <code>SESSION_GROUNDING_FILE</code>; run 20-prompt interactive comparison across 7B&ndash;8B quantized models on Apple "
-        "M4 hardware (<code>halite-model-comparison-v1.zip</code>); expand upstream retrieval coverage beyond the 71.97% top-10 "
+        "<b>V3 Grounding Sign-Off, Model Selection &amp; Academy Study (Usman):</b> Complete human spot-check of grounding labels before "
+        "enabling <code>SESSION_GROUNDING_FILE</code>; record final interactive model choice from M4-verified 7B runs "
+        "(<code>qwen2.5:7b-instruct</code> 16.30 s vs. <code>mistral:7b-instruct</code> 24.92 s, Table 15); expand upstream retrieval coverage beyond the 71.97% top-10 "
         "omission rate; launch M07 Technician Academy (RQ5) using consented closed investigations with pre/post learner testing.",
         "<b>Formal Usability Evaluation (NFR-08):</b> Conduct moderated task-completion and System Usability Scale (SUS &ge; 75) "
         "evaluation with domain reviewers across Assets, Review Workbench, and Conversational Investigations.",
@@ -817,7 +858,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         ["Upstream top-10 omission (71.97%)", "V1 / V3", "Decision policy abstains cleanly when true part is missing", "Candidate expansion and causal symptom edges targeted in FYP-II Week 1&ndash;4"],
         ["AI-rater vs. human label boundary", "V2 / V3", "AI rater audits (kappa 0.86&ndash;1.00) cannot prove human truth", "Reported strictly as secondary/experimental pending human review sign-off"],
         ["CPU staging LLM latency (206s prose)", "V3", "3.8B inference on 2 vCPU VM exceeds interactive UX budgets", "Served safely via allow_degraded fallback on staging + M4 GPU/Unified RAM for live demo"],
-        ["Marginal CI upper bound (10.01%)", "V2", "Small auto-accept sample (n=75) crosses 10% alpha boundary", "Retain default off-flag until top-3 expansion and larger held-out validation"],
+        ["Marginal CI upper bound (10.01%)", "V2", "Small auto-accept sample (n=75) crosses 10% alpha boundary", "Retain default handweighted mode until top-3 expansion and larger held-out validation"],
     ]
     add_tbl("Threats to Validity, Technical Risks, and Controls", ["Limitation / Threat", "Vertical", "Impact", "Mitigation / Control"], risk_rows, [0.24, 0.11, 0.30, 0.35])
 
@@ -840,12 +881,13 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "<b>Evidence Search &amp; Evaluation Lab (<code>/app/search</code>, <code>/app/evaluation</code>):</b> Compare Lexical BM25, "
         "Dense, Heuristic, and Hybrid RRF rankings side-by-side; inspect superseded warnings linking to correcting reports; "
         "examine 2024/2025 Evaluation Lab charts and Case Replay.",
-        "<b>Conversational Investigations (<code>/app/investigations</code>, <code>/app/research</code>):</b> Open an aircraft case, "
+        "<b>Conversational Investigations (<code>/app/investigations</code>, <code>/app/investigations/experiments</code>):</b> Open an aircraft case, "
         "discuss symptoms in a clean turn-by-turn thread paired with animated live Relative Support bars, answer EIG clarifying "
         "questions, hover cited sentences to illuminate UTF-16 source spans, export an escaped A4 PDF report on close, or inspect "
-        "frozen experimental results on <code>/app/research</code>.",
-        "<b>Record Integrity, Intake &amp; Fleet Insights (<code>/app/review</code>, <code>/app/integrity</code>, <code>/app/ingest</code>, "
-        "<code>/app/insights</code>):</b> Upload FAA CSV or free-text/PDF records with field checks, accept/reject proposed links "
+        "frozen experimental results on <code>/app/investigations/experiments</code>.",
+        "<b>Record Integrity, Intake &amp; Fleet Insights (<code>/app/integrity/review</code>, <code>/app/review-queue</code>, "
+        "<code>/app/integrity</code>, <code>/app/integrity/cases</code>, <code>/app/maintenance-ingest</code>, "
+        "<code>/app/integrity/insights</code>):</b> Upload FAA CSV or free-text/.txt records with field checks, accept/reject proposed links "
         "(mandatory rationale on rejection), monitor ECE &amp; Open Cases, and inspect descriptive fleet trends.",
     ])
 
@@ -891,6 +933,11 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "[9] S. Es, J. James, L. Espinosa Anke, and S. Schockaert, &ldquo;RAGAs: Automated evaluation of retrieval augmented generation,&rdquo; in <i>EACL System Demonstrations</i>, pp. 150&ndash;158, 2024.",
         "[10] Federal Aviation Administration, &ldquo;Service Difficulty Reporting (SDR) System Data Archive (2023&ndash;2025),&rdquo; U.S. Dept. of Transportation, Public Domain under 17 U.S.C. &sect; 105.",
         "[11] FAST School of Computing, &ldquo;BS Final Year Project Handbook (3rd Edition),&rdquo; National University of Computer and Emerging Sciences (NUCES), Islamabad, August 2026.",
+        "[12] C. J. Clopper and E. S. Pearson, &ldquo;The use of confidence or fiducial limits illustrated in the case of the binomial,&rdquo; <i>Biometrika</i>, vol. 26, no. 4, pp. 404&ndash;413, 1934.",
+        "[13] J. Cohen, &ldquo;A coefficient of agreement for nominal scales,&rdquo; <i>Educational and Psychological Measurement</i>, vol. 20, no. 1, pp. 37&ndash;46, 1960.",
+        "[14] I. P. Fellegi and A. B. Sunter, &ldquo;A theory for record linkage,&rdquo; <i>Journal of the American Statistical Association</i>, vol. 64, no. 328, pp. 1183&ndash;1210, 1969.",
+        "[15] S. Robertson and H. Zaragoza, &ldquo;The probabilistic relevance framework: BM25 and beyond,&rdquo; <i>Foundations and Trends in Information Retrieval</i>, vol. 3, no. 4, pp. 333&ndash;389, 2009.",
+        "[16] G. V. Cormack, C. L. A. Clarke, and S. Buettcher, &ldquo;Reciprocal rank fusion outperforms Condorcet and individual rank learning methods,&rdquo; in <i>Proceedings of SIGIR</i>, pp. 758&ndash;759, 2009.",
     ]
     for r in refs:
         story.append(Paragraph(r, styles["Ref"]))

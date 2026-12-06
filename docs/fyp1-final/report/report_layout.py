@@ -46,19 +46,37 @@ REPORT_TITLE_SHORT = "Halite: AI-Powered Maintenance Diagnostics and Asset Intel
 
 
 def register_handbook_fonts() -> None:
-    """Register Times New Roman, Arial, and Consolas TrueType families from Windows Fonts."""
-    fonts_dir = Path(r"C:\Windows\Fonts")
-    mappings = {
-        "TNR": "times.ttf",
-        "TNR-Bold": "timesbd.ttf",
-        "TNR-Italic": "timesi.ttf",
-        "TNR-BoldItalic": "timesbi.ttf",
-        "Arial": "arial.ttf",
-        "Arial-Bold": "arialbd.ttf",
-        "Arial-Italic": "ariali.ttf",
-        "Arial-BoldItalic": "arialbi.ttf",
-        "Mono": "consola.ttf",
-    }
+    """Register Times New Roman, Arial, and monospace TrueType families (Windows or macOS)."""
+    win_fonts = Path(r"C:\Windows\Fonts")
+    mac_fonts = Path("/System/Library/Fonts/Supplemental")
+    if win_fonts.exists():
+        fonts_dir = win_fonts
+        mappings = {
+            "TNR": "times.ttf",
+            "TNR-Bold": "timesbd.ttf",
+            "TNR-Italic": "timesi.ttf",
+            "TNR-BoldItalic": "timesbi.ttf",
+            "Arial": "arial.ttf",
+            "Arial-Bold": "arialbd.ttf",
+            "Arial-Italic": "ariali.ttf",
+            "Arial-BoldItalic": "arialbi.ttf",
+            "Mono": "consola.ttf",
+        }
+    elif mac_fonts.exists():
+        fonts_dir = mac_fonts
+        mappings = {
+            "TNR": "Times New Roman.ttf",
+            "TNR-Bold": "Times New Roman Bold.ttf",
+            "TNR-Italic": "Times New Roman Italic.ttf",
+            "TNR-BoldItalic": "Times New Roman Bold Italic.ttf",
+            "Arial": "Arial.ttf",
+            "Arial-Bold": "Arial Bold.ttf",
+            "Arial-Italic": "Arial Italic.ttf",
+            "Arial-BoldItalic": "Arial Bold Italic.ttf",
+            "Mono": "Courier New.ttf",
+        }
+    else:
+        raise FileNotFoundError("Required handbook fonts not found in C:\\Windows\\Fonts or /System/Library/Fonts/Supplemental")
     for alias, fname in mappings.items():
         path = fonts_dir / fname
         if not path.exists():

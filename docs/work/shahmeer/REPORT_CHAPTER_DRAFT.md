@@ -44,7 +44,7 @@ A code audit also found ten defects (D1 to D10):
   - an integrity dashboard (reliability and risk-coverage);
   - fleet insights, labelled "descriptive, not a prediction";
   - an open-cases list (reports that promised a supplemental that never came);
-  - free-text and PDF intake with per-field checks.
+  - free-text and .txt intake with per-field checks (PDF upload dropped when pypdf was removed in dependency cleanup).
 
 ## 4. Method: a citation-masked benchmark [5, 6, 7]
 
