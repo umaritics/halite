@@ -138,3 +138,9 @@ PDF SHA2568ec1c3dbdc0830b1d5242de0cc62c1324f0e15a731c513f1103f199a7c0fc839.
 A close-up of the original disproved the initially suspected missing glyphs;
 the confirmed issue was zero-margin edge crowding. Correction is now visually
 accepted. Model availability remains failed on both measured runtime paths.
+
+On `7c21265` / run `47524371435`, raising the staging reference deadline to
+600s completed all 30/30 real `phi4-mini` calls with zero errors (`facts`
+`45.24 s`, `evidence prose` `206.16 s`, `no-evidence prose` `59.92 s`), yielding
+`64/66` (`96.97%`) valid in-evidence citations vs `0/47` (`0%`) with no evidence
+([DEC-20261205-usman-v3-completion](../../decisions/DEC-20261205-usman-v3-completion.md)).

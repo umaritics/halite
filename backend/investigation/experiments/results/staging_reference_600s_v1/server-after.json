@@ -1,0 +1,7 @@
+{
+  "id": "73b89ac7a6079dfc89aca774a581d90dbef146475d28e794fb0f1f8092442f7d",
+  "image": "ollama/ollama:0.9.6",
+  "restarts": 0,
+  "memory_limit": 4294967296,
+  "nano_cpus": 2000000000
+}

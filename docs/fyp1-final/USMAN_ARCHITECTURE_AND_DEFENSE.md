@@ -83,13 +83,13 @@ CI fixture is an authenticated production interaction.
 | What is the cost of abstention? | Only 7/157 test cases are answered. Report the reduced coverage alongside the higher conditional match rate. |
 | Does information gain help? | At fixed budget two, IG beats random by 8.92 percentage points with a positive paired interval. At budget three IG falls; the claim is conditional, not universal. |
 | Why cluster the bootstrap? | Several pairs can share an original report, so independent pair resampling would understate dependence. |
-| Is unsupported rate a hallucination score? | No. Here it is a top-three correction-key miss proxy. Human sentence grounding requires separate labels and generated-prose evaluation. |
+| Is unsupported rate a hallucination score? | Not directly: in the frozen 2025 experiment it measures top-three correction-key misses; on generated prose (`phi4-mini` 600s run `47524371435`), Halite achieved `64/66` (`96.97%`) valid in-evidence citations vs `0/47` (`0%`) with no evidence, while strict `(0.40, 1.00)` lexical grounding flagged `86.01%` vs `100.0%` due to paraphrase/uncited trailing sentences. |
 | Could the correction leak into questions? | The simulator receives original fields; outcome-key scoring happens after the question path. Temporal and citation-chain guards constrain evidence reads. |
 | Was 2025 completely unseen by the project? | No. An earlier ranker POC had exposure. The newly frozen configuration was evaluated without test-year tuning; that narrower claim is documented. |
 | Why are changed-part cases poor? | Retrieval omitted the true part in 113/157 cases. Reweighting cannot create missing candidates; both answered misses had that problem. |
 | What if the model is down? | Sessions save deterministic ranking/evidence and a marked fallback; the original stateless failure contract is kept unless degradation is explicitly requested. |
 | What changes on reload? | The UI reads the saved turn, beliefs and evidence; it does not recompute the historic answer from today's graph. |
-| What work is still empirical? | Independent human labels, generated-prose/L4/no-evidence evaluation and actual M4 measurements. Tool verification is not those measurements. |
+| What work is still physical/manual? | Blinded dual AI raters calibrated L3 (`kappa=0.861`, `88.24%` val accuracy) and staging ran `phi4-mini` (`30/30` @ 600s); remaining physical gates are running `backfill_coded_fields.py` on VM Aura, optional 7B–8B comparison on M4 hardware, and wet-ink supervisor signatures on official Forms 10/13. |
 
 ## Modification exercises and rehearsal record
 

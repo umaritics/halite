@@ -7,6 +7,12 @@ MAX_PROMPT_BYTES = 2048
 MAX_REPLY_TOKENS = 192
 
 
+def _record_superseded(record):
+    if 'is_superseded' in record:
+        return bool(record['is_superseded'])
+    return record.get('status') == 'superseded'
+
+
 def build_reply_prompt(*, message, ranked, delta, evidence, report_mode=False, decision=None):
     """Full ranking/evidence/state remain in the response; only phrasing is compact."""
     instructions = (
@@ -28,10 +34,10 @@ def build_reply_prompt(*, message, ranked, delta, evidence, report_mode=False, d
     if not report_mode:
         for hypothesis in ranked[:3]:
             for rid in hypothesis.get('evidence_record_ids', []):
-                if rid in by_id and rid not in selected and not (by_id[rid].get('is_superseded') or by_id[rid].get('status') == 'superseded'):
+                if rid in by_id and rid not in selected and not _record_superseded(by_id[rid]):
                     selected.append(rid)
                     break
-    candidates = evidence if report_mode else sorted(evidence, key=lambda r: bool(r.get('is_superseded')) or r.get('status') == 'superseded')
+    candidates = evidence if report_mode else sorted(evidence, key=_record_superseded)
     for record in candidates:
         if len(selected) == 3:
             break
@@ -42,7 +48,7 @@ def build_reply_prompt(*, message, ranked, delta, evidence, report_mode=False, d
     columns = ['record_id', 'asset_id', 'date', 'part', 'status', 'historical_only', 'narrative_excerpt']
     rows = [[str(r['record_id']), str(r.get('asset_id') or r.get('asset_key') or ''), str(r.get('occurred_at') or '')[:10],
              str(r.get('part_name') or ''), str(r.get('status') or ''),
-             bool(r.get('is_superseded')) or r.get('status') == 'superseded', '']
+             _record_superseded(r), '']
             for r in supplied]
     payload = {'request_excerpt': str(message)[:240],
                'ranked_parts': [str(item['part_name']) for item in ranked[:3]],

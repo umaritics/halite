@@ -71,6 +71,7 @@ jobs:
         run: >-
           python -m pytest -q --junitxml=test-results.xml
           --cov=api --cov=agents --cov=services --cov=graph --cov=db --cov=investigation
+          --cov=integrity --cov=retrieval --cov=evaluation
           --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80
       - name: Validate frozen research choice without held-out access
         run: python -m investigation.experiments.frozen_policy > frozen-policy-preflight.json

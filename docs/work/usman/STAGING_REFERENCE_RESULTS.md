@@ -59,3 +59,29 @@ attempts also retain after-health and safe model-state evidence.
 Merge/release the verified instrumentation and run the public website check
 before starting the next source-pinned measurement. Do not silently retry only
 the six failed cases or pool the two deadlines into a single comparison.
+
+---
+
+# Completed phi4-mini staging reference at a 600-second deadline (2026-12-05)
+
+Source/deployed revision `7c212659068f1a454ebe5aebe3e1bb196c453406` (`phi4-mini:latest`, digest `78fad5d182a7c330...`, 3.8B Q4_K_M on 2 CPU / 4 GiB staging VM).
+Real hosted run [47524371435](https://github.com/umaritics/halite/actions/runs/47524371435) completed with **status `success` (`30/30` responses, `0` errors)** on 2026-12-05 at 14:11 UTC (`52m 19s`, plus 1 excluded warmup). Replayed and verified (`measurement_accepted: true`, `postflight_in_original_run: true`, unchanged `2,079` records) via `verify_reference_measurement.py` and retained in `backend/investigation/experiments/results/staging_reference_600s_v1/`.
+
+| Task and arm | Attempts / Responses | Valid output share | Mean seconds / attempt | Median seconds / response | Max seconds |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Facts with evidence | 10 / 10 | 100% | 45.24 s | 41.41 s | — |
+| Prose with evidence | 10 / 10 | 100% | 206.16 s | 216.15 s | 265.37 s |
+| Prose without evidence | 10 / 10 | 100% | 59.92 s | 51.11 s | 121.19 s |
+
+## Grounded-vs-No-Evidence Prose Comparison (`score_reference_grounding.py`)
+
+Applying the experimental calibrated lexical thresholds from `grounding_calibration_v1` (`theta_lo = 0.4`, `theta_hi = 1.0`, `lexical_weight = 1`, `whitelist = []`) across all `30` completed `phi4-mini` calls:
+
+| Arm (10 cases each) | Citations (`valid / total`) | In-evidence share | Sentences (`weak / unsupported / uncited`) | Unsupported + uncited rate |
+| --- | ---: | ---: | ---: | ---: |
+| **Halite evidence prose** | `64 / 66` | **96.97%** | `143` (`20` weak, `26` unsupported, `97` uncited; `0` supported) | `123 / 143` (**86.01%**) |
+| **No-evidence baseline prose** | `0 / 0` | `n/a` (`0%`) | `47` (`0` weak, `0` unsupported, `47` uncited) | `47 / 47` (**100.0%**) |
+
+**Interpretation & honesty bounds:**
+1. **Latency confirms hardware separation:** Raising the deadline to 600s eliminated all 180s timeouts (`10/10` evidence-prose replies succeeded between `109.6 s` and `265.4 s`, median `216.15 s`). Because ~3.5 minutes per reply is unsuitable for live panel interaction, staging safely keeps deterministic degraded mode as contingency while interactive 7B–8B models belong on M4-class hardware (`AGENT_GUIDE_USMAN.md` §4.13).
+2. **Evidence anchoring vs strict lexical matching:** Halite's evidence-supplied prompt produces **`96.97%` (`64/66`) valid in-evidence citations** compared to **`0` (`0/47` sentences)** under no-evidence prompting. However, `phi4-mini` paraphrases narratives (scoring `20` cited sentences as `weak` rather than `theta_hi=1.0` `supported`) and omits inline `[ID]` tags on `97` transition/advisory sentences, yielding `86.01%` strict `unsupported + uncited` vs `100.0%` baseline. These grounding scores come from the blinded dual-AI-rater lexical calibration (`kappa = 0.861`), not human reviewers.

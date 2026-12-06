@@ -1,58 +1,60 @@
-# Halite Maintenance Domain — Demo Script & Contingency Plan
+# Halite FYP-1 Final — Live Demo Script & Contingency Plan (F26-131)
 
-This document details the procedures for executing the live demonstration of the Halite Maintenance Conflict Engine and contingencies for failure modes.
+**Updated:** 2026-12-06 (Aligned to live staging, Form 4 Demo Rubric, PR #92 M4 model comparison, and all three verticals)
+**Target Environment:**  
+- **Frontend (Production / Vercel):** Deployed SPA connected to shared staging backend  
+- **Backend API (Staging VM):** `https://dev1.corp.curatech.pk/halite-api`  
+- **Pre-Demo Health Verification:**
+  ```bash
+  curl -s https://dev1.corp.curatech.pk/halite-api/api/health
+  ```
+  Confirm: `"status": "ok"`, `"graph_mode": "neo4j"`, `"llm_mode": "live"`, `"model": "phi4-mini"`, `"auth_enabled": true`, `"auth_db_mode": "postgresql"`, `"maintenance_corpus_loaded": true`, `"maintenance_record_count": 2079`.
 
-## Demo Assets
-The following three assets have genuinely long histories and provide the best demonstration of the timeline and conflict detection UI:
-- **813SK**: 153 records
-- **508AE**: 118 records
-- **860NW**: 113 records
+---
 
-## System Configuration & Parameters
-- **Pinned Model**: `openai/gpt-oss-120b`
-- **Recalibrated Threshold**: `0.50` (selected via max F1 criterion on E1 evaluation)
+## Key Demo Assets (Real FAA Histories in Live Neo4j Aura)
 
-## Automation Coverage
-Of 2,079 records processed, a conflict was detected in **121**. Of those, **117** were resolved without human review and **4** routed to the review queue. The remaining **1,958** records had no candidate conflict and required no decision. Automation coverage is measured over records where a conflict was detected — never over the whole corpus.
+| Tail Number | Record Count | Why Shown in Demo |
+| --- | ---: | --- |
+| **813SK** | 153 | Rich multi-incident hydraulic, structural, and supplemental correction chains |
+| **508AE** | 118 | Secondary comparison asset & evidence-inspection trace |
+| **860NW** | 113 | Fleet history & open-case verification |
 
-## Performance and Contingencies (`429 Too Many Requests`)
+---
 
-The system relies on an external LLM provider whose rate limits may be exhausted during demonstration due to prior evaluation runs.
+## 15-Minute Three-Act Defense Flow (Form 4 Aligned)
 
-1. **Response Caching (Primary Contingency)**:
-   The system implements file-based response caching (`backend/data/cache.json`) keyed by `(new_record_id, prior_record_id, model)`.
-   **Pre-warm Command**: Run the following before the demo to ensure zero API calls are made during the live presentation:
-   ```bash
-   curl -X POST -H "Content-Type: application/json" -d "{\"record_id\":\"SWIA2025122876590\"}" http://localhost:8000/api/maintenance/records
-   ```
-   *Note: With cache warmed, response latency drops from ~8.0s to ~2.0s.*
+### Pre-Flight (30 seconds before panel starts)
+1. Sign in cleanly on the live app (`/login`), landing on the **Home Executive Dashboard** (`/app`).
+2. Highlight three immediate facts on screen: **2,079** FAA records in live **Neo4j**, **PostgreSQL** identity + persistent session storage, and live **`phi4-mini`** runtime status telemetry.
 
-2. **Fast Mode Toggle**:
-   The engine's self-consistency passes can be reduced to 1 by setting `MAINT_SELF_CONSISTENCY_PASSES=1`. 
-   Trade-off: Latency drops from ~8.0s to ~3.2s, with identical confidence output (0.55) on the demo record. This toggle is available for live uncached execution if required.
+### Act 1 — V1: Retrieval, Knowledge Graph & Evaluation (Muhammad Umar, ~4 min)
+1. **Assets & Chronology (`/app/assets`):** Open **`813SK`** (`153` dated reports), show chronological `PRECEDED_BY` ordering and inline correction badges.
+2. **Knowledge Graph (`/app/graph`):** Inspect `813SK`'s single-aircraft subgraph, toggle the **Part / System / Model taxonomy overlay** (`300 Part`, `159 System`, `13 AircraftModel` nodes), and highlight ingest (`ABOUT`, `PRECEDED_BY`) vs computed (`SUPERSEDES`) edge provenance.
+3. **Evidence Search (`/app/search`):** Run a hydraulic symptom query comparing Lexical (`B2` BM25) vs Hybrid RRF (`B5`) rankers, inspect per-hypothesis breakdown chips, and show superseded-record warnings linking to the correcting report.
+4. **Evaluation Lab (`/app/evaluation`):** Show locked 2024 tune (`n=345`) vs 2025 held-out (`n=141`) accuracy with 95% bootstrap CIs (`B5` leading at `20.6%` Top-1 / `40.4%` Top-5; `p95=276.17 ms <= 500 ms` NFR-02) and demonstrate **Case Replay**.
 
-3. **Fallback API Key**:
-   The engine automatically switches to `GROQ_API_KEY_FALLBACK` if a `429 Too Many Requests` is encountered.
+### Act 2 — V2: Authentication, Intake & Record Integrity (Shahmeer Atif, ~4 min)
+1. **Security & RBAC Edge Case:** Show role-aware access (`TeamAccess` / cross-user isolation `403`/`404`).
+2. **Free-Text & `.txt` Intake (`/app/maintenance-ingest`, `/app/maintenance-ingest/extract`):** Submit a sample record check showing per-field validation and duplicate/ambiguity safety (never overwrites original FAA text; PDF upload is intentionally disabled following `pypdf` removal).
+3. **Review Workbench (`/app/integrity/review`, `/app/review-queue`):** Inspect a routed proposal side-by-side (`Rule R1` citation vs candidate prior record). Demonstrate **Reject without rationale** blocked by validation, then show audited **Accept / Reject** creating/removing immutable `SUPERSEDES` / `NOT_SUPERSEDES` links with actor + timestamp provenance.
+4. **Integrity Dashboard & Insights (`/app/integrity`, `/app/integrity/insights`, `/app/integrity/cases`):** Present M2 citation-masked 2025 results (`Rule: 96.6% P / 91.7% R` beating `phi4-mini: 62.9% P / 80.9% R`; Logistic calibration `ECE 4.6%` vs legacy `33.5%`; `85.2%` automated coverage), **Open Cases**, and **Fleet Insights** ("Descriptive statistics, not predictive forecasts").
 
-## Database
-The demonstration must run against the live Neo4j database using `NEO4J_URI=bolt://localhost:7687` in the environment. All demonstration paths rely on native Cypher queries which bypass the in-memory fallback store.
+### Act 3 — V3: Conversational Investigations, EIG, Grounding & Resilience (Muhammad Usman Al Haq, ~4 min)
+1. **Conversational Investigation Studio (`/app/investigations`):** Open or start an investigation on **`813SK`** (`Post-mid demo — taxi hydraulic pressure drop`). Show ChatGPT/Gemini-style conversation thread synchronized with the live **Relative Support** ranking panel (temperature-scaled softmax beliefs + explicit `Other` bucket).
+2. **Clarifying Question (EIG):** Answer an active coded-attribute question from `QuestionCard` (`tau_answer = 0.80`, `g_min = 0.50` bits) and watch the animated belief bars shift dynamically as posterior entropy drops.
+3. **Sentence Grounding & Source-Word Highlighting:** Hover/focus a cited sentence in the explanation to highlight the exact matched UTF-16 word span in the source FAA record (`grounding.py::source_matches`); point out how invalid/unverified citations are strictly flagged (`0/47` uncited in no-evidence baseline vs `64/66 = 96.97%` in-evidence citations on `phi4-mini`).
+4. **Graceful Degradation ("Unplug Test"):** Point out or trigger an explicit degraded fallback (`allow_degraded=True`) — ranking, beliefs, evidence IDs, and deterministic explanation remain intact cleanly marked as fallback prose without hallucination.
+5. **Printable A4 Report & Research Page (`/app/investigations/experiments`):** Export the 1-click escaped A4 PDF report for a closed session and show the frozen 2025 selective-classification results (`71.43%` Top-1 among answered vs `19.75%` abstention-off baseline).
 
-### Database Snapshot & Restore
-To safeguard the pre-defense state, a database snapshot should be taken offline (Neo4j Community Edition requires stopping the DB):
-```bash
-docker compose stop neo4j
-docker run --rm -v neo4j_dev_data:/data -v ${PWD}/backups:/backups neo4j:5.20 neo4j-admin database dump neo4j --to-path=/backups
-docker compose start neo4j
-```
-To restore the demonstration database if required:
-```bash
-docker compose stop neo4j
-docker run --rm -v neo4j_dev_data:/data -v ${PWD}/backups:/backups neo4j:5.20 neo4j-admin database load neo4j --from-path=/backups --overwrite-destination=true
-docker compose start neo4j
-```
+---
 
-## Demo Walkthrough
+## Performance & Contingency Protocols (Honest Operational Guardrails)
 
-**Step 10 — The query interface.** A senior technician has a symptom on 813SK. Instead of working the standard protocol in order, they ask the system. It answers from that airframe's 153 records plus fleet-wide matches, returns a ranked inspection order with the evidence behind each rank, and surfaces a rare prior occurrence from months earlier. Every line cites a real record. *The ranking comes from the graph; the language model only phrases it.*
-
-*(Note: Diagnostic queries evaluate under 3 seconds using the internal cache keyed on `(asset_id, symptom, model)`. No explicit pre-warming is required for the live demo.)*
+1. **CPU Staging `phi4-mini` Latency (~45 s facts / ~206 s evidence prose on 2 vCPU / 4 GiB VM) vs. Apple M4 Interactive Inference:**
+   - **Primary Live Interactive Mode (MacBook Air M4):** Verified in `backend/investigation/experiments/results/m4_comparison_v1/` (60/60 attempts, 0 provider errors across 20 prompts + 10 no-evidence pairs): `qwen2.5:7b-instruct` runs in `16.30 s` mean prose (`4.75 s` facts, `96.30%` valid in-evidence citations) and `mistral:7b-instruct` runs in `24.92 s` mean prose (`5.79 s` facts, `94.23%` citations, `77.11%` unsupported+uncited rate). Pre-verify local Ollama responsiveness (`http://127.0.0.1:11434`) and set `INTEGRITY_POLICY=calibrated` when demonstrating calibrated integrity decisions locally on the M4.
+   - **Shared Staging Contingency:** Keep the existing pre-computed **2-turn saved investigation on `813SK`** ready so panel Q&A on belief trajectories, EIG shifts, source-word spans, and PDF export executes instantaneously (`< 300 ms`), while fresh turns cleanly fall back to deterministic degraded prose (`allow_degraded=True`) if the CPU staging timeout budget is exceeded.
+2. **Staging Database & Rate-Limit Protection:**
+   - Never run `DELETE /api/graph/reset` or destructive bulk scripts during demo week; all 2,079 FAA records are live in Neo4j Aura (`maintenance_corpus_loaded: true`) and read-only checks (`Assets`, `Graph`, `Search`, `Eval`, `Research`) require zero LLM calls.
+3. **Live Logs Without SSH (if debugging during rehearsal):**
+   - Query `GET /api/ops/logs` with `X-Ops-Token` or run the GitHub Actions workflow **Fetch staging backend logs**.
