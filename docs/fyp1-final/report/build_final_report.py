@@ -202,7 +202,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         "which can be considered as plagiarism. All referenced parts have been used to argue the idea and have been cited "
         "properly. We will be responsible and liable for any consequence if violation of this declaration is determined."
     )
-    p("<b>Date:</b> December 5, 2026")
+    p("<b>Date:</b> December 6, 2026")
     story.append(Spacer(1, 8))
 
     decl_rows = [
@@ -830,7 +830,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
     # -------------------------------------------------------------------------
     # CHAPTER 7: R&D CONTINUATION, FYP-2 PLAN, RISKS & LIMITATIONS
     # -------------------------------------------------------------------------
-    add_chapter("Chapter 7: R&D Continuation, FYP-II Plan, and Limitations", mode="body")
+    add_chapter("Chapter 7: R&amp;D Continuation, FYP-II Plan, and Limitations", mode="body")
 
     add_h2("7.1 Structured FYP-II Engineering & Evaluation Plan")
     p(
@@ -974,7 +974,7 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         [0.11, 0.105, 0.215, 0.115, 0.085, 0.080, 0.175, 0.115],
     )
     f10_sig_rows = [[
-        Paragraph("<b>Supervisor Sign-Off (Form 10):</b><br/>Syed Muhammad Saad Salman<br/>Date: December 5, 2026", styles["Cell"]),
+        Paragraph("<b>Supervisor Sign-Off (Form 10):</b><br/>Syed Muhammad Saad Salman<br/>Date: December 6, 2026", styles["Cell"]),
         [Image(str(ASSETS / "supervisor_signature.png"), width=125, height=58),
          Paragraph("________________________________<br/><i>Faculty Supervisor Signature</i>", styles["Cell"])]
     ]]
@@ -1032,19 +1032,19 @@ def make_story(index_store: dict[str, list], styles: dict[str, ParagraphStyle]) 
         [Paragraph("<b>Member 1:</b> Shahmeer Atif (23I-0711)", styles["Cell"]),
          [scaled_image(ASSETS / "sig_shahmeer.png", max_w=105, max_h=38),
           Paragraph("___________________________", styles["Cell"])],
-         Paragraph("Date: Dec 5, 2026", styles["Cell"])],
+         Paragraph("Date: Dec 6, 2026", styles["Cell"])],
         [Paragraph("<b>Member 2:</b> Muhammad Umar (23I-0782)", styles["Cell"]),
          [scaled_image(ASSETS / "sig_umar.png", max_w=105, max_h=38),
           Paragraph("___________________________", styles["Cell"])],
-         Paragraph("Date: Dec 5, 2026", styles["Cell"])],
+         Paragraph("Date: Dec 6, 2026", styles["Cell"])],
         [Paragraph("<b>Member 3:</b> Muhammad Usman Al Haq (23I-0585)", styles["Cell"]),
          [scaled_image(ASSETS / "sig_usman.png", max_w=105, max_h=38),
           Paragraph("___________________________", styles["Cell"])],
-         Paragraph("Date: Dec 5, 2026", styles["Cell"])],
+         Paragraph("Date: Dec 6, 2026", styles["Cell"])],
         [Paragraph("<b>Supervisor AI Log Countersignature (p. 65):</b><br/>Syed Muhammad Saad Salman", styles["Cell"]),
          [scaled_image(ASSETS / "supervisor_signature.png", max_w=115, max_h=48),
           Paragraph("___________________________", styles["Cell"])],
-         Paragraph("Date: Dec 5, 2026", styles["Cell"])],
+         Paragraph("Date: Dec 6, 2026", styles["Cell"])],
     ]
     f13_sig = Table(f13_sig_rows, colWidths=[CONTENT_W * 0.42, CONTENT_W * 0.38, CONTENT_W * 0.20])
     f13_sig.setStyle(TableStyle([
