@@ -63,9 +63,9 @@ export default function MaintenanceIngest() {
 
       <div className="mx-auto max-w-4xl space-y-8 p-6">
         <p className="font-sans text-sm text-secondary">
-          Have a pasted report or a PDF instead?{' '}
+          Have a pasted report or a .txt file instead?{' '}
           <Link to="/app/maintenance-ingest/extract" className="text-accent hover:underline">
-            Extract the fields from text or PDF
+            Extract the fields from free text
           </Link>
         </p>
         {/* Panel 1: CSV upload */}

@@ -1,6 +1,6 @@
 # Halite FYP-1 Final — Live Demo Script & Contingency Plan (F26-131)
 
-**Updated:** 2026-12-05 (Aligned to live staging commit `94c204e`, Form 4 Demo Rubric, and all three verticals)  
+**Updated:** 2026-12-06 (Aligned to live staging, Form 4 Demo Rubric, PR #92 M4 model comparison, and all three verticals)
 **Target Environment:**  
 - **Frontend (Production / Vercel):** Deployed SPA connected to shared staging backend  
 - **Backend API (Staging VM):** `https://dev1.corp.curatech.pk/halite-api`  
@@ -36,23 +36,23 @@
 
 ### Act 2 — V2: Authentication, Intake & Record Integrity (Shahmeer Atif, ~4 min)
 1. **Security & RBAC Edge Case:** Show role-aware access (`TeamAccess` / cross-user isolation `403`/`404`).
-2. **Free-Text & PDF Intake (`/app/ingest`):** Submit a sample record check showing per-field validation and duplicate/ambiguity safety (never overwrites original FAA text).
-3. **Review Workbench (`/app/review`):** Inspect a routed proposal side-by-side (`Rule R1` citation vs candidate prior record). Demonstrate **Reject without rationale** blocked by validation, then show audited **Accept / Reject** creating/removing immutable `SUPERSEDES` / `NOT_SUPERSEDES` links with actor + timestamp provenance.
-4. **Integrity Dashboard & Insights (`/app/integrity`, `/app/insights`):** Present M2 citation-masked 2025 results (`Rule: 96.6% P / 91.7% R` beating `phi4-mini: 62.9% P / 80.9% R`; Logistic calibration `ECE 4.6%` vs legacy `33.5%`; `85.2%` automated coverage), **Open Cases**, and **Fleet Insights** ("Descriptive statistics, not predictive forecasts").
+2. **Free-Text & `.txt` Intake (`/app/maintenance-ingest`, `/app/maintenance-ingest/extract`):** Submit a sample record check showing per-field validation and duplicate/ambiguity safety (never overwrites original FAA text; PDF upload is intentionally disabled following `pypdf` removal).
+3. **Review Workbench (`/app/integrity/review`, `/app/review-queue`):** Inspect a routed proposal side-by-side (`Rule R1` citation vs candidate prior record). Demonstrate **Reject without rationale** blocked by validation, then show audited **Accept / Reject** creating/removing immutable `SUPERSEDES` / `NOT_SUPERSEDES` links with actor + timestamp provenance.
+4. **Integrity Dashboard & Insights (`/app/integrity`, `/app/integrity/insights`, `/app/integrity/cases`):** Present M2 citation-masked 2025 results (`Rule: 96.6% P / 91.7% R` beating `phi4-mini: 62.9% P / 80.9% R`; Logistic calibration `ECE 4.6%` vs legacy `33.5%`; `85.2%` automated coverage), **Open Cases**, and **Fleet Insights** ("Descriptive statistics, not predictive forecasts").
 
 ### Act 3 — V3: Conversational Investigations, EIG, Grounding & Resilience (Muhammad Usman Al Haq, ~4 min)
 1. **Conversational Investigation Studio (`/app/investigations`):** Open or start an investigation on **`813SK`** (`Post-mid demo — taxi hydraulic pressure drop`). Show ChatGPT/Gemini-style conversation thread synchronized with the live **Relative Support** ranking panel (temperature-scaled softmax beliefs + explicit `Other` bucket).
 2. **Clarifying Question (EIG):** Answer an active coded-attribute question from `QuestionCard` (`tau_answer = 0.80`, `g_min = 0.50` bits) and watch the animated belief bars shift dynamically as posterior entropy drops.
 3. **Sentence Grounding & Source-Word Highlighting:** Hover/focus a cited sentence in the explanation to highlight the exact matched UTF-16 word span in the source FAA record (`grounding.py::source_matches`); point out how invalid/unverified citations are strictly flagged (`0/47` uncited in no-evidence baseline vs `64/66 = 96.97%` in-evidence citations on `phi4-mini`).
 4. **Graceful Degradation ("Unplug Test"):** Point out or trigger an explicit degraded fallback (`allow_degraded=True`) — ranking, beliefs, evidence IDs, and deterministic explanation remain intact cleanly marked as fallback prose without hallucination.
-5. **Printable A4 Report & Research Page (`/app/research`):** Export the 1-click escaped A4 PDF report for a closed session and show the frozen 2025 selective-classification results (`71.43%` Top-1 among answered vs `19.75%` abstention-off baseline).
+5. **Printable A4 Report & Research Page (`/app/investigations/experiments`):** Export the 1-click escaped A4 PDF report for a closed session and show the frozen 2025 selective-classification results (`71.43%` Top-1 among answered vs `19.75%` abstention-off baseline).
 
 ---
 
 ## Performance & Contingency Protocols (Honest Operational Guardrails)
 
-1. **CPU Staging `phi4-mini` Latency (~45 s facts / ~206 s evidence prose on 2 vCPU / 4 GiB VM):**
-   - **Primary Live Interactive Mode:** If presenting on **MacBook Air M4** (local Ollama with 7B–8B or `phi4-mini`), pre-verify local Ollama responsiveness before entering the defense room.
+1. **CPU Staging `phi4-mini` Latency (~45 s facts / ~206 s evidence prose on 2 vCPU / 4 GiB VM) vs. Apple M4 Interactive Inference:**
+   - **Primary Live Interactive Mode (MacBook Air M4):** Verified in `backend/investigation/experiments/results/m4_comparison_v1/` (60/60 attempts, 0 provider errors across 20 prompts + 10 no-evidence pairs): `qwen2.5:7b-instruct` runs in `16.30 s` mean prose (`4.75 s` facts, `96.30%` valid in-evidence citations) and `mistral:7b-instruct` runs in `24.92 s` mean prose (`5.79 s` facts, `94.23%` citations, `77.11%` unsupported+uncited rate). Pre-verify local Ollama responsiveness (`http://127.0.0.1:11434`) and set `INTEGRITY_POLICY=calibrated` when demonstrating calibrated integrity decisions locally on the M4.
    - **Shared Staging Contingency:** Keep the existing pre-computed **2-turn saved investigation on `813SK`** ready so panel Q&A on belief trajectories, EIG shifts, source-word spans, and PDF export executes instantaneously (`< 300 ms`), while fresh turns cleanly fall back to deterministic degraded prose (`allow_degraded=True`) if the CPU staging timeout budget is exceeded.
 2. **Staging Database & Rate-Limit Protection:**
    - Never run `DELETE /api/graph/reset` or destructive bulk scripts during demo week; all 2,079 FAA records are live in Neo4j Aura (`maintenance_corpus_loaded: true`) and read-only checks (`Assets`, `Graph`, `Search`, `Eval`, `Research`) require zero LLM calls.
