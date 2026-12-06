@@ -1,0 +1,121 @@
+\chapter{Software Requirements}
+
+\section{User Interactions / Use Cases}
+Proposal use cases \code{UC-01} (Authentication), \code{UC-02} (Team and Asset governance), and descriptive slices of \code{UC-11} (Fleet Insights) and \code{UC-12} (Workspace Administration), which were deferred at Mid-I, have been fully integrated into Halite FYP-I Final alongside hardened multi-turn investigations (\code{UC-05/06}), server-audited conflict reviews (\code{UC-08}), and A4 printable case reports. Only \code{UC-10} (Interactive Learner Training Academy) remains deferred to FYP-II.
+
+\section{Use Case Diagram}
+Figure~\ref{fig:usecase} maps Halite's twelve system use cases (\code{UC-01}--\code{UC-12}) across Technicians, Supervisors/QA Reviewers, Fleet Administrators, and Evaluators.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=3.1in, keepaspectratio]{fig_use_case_diagram.png}
+  \caption{Halite System Use-Case Boundary and Role-Based Governance (UC-01 to UC-12).}
+  \label{fig:usecase}
+\end{figure}
+
+\section{Detailed Use Cases}
+Core implemented workflows executed live on staging and verified via automated integration and browser E2E suites include:
+\begin{itemize}
+  \item \textbf{UC-01 / UC-02 (Auth, RBAC \& Asset Governance):} Users sign in via Argon2-verified credentials and receive scoped JWT tokens; Admins invite users with strict role assignment (\code{Technician}, \code{Supervisor}, \code{Admin}) and immediate token-family revocation on logout/deactivation.
+  \item \textbf{UC-05 / UC-06 (Hybrid Evidence Search \& Multi-Turn Investigations):} Technicians submit an aircraft tail and natural-language symptom; Halite runs knowledge-time-safe retrieval, computes calibrated component beliefs with an explicit \textit{other} mass, asks up to three Shannon EIG questions when uncertain, verifies every LLM citation against retrieved Neo4j IDs, highlights UTF-16 source spans, and exports an escaped A4 PDF report on close.
+  \item \textbf{UC-08 (Risk-Bounded Conflict Review):} Incoming records run Rule~R1 citation parsing followed by calibrated integrity scoring; ambiguous pairs route to Supervisors on the Review Workbench, where Reject actions require non-empty rationale (HTTP~422 guard) and lock immutable \code{SUPERSEDES}/\code{NOT\_SUPERSEDES} edges alongside PostgreSQL \code{audit\_events}.
+\end{itemize}
+
+\section{Functional Requirements}
+Table~\ref{tab:fr} presents all 35 proposal functional requirements (\code{FR-01}--\code{FR-35}) organized across Halite's modules with updated FYP-I Final verification status, owning vertical, and automated acceptance criteria. Compared to Mid-I (16~Met, 8~Partial, 11~Deferred), FYP-I Final achieves \textbf{27~Met, 4~Partial, and 4~Deferred} (all four deferred items belong strictly to M07 Technician Academy).
+
+\subsection{Module-Wise Functional Requirements (M01--M09)}
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.08\textwidth} L{0.23\textwidth} L{0.12\textwidth} L{0.09\textwidth} L{0.37\textwidth}}
+\caption{Functional Requirements Traceability Matrix (FR-01 to FR-35)}\label{tab:fr}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Requirement} & \tblhdr{Owner} & \tblhdr{Status} & \tblhdr{Acceptance Criteria \& Verified Implementation}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Requirement} & \tblhdr{Owner} & \tblhdr{Status} & \tblhdr{Acceptance Criteria \& Verified Implementation}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FR-01 & Authenticate authorized users & Shahmeer & Met & JWT issued at \code{/login}, Argon2 verified, logout revokes token (\code{test\_auth\_rbac.py})\\
+\rowcolor{HaliteRowTint} FR-02 & Associate users with organizations & Shahmeer & Met & User records bound to \code{org\_id}; cross-org queries blocked (\code{test\_auth\_rbac.py})\\
+FR-03 & Enforce role-based permissions & Shahmeer / Usman & Met & Technician blocked (HTTP~403) from admin \& review mutations (\code{test\_auth\_rbac.py})\\
+\rowcolor{HaliteRowTint} FR-04 & Prevent cross-tenant access & Usman / Shahmeer & Partial & Postgres sessions return 404 cross-org (\code{test\_investigation\_sessions.py}); Neo4j tenancy FYP-II\\
+FR-05 & Register \& manage maintenance assets & Shahmeer & Met & \code{RegisterAircraft.jsx} + \code{POST /api/maintenance/assets} creates Asset; edit/delete FYP-II\\
+\rowcolor{HaliteRowTint} FR-06 & Chronological records per aircraft & Shahmeer & Met & \code{PRECEDED\_BY} order returned per tail; unknown tail returns 404 (\code{maintenance.py})\\
+FR-07 & Search \& sort assets by identifier & Shahmeer & Met & Filter/sort by tail \& make renders deterministically (\code{Assets.jsx})\\
+\rowcolor{HaliteRowTint} FR-08 & Display record validity \& conflict state & Shahmeer & Met & \code{ServiceRecords.jsx} renders superseded banners \& R1 link badges\\
+FR-09 & Accept CSV, single-form \& \code{.txt} intake & Shahmeer & Partial & CSV/form/\code{.txt} accepted; PDF returns explicit refusal without model call (\code{test\_integrity\_intake.py})\\
+\rowcolor{HaliteRowTint} FR-10 & Extract structured \& coded FAA fields & Shahmeer / Usman & Partial & CSV \& live Aura coded backfill verified (2,079/2,079, 8,316 fields, 0 conflicts); LLM extraction experimental\\
+FR-11 & Retain original immutable record text & Shahmeer & Met & Ingest \& reject preserve verbatim source text (\code{test\_integrity\_review.py})\\
+\rowcolor{HaliteRowTint} FR-12 & Flag ambiguous or invalid intake fields & Shahmeer & Met & Invalid tail/date triggers per-field alerts + skipped breakdown (\code{test\_integrity\_intake.py})\\
+FR-13 & Create temporal \& taxonomy graph edges & Umar & Met & \code{ABOUT}, \code{PRECEDED\_BY}, \code{INVOLVES}, \code{CONCERNS}, \code{OF\_MODEL} edges materialized in Neo4j\\
+\rowcolor{HaliteRowTint} FR-14 & Traverse historical \& model subgraph & Umar & Met & \code{Graph.jsx} toggles Part/System/Model overlays deterministically\\
+FR-15 & Expose edge provenance in graph & Umar & Met & Ingest vs.\ computed \code{SUPERSEDES} legend \& visual styles exposed\\
+\rowcolor{HaliteRowTint} FR-16 & Accept natural-language symptom input & Usman & Met & 1..4000 chars accepted; blank or $>4000$ chars returns HTTP~422 (\code{test\_api\_copilot.py})\\
+FR-17 & Hybrid lexical + dense evidence retrieval & Umar & Met & B2 BM25 + B3 FastEmbed + B5 RRF live in \code{EvidenceSearchPage} (\code{test\_retrieval\_service.py})\\
+\rowcolor{HaliteRowTint} FR-18 & Deterministic ranking \& calibrated beliefs & Umar / Usman & Met & Deterministic B5/B1 ranks + softmax temperature + explicit \textit{Other} bucket\\
+FR-19 & Display clickable supporting record refs & Usman & Met & Clickable IDs + UTF-16 word spans highlight source text (\code{test\_grounding\_source\_spans.py})\\
+\rowcolor{HaliteRowTint} FR-20 & Ask EIG clarifying questions on ambiguity & Usman & Met & \code{live\_questions.py} respects 3-question cap \& $g_{\min}=0.50$~bits (\code{test\_live\_questions.py})\\
+FR-21 & Verify citations \& sentence grounding & Usman & Met & Graph ID check strips invented refs (\code{test\_citation\_validation.py}) + runtime flags\\
+\rowcolor{HaliteRowTint} FR-22 & Persist durable investigation sessions & Usman & Met & Turns/snapshots replay across clients \& escape printable A4 PDF (\code{test\_investigation\_sessions.py})\\
+FR-23 & Compare new records with earlier candidates & Shahmeer & Met & Same-tail prior filter enforces \code{submitted\_ts} ordering (\code{test\_integrity\_candidates.py})\\
+\rowcolor{HaliteRowTint} FR-24 & Classify conflict \& extract R1 citations & Shahmeer & Met & Rule~R1 links explicit supplementals cleanly; M2 masks text (\code{test\_integrity\_citations.py})\\
+FR-25 & Route uncertain pairs with calibrated policy & Shahmeer & Met & \code{INTEGRITY\_POLICY} switches handweighted vs.\ $t_{\text{high}}/t_{\text{low}}$ routing (\code{test\_integrity\_policy.py})\\
+\rowcolor{HaliteRowTint} FR-26 & Record supervisor decisions with rationale & Shahmeer & Met & Reject without note returns HTTP~422; state locks post-decision (\code{test\_api\_maintenance.py})\\
+FR-27 & Full actor \& timestamp audit trail & Shahmeer & Met & Each decision writes \code{review\_decisions} + \code{audit\_events} row (\code{test\_integrity\_review.py})\\
+\rowcolor{HaliteRowTint} FR-28 & Start a structured learner training case & Usman & Deferred & FYP-II M07 acceptance: learner launches consented closed-case simulation\\
+FR-29 & Record technician learner steps & Usman & Deferred & FYP-II M07\\
+\rowcolor{HaliteRowTint} FR-30 & Provide evidence-linked learner feedback & Usman & Deferred & FYP-II M07\\
+FR-31 & Store learner completion \& mastery log & Usman & Deferred & FYP-II M07\\
+\rowcolor{HaliteRowTint} FR-32 & Display descriptive monthly \& ATA trends & Shahmeer & Partial & Fleet Insights (\code{/app/integrity/insights}) slice live (\code{test\_integrity\_insights.py}); export FYP-II\\
+FR-33 & Identify repeated faults on same aircraft & Shahmeer & Met & \code{insights.py} repeat-fault rollups verified per asset tail\\
+\rowcolor{HaliteRowTint} FR-34 & Filter records by asset, component, date & Shahmeer / Umar & Met & \code{ServiceRecords} \& \code{EvidenceSearch} filter queries verified across params\\
+\rowcolor{HaliteRowTint} FR-35 & Explicitly label descriptive vs.\ predictive stats & Shahmeer & Met & UI \& API disclaimer shown alongside all Fleet Insights metrics\\
+\end{longtable}
+\endgroup
+
+\section{Non-Functional Requirements}
+Table~\ref{tab:nfr} maps Halite's ten non-functional requirements across reliability (\code{NFR-01}, \code{NFR-04}, \code{NFR-06}, \code{NFR-09}), usability (\code{NFR-08}), performance (\code{NFR-02}, \code{NFR-03}), and security/integrity (\code{NFR-05}, \code{NFR-07}, \code{NFR-10}). Notably, \code{NFR-05} aligns with \code{FR-04} as \code{Partial} because PostgreSQL tenant isolation is verified while Neo4j multi-tenant graph partitioning is scheduled for FYP-II.
+
+\subsection{Reliability, Usability, Performance, and Security Matrix}
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.09\textwidth} L{0.24\textwidth} L{0.09\textwidth} L{0.49\textwidth}}
+\caption{Non-Functional Requirements Traceability Matrix (NFR-01 to NFR-10)}\label{tab:nfr}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Requirement} & \tblhdr{Status} & \tblhdr{Acceptance Criteria \& Verification Evidence}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{ID} & \tblhdr{Requirement} & \tblhdr{Status} & \tblhdr{Acceptance Criteria \& Verification Evidence}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+NFR-01 & Service availability \& health transparency & Met & \code{/api/health} returns graph/LLM/DB mode \& SHA; checked by \code{verify-production-site.yml}\\
+\rowcolor{HaliteRowTint} NFR-02 & Retrieval API latency $p_{95} \le 500$~ms & Met & Target $p_{95} \le 500$~ms met on 141 test queries ($p_{50}=182.68$~ms, $p_{95}=276.17$~ms); summary 3.3~KB\\
+NFR-03 & LLM diagnostic latency measured cleanly & Met & Staging 600~s ref \code{47524371435}: 30/30 ok (206.16~s prose); Apple~M4 7B: 60/60 ok (16.30--24.92~s)\\
+\rowcolor{HaliteRowTint} NFR-04 & Backend code coverage $\ge 80\%$ & Met & CI enforces \code{--cov-fail-under=80} across 9 modules; achieved 81.72\% (1,043 pytest passed)\\
+NFR-05 & Zero unauthorized cross-tenant access & Partial & Postgres session org scoping + 403/404 isolation pass (\code{test\_investigation\_sessions.py}); Neo4j tenancy FYP-II\\
+\rowcolor{HaliteRowTint} NFR-06 & Safe degradation on external/model faults & Met & Bounded retries, stateless 503 guard, and \code{allow\_degraded} ranking preserved (\code{test\_investigation\_degraded.py})\\
+NFR-07 & Zero unverified graph IDs cited as fact & Met & \code{citation\_validation.py} strips invented IDs + runtime grounding banner (paraphrase calibration FYP-II)\\
+\rowcolor{HaliteRowTint} NFR-08 & Formal SUS / human usability testing & FYP-II & Acceptance target SUS $\ge 75$ with domain technicians scheduled in FYP-II\\
+NFR-09 & Reproducible setup \& CI verification & Met & Docker Compose real Neo4j/Postgres smoke + Playwright Chromium E2E pass in CI\\
+\rowcolor{HaliteRowTint} NFR-10 & Actor \& timestamp traceability on reviews & Met & PostgreSQL \code{audit\_events} + \code{reviewed\_by} persisted per accept/reject action\\
+\end{longtable}
+\endgroup
+
+\section{Acceptance Criteria}
+Every committed requirement carries an executable acceptance check verified on GitHub Actions CI before merge: backend contract and invariant suites (\code{1,043} Pytest tests, $\ge 80\%$ coverage), frontend Vitest specifications (\code{359} tests), live Docker Compose real Neo4j/PostgreSQL integration checks, and hosted Playwright end-to-end verification (\code{verify-production-site.yml}).
+
+\section{Requirements Traceability}
+Tables~\ref{tab:fr} and~\ref{tab:nfr} trace each requirement directly from proposal ID to vertical owner, module code path, and executable test file, establishing end-to-end traceability into the system design (Chapter~5) and test/benchmark verification (Chapter~7).

@@ -1,0 +1,86 @@
+\chapter{Research and Existing Solutions}
+
+\section{Research Method / Approach}
+Halite follows an evidence-driven engineering research methodology spanning three complete FAA SDR annual exports (2023, 2024, 2025) totaling approximately 196,000 raw filings and 981 extracted correction pairs where a supplemental report explicitly begins with \code{SUPPLEMENTAL REPORT FOR <record\_id>}~\cite{faa2025sdr}. Every subsystem follows strict submission-time temporal isolation: parameters are fitted on 2023, hyperparameters and operating thresholds are selected on 2024, and untouched 2025 pairs serve as a hash-locked held-out test set. The live interactive staging and demo Neo4j Aura store serves the curated \textbf{2,079-record / 118-aircraft} operational slice built by \code{fetch\_sdr\_data.py}.
+
+Auditing all 981 correction pairs uncovered two domain properties that drove \code{CHG-002} and \code{CHG-005} (Appendix~A): (1)~original and correcting reports share \code{DifficultyDate} and separate temporally only via \code{SubmissionDate}; and (2)~approximately 65.2\% of correction pairs shift component classification (named-to-named changes vs.\ blank-to-named completions).
+
+\section{Existing Solutions / Products}
+Halite bridges three active lines of applied computing research rooted in classical case-based diagnostic reasoning~\cite{aamodt1994cbr} and formal probabilistic record linkage~\cite{fellegi1969linkage}, while addressing failure modes observed in deployed aviation maintenance systems:
+\begin{itemize}
+  \item \textbf{Traditional CMMS Platforms:} Enterprise maintenance databases rely on exact JASC/ATA code matching and chronological log tables, preserving audit trails without modeling causal supersession between contradictory repairs.
+  \item \textbf{Graph-Constrained \& Hybrid RAG~\cite{lewis2020rag,asai2023selfrag,edge2024graphrag}:} Standard dense RAG~\cite{lewis2020rag} retrieves semantically similar passages while critique-based~\cite{asai2023selfrag} and graph-structured~\cite{edge2024graphrag} extensions overlook maintenance temporal invalidation. Halite constrains candidate pools via tail/model structure and fuses lexical BM25~\cite{robertson2009bm25} with FastEmbed dense vectors via parameter-free Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}.
+  \item \textbf{Confidence Calibration \& Selective Classification~\cite{guo2017calibration,geifman2017selective}:} Uncalibrated heuristic scores over-predict certainty when true candidates are missing~\cite{guo2017calibration}. Halite applies temperature-scaled softmax with an explicit \textit{other} probability mass (V3) and L2 logistic calibration for integrity links (V2), bounding error via selective abstention~\cite{geifman2017selective}.
+  \item \textbf{Attributable Generation \& Citation Verification~\cite{rashkin2023attribution,min2023factscore,es2024ragas}:} Drawing on attribution measurement~\cite{rashkin2023attribution}, atomic factual precision~\cite{min2023factscore}, and automated RAG evaluation~\cite{es2024ragas}, Halite separates identifier existence (graph membership) from textual support (sentence span alignment).
+\end{itemize}
+
+\section{Comparison of Existing Solutions}
+Table~\ref{tab:comparison} contrasts Halite's provenance-aware architecture against conventional maintenance tools and unconstrained LLM chat interfaces.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{L{0.16\textwidth} L{0.19\textwidth} L{0.17\textwidth} L{0.17\textwidth} L{0.20\textwidth}}
+\caption{Comparison of Existing Approaches vs.\ Halite FYP-I Final}\label{tab:comparison}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Approach} & \tblhdr{Retrieval Basis} & \tblhdr{Validity Tracking} & \tblhdr{Uncertainty Policy} & \tblhdr{Provenance \& Safety}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Approach} & \tblhdr{Retrieval Basis} & \tblhdr{Validity Tracking} & \tblhdr{Uncertainty Policy} & \tblhdr{Provenance \& Safety}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Traditional CMMS & Keyword / exact JASC fields & No & None & Audit logs without causal correction links\\
+\rowcolor{HaliteRowTint} Flat Dense / Vector RAG & Embedding cosine similarity & No & Optional LLM summary & Surfaces superseded repairs equally with current ones\\
+External Cloud LLM Chat & Prompted context / weights & Ad hoc & Opaque & Hallucinates record IDs; leaks logs \& hits quotas\\
+\rowcolor{HaliteRowTint} \textbf{Halite (F26-131)} & Hybrid B5 RRF + Neo4j Graph & \textbf{Explicit SUPERSEDES + R1/M2} & \textbf{Calibrated Softmax + EIG} & \textbf{Graph-checked IDs + UTF-16 grounding spans}\\
+\end{longtable}
+\endgroup
+
+\section{Limitations and Gaps}
+Existing tools exhibit four structural gaps in aviation maintenance diagnostics: (1)~no explicit representation of \code{SUPERSEDES} invalidation chains; (2)~uncalibrated similarity or LLM confidence scores that answer aggressively even when the true component is absent from the candidate set; (3)~unverified prose citations allowing hallucinated record references; and (4)~evaluation leakage when supplemental citation headers remain visible inside benchmark prompts.
+
+\section{Proposed Solution}
+Halite resolves these gaps through three cooperating verticals separated by clean service contracts: (1)~a knowledge-time-safe hybrid BM25+FastEmbed RRF retriever with \code{SUPERSEDES} demotion (V1); (2)~a deterministic Rule~R1 plus citation-masked, L2-calibrated integrity engine routing uncertain pairs to a rationale-enforced human Review Workbench (V2); and (3)~durable PostgreSQL multi-turn investigations governed by temperature-scaled softmax beliefs with an \textit{other} mass, Shannon Expected Information Gain (EIG) questioning, and graph-verified sentence grounding (V3).
+
+\section{Complex Computing Problem}
+Halite solves a genuine Complex Computing Problem extending well beyond routine CRUD workflows~\cite{fast2026handbook}, mapped against all nine Seoul Accord Complex Problem characteristics in Handbook Appendix~C.3 (Table~\ref{tab:ccp}).
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.23\textwidth} L{0.58\textwidth} L{0.12\textwidth}}
+\caption{Seoul Accord Complex Computing Problem (CCP) Mapping (Handbook Appendix~C.3)}\label{tab:ccp}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{CCP Characteristic} & \tblhdr{Technical Manifestation in Halite (F26-131)} & \tblhdr{Verticals}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{CCP Characteristic} & \tblhdr{Technical Manifestation in Halite (F26-131)} & \tblhdr{Verticals}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1. Conflicting requirements & Balances sub-second API latency ($\le 500$~ms) against slow CPU 3.8B inference (206~s) and low auto-link false-positive risk ($\le 3\%$ target $\alpha$). & All\\
+\rowcolor{HaliteRowTint} 2. No obvious solution / depth of analysis & Resolves non-monotonic temporal invalidation where originals \& fixes share \code{DifficultyDate} and require strict \code{SubmissionDate} slicing. & V1 / V2\\
+3. Depth of knowledge & Combines Neo4j graph provenance, BM25/ONNX dense RRF fusion~\cite{robertson2009bm25,cormack2009rrf}, L2-calibrated logistic linkage~\cite{fellegi1969linkage}, and Shannon EIG belief updates. & V1 / V2 / V3\\
+\rowcolor{HaliteRowTint} 4. Unfamiliar issues & Handles shorthand-heavy FAA narratives (IAW, C/W, XMTR), citation leakage masking (M1 vs.\ M2), and 71.97\% top-10 candidate omission. & V1 / V2 / V3\\
+5. Beyond standard practice & Off-the-shelf RAG/LLMs surface superseded records and invent IDs; Halite enforces \code{SUPERSEDES} demotion, graph-checked citations, and Answer/Ask/Abstain gates. & All\\
+\rowcolor{HaliteRowTint} 6. Diverse stakeholders & Serves Technicians (fast triage), Supervisors/QA (rationale-locked review, HTTP~422), Fleet Admins (RBAC \& audits), and Evaluators (held-out splits). & All\\
+7. Significant consequences & Aviation maintenance errors threaten safety; mitigated via calibrated abstention, non-certification disclaimers, rationalized rejections, and zero invented graph IDs. & V2 / V3\\
+\rowcolor{HaliteRowTint} 8. Interdependence & Couples Neo4j Aura topology with PostgreSQL audit/session snapshots across vertical ports (V2 \code{SUPERSEDES} edges alter V1 validity and V3 evidence). & All\\
+9. Ill-defined requirements or cause & Initial symptoms under-specify root cause; resolved via multi-turn EIG questioning, blinded audits, and frozen 2023/2024/2025 benchmarks. & V1 / V3\\
+\end{longtable}
+\endgroup
+
+\section{Technical Challenges}
+Key technical challenges encountered and systematically addressed include: (1)~eliminating temporal and citation leakage across multi-year FAA SDR splits; (2)~bridging the 56.7\% symptom-to-root-cause vocabulary gap observed in top-1 retrieval misses; (3)~achieving reliable probability calibration under single-operator announcement skew (\code{AALA}); (4)~preserving responsive web UX when staging CPU 3.8B inference requires $\sim$206~s per prose response; and (5)~enforcing strict vertical isolation across shared Neo4j and PostgreSQL schemas.
+
+\section{Research Findings and Design Decisions}
+Each empirical finding directly shaped FYP-I Final architecture: (1)~discovering circular Mid-I F1 leakage forced adoption of strict M2 masking and L2 calibration (\code{CHG-003}); (2)~observing that coordinate-ascent linear fusion (\textit{B6}) collapsed to pure BM25 on 2024 validated parameter-free Hybrid RRF (\textit{B5}); (3)~measuring 71.97\% top-10 candidate omission validated introducing an explicit \textit{other} belief bucket and selective abstention; and (4)~measuring 206.16~s staging CPU latency versus 16.30--24.92~s Apple~M4 7B latency justified decoupling deterministic ranking from local LLM phrasing via \code{allow\_degraded} fallback.

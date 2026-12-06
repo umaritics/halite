@@ -1,0 +1,31 @@
+\chapter{Repository, CI/CD, and Live Operational Receipts}
+
+This appendix consolidates machine-verified repository commits, CI/CD workflow run identifiers, live staging Neo4j Aura operational receipts, and physical Apple~M4 benchmark provenance backing the results reported in Chapters~6--8.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.25\textwidth} L{0.27\textwidth} L{0.41\textwidth}}
+\caption{Authoritative CI/CD, Operational Backfill, Re-Triage, and Hardware Run Receipts}\label{tab:receipts}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Verification Artefact} & \tblhdr{Run / Commit / File} & \tblhdr{Verified Sanitized Outcome}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Verification Artefact} & \tblhdr{Run / Commit / File} & \tblhdr{Verified Sanitized Outcome}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+GitHub Actions CI (9-module $\ge 80\%$ gate) & Runs \code{47530756362} (\code{94c204e}) \& \code{47666886425} (\code{e02fb26}) & Ruff pass; 1,043 pytest pass (81.72\% cov); 359 Vitest pass; Docker Compose real Neo4j/Postgres + Playwright E2E green\\
+\rowcolor{HaliteRowTint} Live Staging Deployment & \code{deploy-staging.yml} run \code{47667318916} & \code{/api/health}: \code{status=ok}, \code{graph\_mode=neo4j}, \code{llm\_mode=live (phi4-mini)}, \code{auth\_db\_mode=postgresql}, \code{2,079} records\\
+Production Site E2E Probe & \code{verify-production-site.yml} run \code{47531335111} & Verified public login, Home telemetry (3.3~KB summary), Research charts, session replay/print A4 PDF, and logout cleanup\\
+\rowcolor{HaliteRowTint} \code{WP-S5} Live Staging Aura Backfill & \code{docs/mid1/logs/wp\_s5\_coded\_fields\_backfill\_receipt.json} (\code{e02fb26}) & \code{2026-12-06T15:16:16Z}: 2,079/2,079 matched, 8,316 coded FAA fields applied, 0 missing, 0 conflicts, idempotent rerun 0 updates; backup hashes \code{c2a5844b...} / \code{2df7caf6...}\\
+V2 Live Staging Re-Triage Dry-Run & \code{docs/work/umar/retriage\_staging\_20261206.txt} (\code{3de7be2}) & Read-only \code{EXIT=0} (\code{13:22--13:54 UTC}): \code{needs\_review} $446 \rightarrow 84$ ($-81.2\%$), Rule~R1 \code{explicit\_links} $0 \rightarrow 139$, \code{auto\_accepted} $356 \rightarrow 35$\\
+\rowcolor{HaliteRowTint} Staging \code{phi4-mini} 600~s Reference & Run \code{47524371435}; \code{staging\_reference\_600s\_v1/} & 30/30 completions without timeout; 64/66 (96.97\%) valid in-evidence citations vs.\ 0/47 without evidence; 206.16~s mean prose\\
+Apple~M4 7B Interactive Comparison & PR~\#92 (\code{936369e}); \code{m4\_comparison\_v1/} & 60/60 ok, 0 errors: \code{qwen2.5:7b-instruct} (16.30~s prose, 96.30\% citations) vs.\ \code{mistral:7b-instruct} (24.92~s prose, 94.23\% citations, 77.11\% unsup+uncited)\\
+\rowcolor{HaliteRowTint} Team Commit Provenance (\code{e02fb26}) & \code{git shortlog -sn --no-merges} & 323 non-merge commits: Muhammad Usman Al Haq (155, incl.\ 69 under \code{i230585@isb.nu.edu.pk}), Shahmeer Atif (114), Muhammad Umar (54)\\
+\end{longtable}
+\endgroup

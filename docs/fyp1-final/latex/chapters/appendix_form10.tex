@@ -1,0 +1,55 @@
+\chapter{Form 10 --- Panel Action Register}
+
+Submitted in compliance with the FAST-NUCES BS FYP Handbook~\cite{fast2026handbook} (3rd Edition, Form~10, p.~45). Table~\ref{tab:form10} records proposal and Mid-I outcomes (\code{MID-001}), formally logged methodological changes from Mid-I (\code{CHG-001}--\code{CHG-006}), internal engineering remediation actions (\code{INT-001}--\code{INT-007}), and carry-forward validation items (\code{OPEN-001}--\code{OPEN-003}, with \code{OPEN-002} closed on December~6, 2026). The \textit{Panel status} column is reserved for faculty panel sign-off at the defense.
+
+\begingroup
+\singlespacing
+\fontsize{6.5}{8}\selectfont
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.085\textwidth} L{0.085\textwidth} L{0.205\textwidth} L{0.090\textwidth} L{0.075\textwidth} L{0.065\textwidth} L{0.205\textwidth} L{0.095\textwidth}}
+\caption{Official Form 10 --- Panel Action Register (Exact Handbook Schema)}\label{tab:form10}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Action ID} & \tblhdr{Raised at} & \tblhdr{Required action / criticism} & \tblhdr{Owner(s)} & \tblhdr{Due by} & \tblhdr{Status} & \tblhdr{Evidence link / note} & \tblhdr{Panel status}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Action ID} & \tblhdr{Raised at} & \tblhdr{Required action / criticism} & \tblhdr{Owner(s)} & \tblhdr{Due by} & \tblhdr{Status} & \tblhdr{Evidence link / note} & \tblhdr{Panel status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+MID-001 & Proposal / Mid-I & Proposal approved (Sep~14, 2026; 24.83/30, 0 panel changes); Mid-I confirmed 0 written panel feedback & All (logged Usman) & Mid-I & Done & \code{WORK\_LOG.md} L1140 (\code{docs/work/usman/}); Mid ch.3 & Carry fwd (confirm)\\
+\rowcolor{HaliteRowTint} CHG-001 & Proposal \S14 & Reorganize horizontal split into 3 end-to-end verticals (V1/V2/V3) with isolated code \& tests & All & FYP-1 Final & Done & \code{DEC-20261120}; 323 non-merge commits (\code{e02fb26})* & Pending panel review\\
+CHG-002 & Proposal \S9.2 & Expand evaluation from 2,079 records to 3-year FAA temporal split (2023/2024/2025) & Umar & FYP-1 Final & Done & \code{BENCHMARK\_PROTOCOL.md}; \code{suite\_b\_*.json} & Pending panel review\\
+\rowcolor{HaliteRowTint} CHG-003 & Proposal \S11.9 / Mid & Retire circular F1 0.762; adopt citation-masked M2 benchmark + L2 ECE 4.6\% & Shahmeer & FYP-1 Final & Done & \code{RECORD\_INTEGRITY\_EVIDENCE.md}; PR \#81/\#84/\#85 & Pending panel review\\
+CHG-004 & Proposal \S10.8 & Fix softmax+Other beliefs, Answer/Ask/Abstain gate (0.80/0.50), EIG questions & Usman & FYP-1 Final & Done & \code{DECISION\_LAYER\_DESIGN.md}; PR \#48/\#56 & Pending panel review\\
+\rowcolor{HaliteRowTint} CHG-005 & Mid-I Report & Separate named-to-named part shifts \& enforce \code{SubmissionDate} temporal split & Umar / Shahmeer & FYP-1 Final & Done & \code{test\_held\_out.py}, \code{test\_investigation\_temporal\_evaluation.py}; 981 pairs & Pending panel review\\
+CHG-006 & Timeline PDF & Prioritize calibrated policy, EIG, grounding (Must); slice intake \& insights & All & FYP-1 Final & Done & Frozen staging \code{94c204e} \& main \code{e02fb26} live & Pending panel review\\
+\rowcolor{HaliteRowTint} INT-001 & WP-S0 Audit & Split vertical ports (\code{graph/repo}, \code{db/models}) \& retire software fixtures & Usman & FYP-1 Final & Done & PRs \#27,\#42,\#43,\#48; \code{refactor-equivalence.json} & Pending panel review\\
+INT-002 & WP-S1 Audit & Separate JSON vs.\ prose modes; add \code{allow\_degraded} \& 2,048-B prompt cap & Usman & FYP-1 Final & Done & \code{prose.py}; \code{test\_investigation\_degraded.py} & Pending panel review\\
+\rowcolor{HaliteRowTint} INT-003 & WP-S2/\#82/\#83 & PostgreSQL snapshots, RBAC, ChatGPT/Gemini UX, 3.3~KB summary payload & Usman & FYP-1 Final & Done & PRs \#48, \#56, \#82, \#83; site verify \code{47531335111} & Pending panel review\\
+INT-004 & WP-S6/\#S8/\#S10 & Source spans, 150-pair blinded audit ($\kappa$ 0.861), 600~s staging ref \& M4 7B runs & Usman / Shahmeer & FYP-1 Final & Partly & PR \#87, \#92; human spot-check open (\code{OPEN-003}) & Carry fwd\\
+\rowcolor{HaliteRowTint} INT-005 & V1 D1--D4 Audit & Fix UUID tail exclusion, symptom weights, \code{SUPERSEDES} validity \& scan cap & Umar / Usman & FYP-1 Final & Done & \code{d7982ba} \& \code{8b962f6}; \code{test\_diagnostic\_retrieval.py} & Pending panel review\\
+INT-006 & V2 D1--D10 Audit & Wire Rule~R1 links, atomic review graph updates \& \code{INTEGRITY\_POLICY} toggle & Shahmeer & FYP-1 Final & Done & PRs \#58, \#84, \#85; \code{test\_integrity\_*.py} & Pending panel review\\
+\rowcolor{HaliteRowTint} INT-007 & WP-S11 CI Gate & Enforce Ruff + $\ge 80\%$ pytest cov across 9 modules (1,043 pass, 81.72\%) + E2E & Usman & FYP-1 Final & Done & CI \code{47530756362} / \code{47666886425}; 359 Vitest + E2E & Pending panel review\\
+OPEN-001 & FYP-1 Audit & Execute full 2,000-query multi-year Suite~A/A-masked benchmark on VM corpus & Umar & FYP-2 Mid & Open & \code{suite\_a.py} implemented; awaiting VM corpus run & Carry fwd\\
+\rowcolor{HaliteRowTint} OPEN-002 & FYP-1 Audit & Execute staging Aura coded-field backfill (\code{WP-S5}) \& V2 calibrated re-triage dry-run & Umar / Shahmeer & FYP-1 Final & \textbf{Done} & \code{wp\_s5\_coded\_fields\_backfill\_receipt.json} (2,079/8,316, 0 conflicts); \code{retriage\_staging\_20261206.txt} ($446\rightarrow 84$ review, $0\rightarrow 139$ R1) & Pending panel review\\
+OPEN-003 & FYP-1 Audit & Complete human spot-checks on V2 AI-audited pairs \& V3 150-pair grounding packet & Shahmeer / Usman & FYP-2 Wk~3 & Open & \code{label\_audit\_2025\_M2.json}; \code{rater\_a\_blinded.csv} & Carry fwd\\
+\end{longtable}
+\endgroup
+
+\vspace{0.2cm}
+\begingroup
+\singlespacing
+\footnotesize
+\begin{tabular}{@{} L{0.52\textwidth} L{0.45\textwidth} @{}}
+  \textbf{Supervisor Sign-Off (Form 10):}\\
+  Syed Muhammad Saad Salman\\
+  Date: December 6, 2026\\
+  \textit{*Commit note: 69 Usman commits via \code{i230585@isb.nu.edu.pk}} &
+  \includegraphics[height=1.25cm, keepaspectratio]{supervisor_signature.png}\\[-3pt]
+  & \rule{0.42\textwidth}{0.5pt}\\
+  & \itshape Faculty Supervisor Signature\\
+\end{tabular}
+\endgroup

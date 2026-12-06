@@ -1,0 +1,73 @@
+\chapter{Project Management and Development Evidence}
+
+\section{Work Completed}
+By FYP-I Final (\code{main@e02fb26}), Halite has delivered eight of nine proposal modules (five full: M01--M05; three slices: M06, M08, M09), 27~Met and 4~Partial functional requirements, full 2023/2024/2025 leakage-free temporal evaluations across all three verticals, live staging Neo4j Aura coded-field backfill (\code{2,079/2,079}, 8,316 fields), live staging calibrated re-triage dry-run (\code{446 $\rightarrow$ 84}), physical Apple~M4 7B runs (\code{60/60}), automated CI/CD at 81.72\% 9-module backend coverage, and synchronized Knowledge Bank documentation.
+
+\section{Work Remaining}
+Remaining scope cleanly maps to FYP-II: M07 Technician Academy (RQ5 pre/post study), Neo4j multi-tenant graph partitioning (\code{FR-04}/\code{NFR-05}), full 2,000-query multi-year VM Suite~A (\code{OPEN-001}), human spot-check sign-off over V2/V3 AI-audited samples (\code{OPEN-003}), production staging flag cutover (\code{INTEGRITY\_POLICY=calibrated}, \code{SESSION\_QUESTIONS\_ENABLED=true}), PDF/DOCX intake parsing, and moderated technician UAT (SUS $\ge 75$, \code{NFR-08}).
+
+\section{Individual Responsibilities}
+Vertical ownership (\code{DEC-20261120}) prohibits unreviewed cross-owner edits and guarantees every team member owns schema, backend API, React UI, automated tests, and empirical research end-to-end:
+\begin{itemize}
+  \item \textbf{Muhammad Umar (23I-0782):} V1 Retrieval \& Ranking (\code{backend/retrieval/}, \code{backend/evaluation/}, 3D Graph, Evidence Search, Eval Lab, VM staging ops, \code{WP-S5} live backfill execution, and staging re-triage dry-run).
+  \item \textbf{Shahmeer Atif (23I-0711):} V2 Record Integrity \& App Shell (\code{backend/integrity/}, Conflict Engine, Auth/RBAC shell, Review Workbench, Intake, Fleet Insights, Open Cases, and physical Apple~M4 7B comparison).
+  \item \textbf{Muhammad Usman Al Haq (23I-0585):} V3 Investigation Sessions \& CI/CD (\code{backend/investigation/}, Home Dashboard, Conversational Studio, EIG questions, UTF-16 grounding, 150-pair blinded audit, 600~s staging reference, backend vertical prep, CI 9-module $\ge 80\%$ coverage gate, and Form~10/13 unification).
+\end{itemize}
+
+\section{Contribution of Each Team Member}
+Every vertical ships independent unit/integration suites and reproducible benchmark scripts verified in CI. Individual technical ownership is traceable through pull requests, Architectural Decision Records (\code{knowledge/decisions/DEC-*.md}), per-owner AI disclosure logs (\code{docs/work/*/AI\_DISCLOSURE\_DECEMBER.md}), and non-merge commit history.
+
+\section{Repository and Version Control Evidence}
+Directly addressing the FYP Committee's December~2 CI/CD and individual-contribution clarification, Halite maintains a protected \code{main} branch at \url{https://github.com/umaritics/halite} gated by GitHub Actions workflows (\code{.github/workflows/ci.yml}, \code{deploy-staging.yml}, \code{verify-production-site.yml}). Figure~\ref{fig:cicd} summarizes the automated CI/CD pipeline, live staging health, and commit provenance.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.9in, keepaspectratio]{fig_cicd_pipeline.png}
+  \caption{Halite Automated CI/CD Verification Flow, Live Deployment Health, and Individual Commit History.}
+  \label{fig:cicd}
+\end{figure}
+
+\section{Milestones and Commit Evidence}
+Across frozen staging freeze \code{94c204e} (310 non-merge commits) through final submission baseline \code{main@e02fb26}, \code{git shortlog} records \textbf{323 non-merge commits} across all three students: \textbf{Muhammad Usman Al Haq (155)}, \textbf{Shahmeer Atif (114)}, and \textbf{Muhammad Umar (54)} (69 of Usman's earlier commits appear on GitHub under misconfigured local git identity \code{Your Name <i230585@isb.nu.edu.pk>}, matching roll number \code{23I-0585}; see Appendix~A).
+
+Authoritative CI runs \code{47530756362} (\code{94c204e}) and \code{47666886425} (\code{e02fb26}) passed all workflows: Backend CI (Ruff zero errors; \textbf{1,043 Pytest} checks across all 9 modules reaching \textbf{81.72\%} coverage), Frontend CI (\textbf{359 Vitest} specs + Vite build), and Docker Compose real Neo4j/PostgreSQL smoke + Playwright Chromium E2E. Deployment workflow \code{47667318916} and production site probe \code{47531335111} verified live \code{/api/health} matching \code{e02fb26}.
+
+\section{Tools and Tool-Assisted Development}
+Halite follows Level~2 AI-assisted development per Handbook Section~C.8~\cite{fast2026handbook}: students own problem framing, vertical interfaces, temporal leakage rules, operating thresholds, defect audits, and verification tests, while coding agents (\code{Claude Code}, \code{OpenAI Codex}, \code{Antigravity/Cursor}) and blinded AI raters are fully disclosed in \textbf{Appendix~B (Form~13)} and per-owner logs under \code{docs/work/*/AI\_DISCLOSURE\_DECEMBER.md}.
+
+\section{External Components and Dependencies}
+All runtime frameworks (FastAPI, Neo4j, PostgreSQL, React, Vite, ReportLab/LaTeX), pretrained encoders (\code{FastEmbed BAAI/bge-small-en-v1.5}), local LLMs (\code{Ollama phi4-mini}, \code{qwen2.5:7b-instruct}, \code{mistral:7b-instruct}), and retired Mid-I Groq APIs are classified as \textit{Support} or \textit{Core-assist} (zero \textit{Core-replacement}) in Appendix~B (Table~\ref{tab:form13}).
+
+\section{Risks and Mitigation}
+Table~\ref{tab:risks} consolidates Halite's principal threats to validity, technical risks, and engineering controls carried into FYP-II.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.22\textwidth} L{0.10\textwidth} L{0.28\textwidth} L{0.31\textwidth}}
+\caption{Threats to Validity, Technical Risks, and Controls}\label{tab:risks}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Limitation / Threat} & \tblhdr{Vertical} & \tblhdr{Impact} & \tblhdr{Mitigation / Control}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Limitation / Threat} & \tblhdr{Vertical} & \tblhdr{Impact} & \tblhdr{Mitigation / Control}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Single-operator announcement skew & V2 / V3 & All 2023--2025 supplemental headers come from operator \code{AALA} & Unannounced evaluation relies on blinded audits rather than header presence alone\\
+\rowcolor{HaliteRowTint} Upstream top-10 omission (71.97\%) & V1 / V3 & Decision policy abstains cleanly when true part is missing & Candidate expansion and causal symptom edges targeted in FYP-II Wk~1--4\\
+AI-rater vs.\ human label boundary & V2 / V3 & AI rater audits ($\kappa$ 0.86--1.00) cannot prove human truth & Reported strictly as secondary/experimental pending human review (\code{OPEN-003})\\
+\rowcolor{HaliteRowTint} CPU staging LLM latency (206~s prose) & V3 & 3.8B inference on 2~vCPU VM exceeds interactive UX budgets & Served safely via \code{allow\_degraded} fallback on staging + M4 7B for live demo\\
+Marginal CI upper bound (10.01\%) & V2 & Small auto-accept sample ($n=75$) crosses 10\% $\alpha$ boundary & Retain default \code{handweighted} mode until top-3 expansion and larger validation\\
+\end{longtable}
+\endgroup
+
+\section{Security and Privacy Considerations}
+Halite enforces Argon2id password hashing, short-lived JWT Bearer tokens with family revocation on logout/deactivation, strict RBAC role guards (HTTP~403), cross-organization PostgreSQL session isolation (HTTP~404), escaped HTML/PDF rendering, disabled public OpenAPI schema (\code{EXPOSE\_OPENAPI=false}), token-gated ops logs (\code{X-Ops-Token}), and zero external SaaS transmission of maintenance narratives.
+
+\section{Current Limitations}
+Current documented limitations include: (1)~71.97\% upstream top-10 omission driven by the 56.7\% symptom-to-root-cause vocabulary gap; (2)~single-operator \code{AALA} skew in public FAA correction headers; (3)~experimental status of AI-audited grounding thresholds pending human review (\code{OPEN-003}); (4)~206~s CPU staging LLM latency; and (5)~deferred Neo4j graph multi-tenancy and M07 Technician Academy.

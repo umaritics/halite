@@ -1,0 +1,118 @@
+\chapter{FYP-I Iterations: Design, Implementation, and User Manual}
+
+\section{Iteration Objectives}
+Across Iteration~1 (Mid-I, \code{06bc614}) and Iteration~2 (FYP-I Final, \code{94c204e} $\rightarrow$ \code{e02fb26}), Halite targeted four concrete engineering objectives: (1)~deliver $\ge 60\%$ of committed proposal scope across eight modules with live staging persistence; (2)~eliminate every Mid-I methodological and runtime defect discovered across V1 (D1--D4), V2 (D1--D10), and V3; (3)~make every benchmark, test suite, and deployment step reproducible from clean checkout; and (4)~establish an interactive, role-governed web application validated in headless Chromium and live production.
+
+\section{Selected Use Cases / Features}
+Iterations~1 and~2 delivered \code{UC-01} through \code{UC-09}, \code{UC-11} (slice), and \code{UC-12} (slice), encompassing JWT/RBAC team access, 118-aircraft chronological history, 3D Neo4j Knowledge Graph with taxonomy overlays, Hybrid RRF Evidence Search, Evaluation Lab, Calibrated Record Integrity Review Workbench, Open Cases, CSV/\code{.txt} Intake, Descriptive Fleet Insights, Executive Home Telemetry Dashboard, Conversational Investigation Studio with EIG questions and UTF-16 source highlights, and escaped A4 PDF case reports.
+
+\section{Design}
+Module boundaries enforce clean Python repository mixins (\code{backend/graph/repo/\{core,retrieval,integrity,legacy\}.py}), separated SQLAlchemy models (\code{backend/db/models/\{identity,evaluation,integrity,sessions\}.py}), explicit cross-vertical ports (\code{integrity.validity.superseded\_by} consumed by V3 diagnostics/prose), and lazy-loaded React feature manifests under \code{frontend/src/features/}.
+
+\section{Implementation}
+Backend services run on \textbf{Python~3.11} with FastAPI, Neo4j Aura Bolt driver, SQLAlchemy~2 / PostgreSQL~16, ONNX FastEmbed (\code{BAAI/bge-small-en-v1.5}), scikit-learn, and local Ollama (\code{phi4-mini} 3.8B on staging; \code{qwen2.5:7b-instruct} and \code{mistral:7b-instruct} tested on Apple~M4). Frontend views run on \textbf{React~19 + Vite} (Node.js~20), achieving lazy route chunking ($\sim$954~KB vs.\ 1,291.6~KB baseline), SWR client caching, and a 360$\times$ Home payload reduction (\code{?view=summary}: 1,185~KB $\rightarrow$ 3.3~KB).
+
+\section{Completed Features / Modules}
+Five proposal modules are delivered in full (\textbf{M01}, \textbf{M02}, \textbf{M03}, \textbf{M04}, \textbf{M05}) and three as verified functional slices (\textbf{M06}, \textbf{M08}, \textbf{M09}), satisfying 27~Met and 4~Partial functional requirements out of 35 (Table~\ref{tab:fr}).
+
+\section{Technical Implementation Details and Reproducibility}
+Source code, CI workflows, and benchmark protocols reside at \url{https://github.com/umaritics/halite}, with the hosted staging API at \url{https://dev1.corp.curatech.pk/halite-api} and web frontend at \url{https://halite-mu.vercel.app}. From a clean checkout of \code{main} (\code{94c204e} / \code{e02fb26}), operators reproduce the full stack, automated test suite, and held-out benchmarks via the commands below:
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/umaritics/halite.git && cd halite
+cp backend/.env.example backend/.env && docker compose up --build -d
+cd backend && pip install -r requirements-dev.txt
+python scripts/fetch_sdr_data.py --years 2023 2024 2025 --out data/raw
+python -m pytest -q --cov-fail-under=80  # 1,043 passed, 81.72% cov
+python -m evaluation.run_suite_b --split test --ranker all \
+  --out ../docs/mid1/logs/suite_b_test_2025_all_rankers.json
+python -m integrity.bench.build --raw-dir data/raw --year 2024 \
+  --masking M2 --out data/processed/integrity_bench
+python -m integrity.bench.run candidates \
+  --bench data/processed/integrity_bench/bench_2024_M2.jsonl \
+  --out integrity/bench/results/candidates_2024_M2.json
+cd ../frontend && npm ci && npm test -- --run && npm run build  # 359 Vitest
+\end{lstlisting}
+
+Table~\ref{tab:config} summarizes the core runtime flags controlling retrieval ranking, calibrated integrity routing, experimental grounding thresholds, and local LLM fallback.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.25\textwidth} L{0.26\textwidth} L{0.42\textwidth}}
+\caption{Core Reproducibility Configuration Flags}\label{tab:config}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Environment Flag} & \tblhdr{Accepted Values} & \tblhdr{Operational Role}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Environment Flag} & \tblhdr{Accepted Values} & \tblhdr{Operational Role}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{RETRIEVAL\_MODE} & \code{mid\_heuristic} / \code{hybrid\_rrf} / \code{bm25} & Selects active diagnostic ranking channel while preserving graceful BM25 fallback\\
+\rowcolor{HaliteRowTint} \code{INTEGRITY\_POLICY} & \code{handweighted} (default) / \code{calibrated} & Selects legacy hand-weighted score or pre-registered calibrated logistic routing\\
+\code{SESSION\_GROUNDING\_FILE} & empty (disabled) / experimental JSON & Loads sentence-grounding calibration thresholds pending human sign-off (\code{OPEN-003})\\
+\rowcolor{HaliteRowTint} \code{SESSION\_QUESTIONS\_ENABLED} & \code{false} (default) / \code{true} & Gates live EIG attribute questions backed by 8,316 backfilled Aura coded fields\\
+\code{LLM\_PROVIDER} \& \code{DEMO\_MODE} & \code{openai\_compatible} (\code{phi4-mini}) / \code{false} & Selects local Ollama runtime or explicit deterministic mock mode for isolated tests\\
+\end{longtable}
+\endgroup
+
+\section{Algorithms and Technical Decisions}
+
+\subsection{V1 Hybrid Evidence Ranking (\code{backend/evaluation/}, \code{retrieval/service.py})}
+Raw FAA narratives pass through \code{faa\_text.split\_symptom\_and\_finding} to strip post-hoc repair spoilers and extract \code{CITATION\_RE} tokens. Okapi BM25~\cite{robertson2009bm25} scores lexical term overlap while ONNX FastEmbed (\code{BAAI/bge-small-en-v1.5}) computes 384-dimensional cosine similarity. Reciprocal Rank Fusion~\cite{cormack2009rrf} aggregates component rank positions without tunable hyperparameters:
+\begin{equation}
+  \mathrm{score}_{\mathrm{RRF}}(p) = \sum_{r \in \{\mathrm{BM25}, \mathrm{Dense}\}} \frac{1}{60 + \mathrm{rank}_r(p)},
+\end{equation}
+subject to strict knowledge-time filtering ($\mathrm{submitted\_ts} < \mathrm{query\_submitted\_ts}$) and \code{SUPERSEDES} validity demotion ($\lambda=0.3$).
+
+\subsection{V2 Rule R1 and Calibrated Integrity Engine (\code{backend/integrity/})}
+Grounded in probabilistic record linkage~\cite{fellegi1969linkage}, incoming records first pass through \code{citations.py} (Rule~R1): explicit FAA supplemental references link deterministically without an LLM call. For unannounced candidates, M2 masking strips citation headers and status boilerplate before feature extraction and optional 3.8B classification. An L2-regularized logistic regressor fitted on 2023 and tuned on 2024 outputs calibrated posterior probabilities $p(\text{supersedes} \mid x)$; thresholds $t_{\text{high}}=0.9584$ and $t_{\text{low}}=0.6715$ (targeting false-link bound $\alpha=0.03$) route pairs cleanly to automatic linking, human supervisor review, or dismissal.
+
+\subsection{V3 Calibrated Beliefs, Shannon EIG, and Grounding (\code{backend/investigation/})}
+Up to ten ranked candidate component scores $s_1, \dots, s_K$ are transformed via temperature-scaled softmax augmented with an explicit out-of-set mass $c$:
+\begin{equation}
+  b_i = \frac{\exp(s_i / T)}{\exp(c / T) + \sum_{j=1}^{K} \exp(s_j / T)}, \qquad b_{\mathrm{other}} = 1 - \sum_{i=1}^{K} b_i.
+\end{equation}
+If the leading named belief satisfies $\max_i b_i \ge \tau_{\mathrm{answer}}\ (0.80)$ with at least two active supporting records, Halite answers. Otherwise, while question budget ($\le 3$) remains, Halite selects the coded FAA attribute $A$ maximizing Shannon Expected Information Gain:
+\begin{equation}
+  \mathrm{EIG}(A) = H(B) - \mathbb{E}_{a}\!\left[H(B \mid A = a)\right] \ge g_{\min}\ (0.50\ \text{bits}),
+\end{equation}
+or abstains safely when no attribute exceeds $g_{\min}$. Prose generation executes strictly separated from decision control behind a 2,048-byte prompt allow-list, \code{allow\_degraded} fallback, graph ID verification (\code{citation\_validation.py}), and UTF-16 word-span highlighting (\code{grounding.py::source\_matches}).
+
+\section{Tools, Frameworks and Technologies}
+Production relies on FastAPI, Pydantic, SQLAlchemy~2, PostgreSQL~16, Neo4j~5.20 / Aura, FastEmbed ONNX, scikit-learn, Ollama, React~19, Vite, Tailwind CSS, Vitest, Pytest, Ruff, Playwright, Docker Compose, GitHub Actions, and Vercel. All third-party tools, pretrained models, and AI coding/audit assistants are declared with contribution boundaries in Appendix~B (Form~13).
+
+\section{System User Manual and Demonstration Evidence}
+After signing in at \url{https://halite-mu.vercel.app/login} with organization credentials, users access six role-governed workspaces:
+\begin{enumerate}
+  \item \textbf{Executive Home Dashboard (\code{/app}):} Displays live Neo4j 2,079-record status, model mode, review queue counts, active ranker mode, and recent investigation summaries via 3.3~KB \code{?view=summary}.
+  \item \textbf{Assets \& Knowledge Graph (\code{/app/assets}, \code{/app/graph}):} Filter 118 aircraft by tail (e.g., \code{813SK}), inspect chronological FAA records with validity banners, register new airframes, and explore interactive 3D subgraphs toggling \code{Part / System / AircraftModel} overlays.
+  \item \textbf{Evidence Search \& Evaluation Lab (\code{/app/search}, \code{/app/evaluation}):} Compare BM25, Dense, Heuristic, and Hybrid RRF rankings side-by-side, inspect superseded warnings, and inspect frozen 2024/2025 charts and Case Replay.
+  \item \textbf{Conversational Investigations (\code{/app/investigations}, \code{/app/investigations/experiments}):} Open an aircraft case, review turn-by-turn threads with animated live Relative Support bars, answer EIG prompts, hover cited sentences to illuminate UTF-16 source spans, export an escaped A4 PDF report on close, or inspect frozen 2025 research curves.
+  \item \textbf{Record Integrity, Intake \& Fleet Insights (\code{/app/integrity/review}, \code{/app/integrity}, \code{/app/maintenance-ingest}, \code{/app/integrity/insights}):} Upload FAA CSV or free-text/\code{.txt} logs, accept/reject proposed links (rationale-locked Reject), monitor ECE/Open Cases, and review descriptive fleet trends.
+  \item \textbf{Team Administration (\code{/app/team}):} Admin-gated interface to issue single-use role invitations and deactivate accounts with immediate JWT family revocation.
+\end{enumerate}
+
+Figures~\ref{fig:ui_exp} and~\ref{fig:ui_inv} show Halite's delivered application shell in light mode and the Conversational Investigation Workspace under deterministic LLM-unavailable fallback.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.95in, keepaspectratio]{fig_ui_experiments.png}
+  \caption{Delivered Application Shell (Light Mode): \code{/app/investigations/experiments} View with Workspace Navigation and Frozen 2025 Evaluation Controls.}
+  \label{fig:ui_exp}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth, height=2.95in, keepaspectratio]{fig_ui_investigation.png}
+  \caption{Conversational Investigation Workspace (Local Automated Browser Check, Synthetic Seeded Session, LLM-Unavailable Deterministic Fallback): Relative Support Bars, EIG Clarification Prompt, and Cited Record Links.}
+  \label{fig:ui_inv}
+\end{figure}
+
+\section{Iteration Outcome}
+Both FYP-I iterations passed full-stack verification, delivering a live multi-tenant staging deployment (\code{e02fb26}), reproducible benchmark artifacts across 2023/2024/2025 FAA splits, and complete documentation ready for FYP-II cutover and user acceptance testing.

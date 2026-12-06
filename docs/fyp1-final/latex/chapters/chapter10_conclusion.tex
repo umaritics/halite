@@ -1,0 +1,11 @@
+\chapter{Conclusion}
+
+Halite FYP-I Final establishes that combining explicit graph provenance with calibrated, deterministic decision gates produces substantially safer and more transparent maintenance decision support than uncalibrated heuristics or unconstrained language-model generation:
+
+\begin{itemize}
+  \item \textbf{RQ1 \& RQ2 (Hybrid Retrieval):} Graph recency alone (\code{B4}: 5.7\% Top-1) fails without symptom semantics, while parameter-free Hybrid RRF combining lexical BM25~\cite{robertson2009bm25} and CPU-efficient FastEmbed ONNX (\code{B5}: 20.6\% Top-1, 40.4\% Top-5, $p_{95}=276.17$~ms) led numerically across held-out 2025 pairs (with 95\% confidence intervals overlapping \code{B1/B2}, $n=141$). Qualitative analysis of 30 held-out failures pinpointed symptom-to-root-cause shift (56.7\%) as the dominant retrieval bottleneck.
+  \item \textbf{RQ3 \& Integrity Automation:} Under strict M2 citation masking, deterministic text rules (96.6\% precision, 91.7\% recall) and calibrated L2 probabilities (4.6\% ECE vs.\ 33.5\% legacy) enable 85.2\% automated routing, and live December~6 staging re-triage dry-run confirmed an 81.2\% supervisor backlog reduction ($446 \rightarrow 84$) alongside 139 deterministic Rule~R1 links.
+  \item \textbf{RQ4 \& Grounding Safety:} Calibrated abstention cuts wrongful Top-3 suggestions across all 157 held-out cases from 74.52\% to 1.27\% by answering selectively at 4.46\% coverage (7/157 answered; 71.43\% [5/7] Top-1 accuracy), EIG questioning boosts budget-constrained diagnosis by +8.92~pp (now backed by 8,316 live backfilled Aura coded fields across 2,079 records), graph-constrained prompts lift in-evidence citation accuracy from 0\% to 96.97\% (64/66), and Apple~M4 7B evaluation achieved 60/60 interactive completions (16.30--24.92~s prose).
+\end{itemize}
+
+\textbf{Recommendations for FYP-II:} Prioritize expanding upstream candidate recall (addressing the 71.97\% top-10 omission gap and 56.7\% symptom-to-root-cause mismatch), completing human review sign-off over AI-rater audit samples (\code{OPEN-003}), executing controlled staging cutover to calibrated integrity and live EIG questioning, deploying M4-verified 7B local inference, and conducting moderated technician trials for M07 Academy (RQ5) and SUS usability (\code{NFR-08}).

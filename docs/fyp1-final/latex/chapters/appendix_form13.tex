@@ -1,0 +1,58 @@
+\chapter{Form 13 --- External Tool / API / GenAI Disclosure Sheet}
+
+Submitted in compliance with the FAST-NUCES BS FYP Handbook~\cite{fast2026handbook} (3rd Edition, Form~13, p.~46, and AI Log Countersignature Policy, p.~65). Table~\ref{tab:form13} declares contribution boundaries and validation controls for every external tool, model, AI rater, and API across all three project verticals. Companion disclosure files reside at \code{docs/fyp1-final/FORM13\_TOOL\_GENAI\_DISCLOSURE.md} and per-owner logs in \code{docs/work/*/AI\_DISCLOSURE\_DECEMBER.md}.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{L{0.17\textwidth} L{0.18\textwidth} L{0.125\textwidth} L{0.225\textwidth} L{0.20\textwidth}}
+\caption{Official Form 13 --- External Tool / API / GenAI Disclosure Sheet (Exact Handbook Schema)}\label{tab:form13}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Tool / API / model / template used} & \tblhdr{Used in which part?} & \tblhdr{Support / core category} & \tblhdr{Student contribution beyond tool} & \tblhdr{Validation / risk control}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{Tool / API / model / template used} & \tblhdr{Used in which part?} & \tblhdr{Support / core category} & \tblhdr{Student contribution beyond tool} & \tblhdr{Validation / risk control}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Coding Agents (\code{Claude Code}, \code{OpenAI Codex}, \code{Antigravity / Cursor}) & V1, V2, V3 backend modules, React views, tests, CI workflows, Knowledge Bank ADRs, chapter drafts & Core-assist & Students defined vertical boundaries, hypotheses (RQ1--RQ5), temporal split rules, thresholds ($\alpha=0.03$; $\tau=0.80, g_{\min}=0.50$), defect audits, UX flows, and manual edits & Automated Ruff lint, 1,043 pytest (81.72\% cov), 359 Vitest, Docker/Playwright E2E, temporal no-leak assertions, and \code{test\_umar\_report\_numbers.py}\\
+\rowcolor{HaliteRowTint} Blinded AI Raters (\code{Claude Opus/Sonnet} in V2; AI Rater A/B + Adjudicator C in V3) & V2 2024 57-item ($\kappa=0.87$) \& 2025 52-item ($\kappa=1.00$) audits; V3 150-pair grounding packet ($\kappa=0.8610$) & Core-assist (audit only; not humans) & Designed blinded sampling rubrics (\code{LABEL\_RUBRIC.md}, \code{grounding\_packet.py}), stripped arms, built deterministic eval scripts & Disclosed explicitly with Cohen's $\kappa$~\cite{cohen1960kappa}; kept secondary/experimental (\code{SESSION\_GROUNDING\_FILE} off until human spot-check \code{OPEN-003})\\
+Ollama local LLMs: \code{phi4-mini} (3.8B), \code{qwen2.5:7b}, \code{mistral:7b} & V2 candidate classifier; V3 observation extractor, phrasing \& M4 interactive latency study (\code{WP-S10}) & Support (measured system) & Replaced SaaS LLM limits; isolated JSON vs.\ prose modes, 2,048-B prompt cap, deterministic degraded fallback, calibrated rules beating LLM & Graph citation checker verifies IDs (\code{test\_citation\_validation.py}); ranking \& Answer/Ask/Abstain decisions remain strictly non-LLM\\
+\rowcolor{HaliteRowTint} Groq Cloud API (Llama~3, retired post-Mid-I) & Mid-I historical one-shot diagnostics \& conflict screen prototype (\code{measure\_groq\_usage.py}) & Support (retired post-Mid-I) & Migrated completely to local Ollama runtime to remove rate limits and external SaaS data egress & Zero FYP-I Final runtime dependency; historical Mid-I reference only (Table~\ref{tab:evolution})\\
+FastEmbed ONNX (\code{BAAI/bge-small-en-v1.5}, 384-d) & V1 dense B3/hybrid B5 rankers; V3 optional semantic grounding port & Core-assist (pretrained encoder) & Built ONNX mmap cache, \code{faa\_text} narrative cleaner, $k=60$ RRF fusion~\cite{cormack2009rrf}, live BM25 fallback~\cite{robertson2009bm25} & Verified on leakage-free 2024 tune ($n=345$) \& 2025 held-out ($n=141$) with 1,000 bootstrap draws\\
+\rowcolor{HaliteRowTint} Data, UI \& Infra (Neo4j, PostgreSQL, FastAPI, React, Vite, LaTeX, GitHub Actions, Vercel) & Graph traversal, identity/session DB, REST API, SPA charts, CI/CD, Handbook LaTeX report & Support & Dual-store schema, RBAC tenancy, \code{?view=summary} 360$\times$ compression, Handbook A4 LaTeX class \& pipeline & Verified via live Docker Compose smoke, staging health SHA checks, and Playwright site E2E\\
+\end{longtable}
+\endgroup
+
+\vspace{0.15cm}
+\noindent\textbf{Student Declaration (Handbook p.~46):} We confirm that the above disclosure is accurate to the best of our knowledge. Hiding core tool, API, or GenAI use may lead to mark deduction, re-defense, re-scoping, or academic integrity action.
+
+\vspace{0.3cm}
+\begingroup
+\singlespacing
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} L{0.42\textwidth} L{0.34\textwidth} L{0.16\textwidth} @{}}
+  \textbf{Member 1:} \studentone &
+  \includegraphics[height=0.95cm, keepaspectratio]{sig_shahmeer.png}\\[-3pt]
+  & \rule{0.31\textwidth}{0.4pt} & Dec 6, 2026\\[0.35cm]
+
+  \textbf{Member 2:} \studenttwo &
+  \includegraphics[height=0.95cm, keepaspectratio]{sig_umar.png}\\[-3pt]
+  & \rule{0.31\textwidth}{0.4pt} & Dec 6, 2026\\[0.35cm]
+
+  \textbf{Member 3:} \studentthree &
+  \includegraphics[height=0.95cm, keepaspectratio]{sig_usman.png}\\[-3pt]
+  & \rule{0.31\textwidth}{0.4pt} & Dec 6, 2026\\[0.4cm]
+
+  \textbf{Supervisor AI Log Countersignature (p.~65):}\\
+  Syed Muhammad Saad Salman\\
+  \textit{(Logs: \code{docs/work/*/AI\_DISCLOSURE\_DECEMBER.md})} &
+  \includegraphics[height=1.15cm, keepaspectratio]{supervisor_signature.png}\\[-3pt]
+  & \rule{0.31\textwidth}{0.4pt} & Dec 6, 2026\\
+\end{tabular}
+\endgroup

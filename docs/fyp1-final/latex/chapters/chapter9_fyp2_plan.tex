@@ -1,0 +1,54 @@
+\chapter{Remaining FYP Plan}
+
+\section{Remaining Scope}
+To resolve the quantitative bottlenecks identified in FYP-I Final, each vertical enters FYP-II with a pre-registered baseline, dated schedule (Table~\ref{tab:fyp2}), and quantitative acceptance protocol satisfying Form~5 Clause~6~\cite{fast2026handbook}.
+
+\section{Remaining Modules and Features}
+\begin{itemize}
+  \item \textbf{V1 Retrieval Expansion (Umar):} Execute the full 2,000-query multi-year Suite~A / A-masked benchmark on the staging VM corpus (\code{OPEN-001}); mine causal \code{(SymptomPattern)-[:RESOLVED\_BY]->(Part)} edges from confirmed corrections to cut the 56.7\% symptom-to-root-cause gap; ablate curated FAA abbreviations (\code{XMTR}, \code{INOP}, \code{HYD}, \code{PWR}, \code{EMER}, \code{APU}, \code{CB}, \code{R\&R}) on 2024 tune; evaluate cross-encoder top-candidate reranking.
+  \item \textbf{V2 Integrity Hardening \& Reviewer Kappa (Shahmeer):} Enable \code{INTEGRITY\_POLICY=calibrated} in production (validated by the Dec~6 staging dry-run cutting review load $446 \rightarrow 84$); expand candidate classification from top-1 to top-3 ($\sim 8\%$ recall recovery); add a left/right location-token guard against sibling findings; conduct a 60-item human supervisor agreement study (Cohen's $\kappa \ge 0.80$~\cite{cohen1960kappa}).
+  \item \textbf{V3 Grounding Sign-Off, Model Selection \& M07 Academy (Usman):} Complete human spot-checks on V3 grounding labels (\code{OPEN-003}) before activating \code{SESSION\_GROUNDING\_FILE}; record final interactive 7B model selection from M4-verified runs (\code{qwen2.5:7b-instruct} 16.30~s vs.\ \code{mistral:7b-instruct} 24.92~s, Table~\ref{tab:m4}); enable live EIG questions backed by 8,316 backfilled Aura coded fields; expand upstream candidate coverage beyond 71.97\% omission; deliver \textbf{M07 Technician Academy} (RQ5 pre/post learner trials using consented closed sessions).
+  \item \textbf{Platform Completion (All):} Add Neo4j multi-tenant graph partitioning (\code{FR-04}/\code{NFR-05}), PDF/DOCX intake parsing (M06), and fleet analytics export (M08).
+\end{itemize}
+
+\section{Remaining Iterations}
+FYP-II executes across two structured iterations: \textbf{Iteration~3 (FYP-II Mid / Pre-Job Fair, Weeks~1--8)} targeting production cutover, recall expansion, multi-tenancy, and M07 Academy slice; and \textbf{Iteration~4 (FYP-II Final, Weeks~9--15)} targeting RQ5 cohort trials, moderated technician UAT, consolidated ablations, and final thesis handover.
+
+\section{Implementation Plan}
+Production flag cutovers (\code{INTEGRITY\_POLICY=calibrated}, \code{SESSION\_QUESTIONS\_ENABLED=true}) occur in Weeks~1--4 behind verified health probes and rollback procedures before introducing causal \code{RESOLVED\_BY} edges, top-3 integrity classification, and M07 Academy routes in Weeks~5--8.
+
+\section{Testing and Validation Plan}
+FYP-II expands verification along three tracks per Handbook Section~C.13.1~\cite{fast2026handbook}: (1)~\textbf{System Testing} preserving $\ge 80\%$ backend coverage plus multi-tenant Neo4j isolation checks; (2)~\textbf{Comparative Evaluation} running Suite~A 2,000-query benchmarks, 60-item human $\kappa$ agreement, and RQ5 pre/post learning gain tests; and (3)~\textbf{Moderated User Acceptance Testing (NFR-08)} executing supervised task sessions and System Usability Scale (\textbf{SUS $\ge 75$}) evaluation with domain reviewers across Assets, Review Workbench, and Conversational Investigations.
+
+\section{Deployment Plan}
+Staging (\code{dev1.corp.curatech.pk}) and Vercel (\code{halite-mu.vercel.app}) remain continuously deployed from \code{main} via GitHub Actions, while live defense and Job Fair demonstrations run with verified local Apple~M4 7B acceleration (\code{qwen2.5:7b-instruct} / \code{mistral:7b-instruct}) alongside automatic \code{allow\_degraded} fallback resilience.
+
+\section{Tentative Timeline}
+Table~\ref{tab:fyp2} defines Halite's FYP-II milestone schedule and quantitative acceptance gates.
+
+\begingroup
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{L{0.16\textwidth} L{0.11\textwidth} L{0.38\textwidth} L{0.26\textwidth}}
+\caption{Structured FYP-II Milestone Schedule and Quantitative Acceptance Gates}\label{tab:fyp2}\\
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{FYP-II Window} & \tblhdr{Verticals} & \tblhdr{Planned Deliverables} & \tblhdr{Acceptance Gate}\\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{HaliteNavy} \tblhdr{FYP-II Window} & \tblhdr{Verticals} & \tblhdr{Planned Deliverables} & \tblhdr{Acceptance Gate}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Weeks 1--4 & V1 / V2 / V3 & Production cutover to \code{INTEGRITY\_POLICY=calibrated} \& \code{SESSION\_QUESTIONS\_ENABLED=true}; V3 human grounding spot-check & Staging \code{/api/health} confirms calibrated policy \& live EIG; grounding signed off\\
+\rowcolor{HaliteRowTint} Weeks 5--8 (FYP-II Mid) & V1 / V2 / V3 & Suite~A 2,000-query VM run + \code{RESOLVED\_BY} causal mining; V2 top-3 + L/R guard; Neo4j tenancy; M07 Academy slice & Suite~A vs.\ B5 beats Mid baseline; V2 $\kappa \ge 0.80$; Job Fair gate\\
+Weeks 9--12 & V2 / V3 & Multi-operator \code{review\_decisions} collection; M07 Academy pre/post cohort trials (RQ5); M06 PDF/DOCX \& M08 export & Statistically tested RQ5 learning gain; PDF intake parser validated\\
+\rowcolor{HaliteRowTint} Weeks 13--15 (FYP-II Final) & All & Moderated technician UAT (\code{NFR-08}); consolidated ablation suite \& final FYP-II thesis submission & SUS $\ge 75$ achieved; 100\% open Form~10 actions closed with evidence\\
+\end{longtable}
+\endgroup
+
+\section{Expected Final Deliverables}
+FYP-II concludes with an integrated multi-tenant deployment across all nine modules (M01--M09), signed human validation and SUS usability reports, reproducible ablation benchmarks, updated Job Fair demonstration artifacts, and the complete FYP-II Final Report and handover package.

@@ -1,0 +1,101 @@
+\documentclass{fast-nuces-bs}
+
+% Graphics lookup: official FAST logo + shared high-DPI report assets & signatures
+\graphicspath{{./ThesisFigs/}{../report/assets/}}
+
+% =============================================================================
+% Project Metadata (FAST-NUCES BS Computer Science, Islamabad Campus)
+% =============================================================================
+\projectid{F26-131}
+\title{Halite: AI-Powered Maintenance Diagnostics and Asset Intelligence Platform}
+\subtitle{FYP-I Final Report (Version 2.0)}
+\runningtitle{Halite: AI-Powered Maintenance Diagnostics and Asset Intelligence Platform}
+
+\department{FAST School of Computing}
+\faculty{Computer Science}
+\degreename{Computer Science}
+\campuscity{Islamabad}
+\sessionduration{2023--2027}
+\degreemonth{December}
+\degreeyear{2026}
+
+\authorone{Shahmeer Atif}{23I-0711}
+\authortwo{Muhammad Umar}{23I-0782}
+\authorthree{Muhammad Usman Al Haq}{23I-0585}
+\supervisor{Syed Muhammad Saad Salman}
+
+% Convenience macros used across frontmatter declarations
+\def\projecttitle{Halite: AI-Powered Maintenance Diagnostics and Asset Intelligence Platform}
+\def\studentone{Shahmeer Atif (23I-0711)}
+\def\studenttwo{Muhammad Umar (23I-0782)}
+\def\studentthree{Muhammad Usman Al Haq (23I-0585)}
+
+% =============================================================================
+\begin{document}
+
+% --- Cover / Title Page (unnumbered; Handbook p. 17-18) ---
+\maketitle
+
+% --- Frontmatter (lowercase Roman numerals i, ii, iii, ... at top-right) ---
+\clearpage
+\pagenumbering{roman}
+\pagestyle{frontmatterstyle}
+
+\input{chapters/01_students_submission}
+\input{chapters/02_anti_plagiarism}
+\input{chapters/03_authors_declaration}
+\input{chapters/04_abstract}
+\input{chapters/05_acknowledgments}
+\input{chapters/06_executive_summary}
+
+% Table of Contents, List of Figures, List of Tables (single-spaced, Roman numbered)
+\clearpage
+\begingroup
+  \singlespacing
+  \setlength{\parskip}{0pt}
+  \pagestyle{frontmatterstyle}
+  \renewcommand{\thispagestyle}[1]{}
+  \tableofcontents
+  \clearpage
+  \addcontentsline{toc}{chapter}{List of Figures}
+  \listoffigures
+  \clearpage
+  \addcontentsline{toc}{chapter}{List of Tables}
+  \listoftables
+\endgroup
+
+\input{chapters/07_abbreviations}
+
+% --- Main Body (Arabic numerals 1, 2, 3, ...; suppressed on chapter p. 1) ---
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{bodystyle}
+
+\input{chapters/chapter1_introduction}
+\input{chapters/chapter2_research}
+\input{chapters/chapter3_iteration_plan}
+\input{chapters/chapter4_requirements}
+\input{chapters/chapter5_design}
+\input{chapters/chapter6_iterations}
+\input{chapters/chapter7_testing}
+\input{chapters/chapter8_management}
+\input{chapters/chapter9_fyp2_plan}
+\input{chapters/chapter10_conclusion}
+
+% --- References (IEEE-style numeric BibTeX) ---
+\clearpage
+\begingroup
+  \singlespacing
+  \addcontentsline{toc}{chapter}{References}
+  \markboth{References}{}
+  \bibliographystyle{IEEEtran}
+  \bibliography{references/references}
+\endgroup
+
+% --- Mandatory & Supporting Appendices (Forms #10 and #13 + Operational Receipts) ---
+\appendix
+\input{chapters/appendix_form10}
+\input{chapters/appendix_form13}
+\input{chapters/appendix_receipts}
+
+\end{document}
