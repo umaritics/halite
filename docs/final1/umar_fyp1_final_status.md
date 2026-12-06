@@ -3,14 +3,14 @@
 **Owner:** Muhammad Umar (Retrieval & Ranking)  
 **Prepared:** 2026-12-01  
 **Sources:** `docs/plan/AGENT_GUIDE_UMAR.md`, `docs/plan/BENCHMARK_PROTOCOL.md`, current `main`  
-**Updated:** 2026-12-05
+**Updated:** 2026-12-06
 
 ---
 
 ## Brief verdict
 
 **All engineering work packages (WP-U0 through WP-U7, Must + Should) are complete and tested.**  
-Remaining items are strictly Umar's human-only deliverables (manual ~30 failure classification via `evaluation/error_analysis_export.py`, optional abbreviation audit, and report/defense verification).
+Submission-ready drafts for error analysis, abbreviation decisions, report chapter, and defense slides are under `docs/work/umar/` and `docs/fyp1-final/`. Remaining work is Umar’s final review pass before demo / Form 13 handoff (optional staging UI click-through).
 
 ---
 
@@ -30,23 +30,21 @@ Remaining items are strictly Umar's human-only deliverables (manual ~30 failure 
 
 ---
 
-## What you personally still owe (review & rewrite only)
+## Final review checklist (documents are submission-ready)
 
-All engineering & draft deliverables are ready; Umar reviews, verifies against source FAA texts, and puts the report/slides in his own words for defense / Form 13:
-
-1. **Error analysis review (draft ready):** Review the exported 30 2025 failures and AI-drafted classifications in [`docs/work/umar/error_analysis_2025_b2_sheet.csv`](../work/umar/error_analysis_2025_b2_sheet.csv), [`docs/work/umar/error_analysis_2025_b2_draft.csv`](../work/umar/error_analysis_2025_b2_draft.csv), and [`docs/work/umar/error_analysis_2025_b2_classified_draft.md`](../work/umar/error_analysis_2025_b2_classified_draft.md) *(optional: run `--ranker b5` on the staging VM for full 2023–2025 FastEmbed comparison)*.
-2. **Narrative abbreviation sign-off (draft ready):** Review the 100 real narratives in [`docs/work/umar/narrative_sample_100.csv`](../work/umar/narrative_sample_100.csv) and [`docs/work/umar/narrative_abbreviations_draft.md`](../work/umar/narrative_abbreviations_draft.md) before populating `ABBREVIATIONS`.
-3. **Report & defense prep (drafts ready):** Review & personalize [`docs/fyp1-final/UMAR_FINAL_REPORT_DRAFT.md`](../fyp1-final/UMAR_FINAL_REPORT_DRAFT.md) and [`docs/fyp1-final/UMAR_DEFENSE_SLIDES.md`](../fyp1-final/UMAR_DEFENSE_SLIDES.md). Every metric references `docs/mid1/logs/`.
-4. **Optional Presentation verification:** Confirm `/app/evaluation`, `/app/search`, and `/app/graph` render cleanly on staging before defense.
+1. **Error analysis:** [`docs/work/umar/error_analysis_2025_b2_sheet.csv`](../work/umar/error_analysis_2025_b2_sheet.csv) and [`error_analysis_2025_b2_classified_draft.md`](../work/umar/error_analysis_2025_b2_classified_draft.md) — 30 cases classified (17 symptom→root-cause, 6 taxonomy, 3 blank, 3 near-miss, 1 early-year). Skim original/correction text; change a row only if you disagree.
+2. **Abbreviations:** [`narrative_abbreviations_draft.md`](../work/umar/narrative_abbreviations_draft.md) — FYP-I leaves `ABBREVIATIONS` empty; curated FYP-II subset listed in §4. Confirm or edit the subset.
+3. **Report & defense:** [`UMAR_FINAL_REPORT_DRAFT.md`](../fyp1-final/UMAR_FINAL_REPORT_DRAFT.md) and [`UMAR_DEFENSE_SLIDES.md`](../fyp1-final/UMAR_DEFENSE_SLIDES.md) — numbers from `docs/mid1/logs/`. Read once aloud; tweak wording if needed.
+4. **Form 13:** tick checkboxes in [`AI_DISCLOSURE_DECEMBER.md`](../work/umar/AI_DISCLOSURE_DECEMBER.md) after that review.
+5. **Optional before demo:** click `/app/evaluation`, `/app/search`, `/app/graph` on staging.
 
 ---
 
 ## Suggested finish order
 
-1. **WP-U5** apply Part/System/Model migration on Aura (backup already on VM).  
-2. Your **error analysis** (~30 B5 failures) + report tables.  
-3. Case-replay polish in Lab (Should) if time remains.  
-4. Vercel: frontend-only deploy (DEC-20261202); prune old deployments if storage still high.
+1. Skim the 30-case sheet + abbreviation §4 decision (30–60 min).  
+2. Read report chapter + rehearse 6 defense slides.  
+3. Tick Form 13 checklist; optional staging UI check.
 
 ---
 

@@ -1,13 +1,15 @@
-# FAA Maintenance Abbreviations Audit — 100 Sampled 2025 Narratives (Draft for Umar)
+# FAA Maintenance Abbreviations Audit — 100 Sampled 2025 Narratives
 
-> **Source:** Verbatim inspection of all 100 rows exported to [`docs/work/umar/narrative_sample_100.csv`](narrative_sample_100.csv) (`seed=42`, sampled from `backend/data/raw/SDR-2025.csv`).
-> **Policy note (`AGENT_GUIDE_UMAR.md §4.2 & §7`):** Per vertical rules, `backend/retrieval/text.py::ABBREVIATIONS` is intentionally left for Umar to decide. Only abbreviations **directly observed in these 100 narratives** are listed below; adding any of them to BM25 tokenization requires re-evaluating on the **2024 tune split** before touching 2025.
+**Owner:** Muhammad Umar (V1 — Retrieval & Ranking)  
+**Sample:** 100 narratives from `backend/data/raw/SDR-2025.csv` (`seed=42`)  
+**Export:** [`narrative_sample_100.csv`](narrative_sample_100.csv)  
+**Policy:** Only abbreviations observed in this sample are listed. Expanding the production tokenizer (`backend/retrieval/text.py::ABBREVIATIONS`) requires a 2024 tune-split ablation before any 2025 re-measurement.
 
 ---
 
 ## 1. Documentation & Authority References
 
-| Token(s) seen | Expansion (aviation domain) | Example `record_id` in `narrative_sample_100.csv` |
+| Token(s) seen | Expansion | Example `record_id` |
 | --- | --- | --- |
 | `AMM` | Aircraft Maintenance Manual | `SWAA2025033103168`, `DALA2025061604547`, `AALA202506202086` |
 | `SRM` | Structural Repair Manual | `REXA2025012100064`, `DALA2025072205505`, `SWAA2025041403932` |
@@ -24,7 +26,7 @@
 
 ## 2. Maintenance Actions, Inspections & Operational Dispositions
 
-| Token(s) seen | Expansion (aviation domain) | Example `record_id` in `narrative_sample_100.csv` |
+| Token(s) seen | Expansion | Example `record_id` |
 | --- | --- | --- |
 | `IAW`, `I.A.W` | In Accordance With | `REXA2025012100064`, `SWAA2025072486799` |
 | `C/W` | Complied With | `SWAA2025041403932`, `DALA2025061304493`, `QXEA2025031700061` |
@@ -41,7 +43,7 @@
 
 ## 3. Aircraft Geometry, Positions & Systems
 
-| Token(s) seen | Expansion (aviation domain) | Example `record_id` in `narrative_sample_100.csv` |
+| Token(s) seen | Expansion | Example `record_id` |
 | --- | --- | --- |
 | `FWD`, `AFT`, `LH`, `L/H`, `LT`, `RH`, `R/H`, `RT` | Forward / Aft / Left Hand / Right Hand | `REXA2025012100064`, `SWAA2025041403932`, `CALA2025032603217`, `9WGA2025092554675` |
 | `I/B`, `INBD`, `O/B`, `OTBD`, `L/E`, `T/E` | Inboard / Outboard / Leading Edge / Trailing Edge | `SWAA2025033103168`, `CALA2025021800376`, `R61A202509050038`, `DALA2025030401696` |
@@ -53,7 +55,31 @@
 
 ---
 
-## 4. Recommended Curated Subset for Production Tokenizer (Optional Umar Approval)
+## 4. Decision for FYP-I / FYP-II
 
-Because expanding noisy structural coordinate abbreviations (`STA`, `BS`, `STR`) does not help identify failed components, the highest-leverage subset for retrieval tokenization (if tested on 2024 tune first) is **component & action abbreviations**:
-- `{"XMTR": "TRANSMITTER", "INOP": "INOPERATIVE", "HYD": "HYDRAULIC", "PWR": "POWER", "EMER": "EMERGENCY", "POS": "POSITION", "ACT": "ACTUATOR", "SYS": "SYSTEM", "APU": "AUXILIARY POWER UNIT", "EPSU": "EMERGENCY POWER SUPPLY UNIT", "PTU": "POWER TRANSFER UNIT", "CB": "CIRCUIT BREAKER"}`
+**FYP-I production:** leave `ABBREVIATIONS` empty. Manual and structural tokens (`AMM`, `STA`, `BS`, `STR`) are useful for a glossary but do not identify failed components, so they are not enabled in the tokenizer.
+
+**FYP-II candidate subset** (component and action expansions only; must be ablated on the 2024 tune split before any 2025 claim):
+
+```python
+{
+    "XMTR": "TRANSMITTER",
+    "INOP": "INOPERATIVE",
+    "HYD": "HYDRAULIC",
+    "PWR": "POWER",
+    "EMER": "EMERGENCY",
+    "POS": "POSITION",
+    "ACT": "ACTUATOR",
+    "SYS": "SYSTEM",
+    "APU": "AUXILIARY POWER UNIT",
+    "EPSU": "EMERGENCY POWER SUPPLY UNIT",
+    "PTU": "POWER TRANSFER UNIT",
+    "CB": "CIRCUIT BREAKER",
+    "R/R": "REMOVED AND REPLACED",
+    "R&R": "REMOVED AND REPLACED",
+}
+```
+
+**Skip for tokenizer (glossary only):** documentation refs (`AMM`, `SRM`, `FIM`, `WDM`, `CMM`), process tokens (`IAW`, `C/W`, `MEL`, `RII`), and structural coordinates (`STA`, `FS`, `BS`, `WSTA`, `LBL`, `RBL`, `WL`, `STR`, `FR`).
+
+---
