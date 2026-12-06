@@ -1,0 +1,1000 @@
+{
+  "source": "data\\raw\\SDR-2023.csv",
+  "rows_scanned": 62691,
+  "min_support": 20,
+  "abbreviation_count": 165,
+  "unsupported_count": 0,
+  "unsupported": [],
+  "entries": [
+    {
+      "abbr": "SRM",
+      "expansion": "STRUCTURAL REPAIR MANUAL",
+      "count_2023": 38401,
+      "supported": true
+    },
+    {
+      "abbr": "IAW",
+      "expansion": "IN ACCORDANCE WITH",
+      "count_2023": 29204,
+      "supported": true
+    },
+    {
+      "abbr": "AMM",
+      "expansion": "AIRCRAFT MAINTENANCE MANUAL",
+      "count_2023": 25198,
+      "supported": true
+    },
+    {
+      "abbr": "REF",
+      "expansion": "REFERENCE",
+      "count_2023": 14334,
+      "supported": true
+    },
+    {
+      "abbr": "FWD",
+      "expansion": "FORWARD",
+      "count_2023": 14155,
+      "supported": true
+    },
+    {
+      "abbr": "REV",
+      "expansion": "REVERSER",
+      "count_2023": 11854,
+      "supported": true
+    },
+    {
+      "abbr": "OPS",
+      "expansion": "OPERATIONS",
+      "count_2023": 9271,
+      "supported": true
+    },
+    {
+      "abbr": "RH",
+      "expansion": "RIGHT",
+      "count_2023": 7229,
+      "supported": true
+    },
+    {
+      "abbr": "LH",
+      "expansion": "LEFT",
+      "count_2023": 6708,
+      "supported": true
+    },
+    {
+      "abbr": "INOP",
+      "expansion": "INOPERATIVE",
+      "count_2023": 3772,
+      "supported": true
+    },
+    {
+      "abbr": "ENG",
+      "expansion": "ENGINE",
+      "count_2023": 3729,
+      "supported": true
+    },
+    {
+      "abbr": "APU",
+      "expansion": "AUXILIARY POWER UNIT",
+      "count_2023": 2448,
+      "supported": true
+    },
+    {
+      "abbr": "LT",
+      "expansion": "LIGHT",
+      "count_2023": 2418,
+      "supported": true
+    },
+    {
+      "abbr": "ASSY",
+      "expansion": "ASSEMBLY",
+      "count_2023": 2141,
+      "supported": true
+    },
+    {
+      "abbr": "FIM",
+      "expansion": "FAULT ISOLATION MANUAL",
+      "count_2023": 2063,
+      "supported": true
+    },
+    {
+      "abbr": "MEL",
+      "expansion": "MINIMUM EQUIPMENT LIST",
+      "count_2023": 1983,
+      "supported": true
+    },
+    {
+      "abbr": "PN",
+      "expansion": "PART NUMBER",
+      "count_2023": 1804,
+      "supported": true
+    },
+    {
+      "abbr": "FLT",
+      "expansion": "FLIGHT",
+      "count_2023": 1740,
+      "supported": true
+    },
+    {
+      "abbr": "PAX",
+      "expansion": "PASSENGER",
+      "count_2023": 1709,
+      "supported": true
+    },
+    {
+      "abbr": "STAB",
+      "expansion": "STABILIZER",
+      "count_2023": 1570,
+      "supported": true
+    },
+    {
+      "abbr": "SN",
+      "expansion": "SERIAL NUMBER",
+      "count_2023": 1351,
+      "supported": true
+    },
+    {
+      "abbr": "EMER",
+      "expansion": "EMERGENCY",
+      "count_2023": 1340,
+      "supported": true
+    },
+    {
+      "abbr": "APPROX",
+      "expansion": "APPROXIMATELY",
+      "count_2023": 1224,
+      "supported": true
+    },
+    {
+      "abbr": "INSP",
+      "expansion": "INSPECTION",
+      "count_2023": 1191,
+      "supported": true
+    },
+    {
+      "abbr": "LAV",
+      "expansion": "LAVATORY",
+      "count_2023": 1124,
+      "supported": true
+    },
+    {
+      "abbr": "QTY",
+      "expansion": "QUANTITY",
+      "count_2023": 1085,
+      "supported": true
+    },
+    {
+      "abbr": "EO",
+      "expansion": "ENGINEERING ORDER",
+      "count_2023": 1076,
+      "supported": true
+    },
+    {
+      "abbr": "MSG",
+      "expansion": "MESSAGE",
+      "count_2023": 1048,
+      "supported": true
+    },
+    {
+      "abbr": "TEMP",
+      "expansion": "TEMPERATURE",
+      "count_2023": 1035,
+      "supported": true
+    },
+    {
+      "abbr": "CK",
+      "expansion": "CHECK",
+      "count_2023": 1029,
+      "supported": true
+    },
+    {
+      "abbr": "ECAM",
+      "expansion": "ELECTRONIC CENTRALIZED AIRCRAFT MONITOR",
+      "count_2023": 1016,
+      "supported": true
+    },
+    {
+      "abbr": "CAL",
+      "expansion": "CALIBRATE",
+      "count_2023": 959,
+      "supported": true
+    },
+    {
+      "abbr": "HYD",
+      "expansion": "HYDRAULIC",
+      "count_2023": 904,
+      "supported": true
+    },
+    {
+      "abbr": "SVC",
+      "expansion": "SERVICE",
+      "count_2023": 842,
+      "supported": true
+    },
+    {
+      "abbr": "SDR",
+      "expansion": "SERVICE DIFFICULTY REPORT",
+      "count_2023": 829,
+      "supported": true
+    },
+    {
+      "abbr": "PRI",
+      "expansion": "PRIMARY",
+      "count_2023": 823,
+      "supported": true
+    },
+    {
+      "abbr": "MLG",
+      "expansion": "MAIN LANDING GEAR",
+      "count_2023": 814,
+      "supported": true
+    },
+    {
+      "abbr": "EICAS",
+      "expansion": "ENGINE INDICATING CREW ALERTING SYSTEM",
+      "count_2023": 807,
+      "supported": true
+    },
+    {
+      "abbr": "FMC",
+      "expansion": "FLIGHT MANAGEMENT COMPUTER",
+      "count_2023": 786,
+      "supported": true
+    },
+    {
+      "abbr": "AC",
+      "expansion": "ALTERNATING CURRENT",
+      "count_2023": 774,
+      "supported": true
+    },
+    {
+      "abbr": "SYS",
+      "expansion": "SYSTEM",
+      "count_2023": 766,
+      "supported": true
+    },
+    {
+      "abbr": "CHK",
+      "expansion": "CHECK",
+      "count_2023": 718,
+      "supported": true
+    },
+    {
+      "abbr": "OP",
+      "expansion": "OPERATION",
+      "count_2023": 673,
+      "supported": true
+    },
+    {
+      "abbr": "AD",
+      "expansion": "AIRWORTHINESS DIRECTIVE",
+      "count_2023": 551,
+      "supported": true
+    },
+    {
+      "abbr": "AUTO",
+      "expansion": "AUTOMATIC",
+      "count_2023": 528,
+      "supported": true
+    },
+    {
+      "abbr": "WS",
+      "expansion": "WINDSHIELD",
+      "count_2023": 472,
+      "supported": true
+    },
+    {
+      "abbr": "NLG",
+      "expansion": "NOSE LANDING GEAR",
+      "count_2023": 467,
+      "supported": true
+    },
+    {
+      "abbr": "EMERG",
+      "expansion": "EMERGENCY",
+      "count_2023": 419,
+      "supported": true
+    },
+    {
+      "abbr": "MAX",
+      "expansion": "MAXIMUM",
+      "count_2023": 419,
+      "supported": true
+    },
+    {
+      "abbr": "PRESS",
+      "expansion": "PRESSURE",
+      "count_2023": 406,
+      "supported": true
+    },
+    {
+      "abbr": "MAINT",
+      "expansion": "MAINTENANCE",
+      "count_2023": 400,
+      "supported": true
+    },
+    {
+      "abbr": "EGT",
+      "expansion": "EXHAUST GAS TEMPERATURE",
+      "count_2023": 379,
+      "supported": true
+    },
+    {
+      "abbr": "IPC",
+      "expansion": "ILLUSTRATED PARTS CATALOG",
+      "count_2023": 379,
+      "supported": true
+    },
+    {
+      "abbr": "CONT",
+      "expansion": "CONTROL",
+      "count_2023": 371,
+      "supported": true
+    },
+    {
+      "abbr": "IDG",
+      "expansion": "INTEGRATED DRIVE GENERATOR",
+      "count_2023": 370,
+      "supported": true
+    },
+    {
+      "abbr": "GEN",
+      "expansion": "GENERATOR",
+      "count_2023": 354,
+      "supported": true
+    },
+    {
+      "abbr": "ALT",
+      "expansion": "ALTITUDE ALTERNATOR",
+      "count_2023": 339,
+      "supported": true
+    },
+    {
+      "abbr": "HF",
+      "expansion": "HIGH FREQUENCY",
+      "count_2023": 327,
+      "supported": true
+    },
+    {
+      "abbr": "PNL",
+      "expansion": "PANEL",
+      "count_2023": 308,
+      "supported": true
+    },
+    {
+      "abbr": "BATT",
+      "expansion": "BATTERY",
+      "count_2023": 290,
+      "supported": true
+    },
+    {
+      "abbr": "COMP",
+      "expansion": "COMPONENT COMPRESSOR",
+      "count_2023": 286,
+      "supported": true
+    },
+    {
+      "abbr": "SB",
+      "expansion": "SERVICE BULLETIN",
+      "count_2023": 278,
+      "supported": true
+    },
+    {
+      "abbr": "ACFT",
+      "expansion": "AIRCRAFT",
+      "count_2023": 271,
+      "supported": true
+    },
+    {
+      "abbr": "ECS",
+      "expansion": "ENVIRONMENTAL CONTROL SYSTEM",
+      "count_2023": 269,
+      "supported": true
+    },
+    {
+      "abbr": "POS",
+      "expansion": "POSITION",
+      "count_2023": 269,
+      "supported": true
+    },
+    {
+      "abbr": "MIN",
+      "expansion": "MINIMUM",
+      "count_2023": 253,
+      "supported": true
+    },
+    {
+      "abbr": "N1",
+      "expansion": "LOW PRESSURE ROTOR SPEED",
+      "count_2023": 251,
+      "supported": true
+    },
+    {
+      "abbr": "CB",
+      "expansion": "CIRCUIT BREAKER",
+      "count_2023": 247,
+      "supported": true
+    },
+    {
+      "abbr": "CAB",
+      "expansion": "CABIN",
+      "count_2023": 236,
+      "supported": true
+    },
+    {
+      "abbr": "MOD",
+      "expansion": "MODULE",
+      "count_2023": 195,
+      "supported": true
+    },
+    {
+      "abbr": "LO",
+      "expansion": "LOW",
+      "count_2023": 187,
+      "supported": true
+    },
+    {
+      "abbr": "O2",
+      "expansion": "OXYGEN",
+      "count_2023": 182,
+      "supported": true
+    },
+    {
+      "abbr": "CDL",
+      "expansion": "CONFIGURATION DEVIATION LIST",
+      "count_2023": 174,
+      "supported": true
+    },
+    {
+      "abbr": "ELEC",
+      "expansion": "ELECTRICAL",
+      "count_2023": 172,
+      "supported": true
+    },
+    {
+      "abbr": "N2",
+      "expansion": "HIGH PRESSURE ROTOR SPEED",
+      "count_2023": 166,
+      "supported": true
+    },
+    {
+      "abbr": "EXT",
+      "expansion": "EXTINGUISHER",
+      "count_2023": 161,
+      "supported": true
+    },
+    {
+      "abbr": "PWR",
+      "expansion": "POWER",
+      "count_2023": 161,
+      "supported": true
+    },
+    {
+      "abbr": "PRSOV",
+      "expansion": "PRESSURE REGULATING SHUTOFF VALVE",
+      "count_2023": 152,
+      "supported": true
+    },
+    {
+      "abbr": "DET",
+      "expansion": "DETECTOR",
+      "count_2023": 147,
+      "supported": true
+    },
+    {
+      "abbr": "SEC",
+      "expansion": "SECONDARY",
+      "count_2023": 146,
+      "supported": true
+    },
+    {
+      "abbr": "VSV",
+      "expansion": "VARIABLE STATOR VANE",
+      "count_2023": 145,
+      "supported": true
+    },
+    {
+      "abbr": "WX",
+      "expansion": "WEATHER",
+      "count_2023": 143,
+      "supported": true
+    },
+    {
+      "abbr": "IND",
+      "expansion": "INDICATOR",
+      "count_2023": 141,
+      "supported": true
+    },
+    {
+      "abbr": "GND",
+      "expansion": "GROUND",
+      "count_2023": 138,
+      "supported": true
+    },
+    {
+      "abbr": "SHIM",
+      "expansion": "SHIMMY",
+      "count_2023": 130,
+      "supported": true
+    },
+    {
+      "abbr": "BAT",
+      "expansion": "BATTERY",
+      "count_2023": 126,
+      "supported": true
+    },
+    {
+      "abbr": "EDP",
+      "expansion": "ENGINE DRIVEN PUMP",
+      "count_2023": 124,
+      "supported": true
+    },
+    {
+      "abbr": "AUX",
+      "expansion": "AUXILIARY",
+      "count_2023": 112,
+      "supported": true
+    },
+    {
+      "abbr": "NAV",
+      "expansion": "NAVIGATION",
+      "count_2023": 111,
+      "supported": true
+    },
+    {
+      "abbr": "LTS",
+      "expansion": "LIGHTS",
+      "count_2023": 108,
+      "supported": true
+    },
+    {
+      "abbr": "HI",
+      "expansion": "HIGH",
+      "count_2023": 105,
+      "supported": true
+    },
+    {
+      "abbr": "SW",
+      "expansion": "SWITCH",
+      "count_2023": 101,
+      "supported": true
+    },
+    {
+      "abbr": "OVHT",
+      "expansion": "OVERHEAT",
+      "count_2023": 100,
+      "supported": true
+    },
+    {
+      "abbr": "FADEC",
+      "expansion": "FULL AUTHORITY DIGITAL ENGINE CONTROL",
+      "count_2023": 99,
+      "supported": true
+    },
+    {
+      "abbr": "RMVD",
+      "expansion": "REMOVED",
+      "count_2023": 98,
+      "supported": true
+    },
+    {
+      "abbr": "SATCOM",
+      "expansion": "SATELLITE COMMUNICATIONS",
+      "count_2023": 96,
+      "supported": true
+    },
+    {
+      "abbr": "LVL",
+      "expansion": "LEVEL",
+      "count_2023": 93,
+      "supported": true
+    },
+    {
+      "abbr": "HPSOV",
+      "expansion": "HIGH PRESSURE SHUTOFF VALVE",
+      "count_2023": 91,
+      "supported": true
+    },
+    {
+      "abbr": "DC",
+      "expansion": "DIRECT CURRENT",
+      "count_2023": 87,
+      "supported": true
+    },
+    {
+      "abbr": "LRU",
+      "expansion": "LINE REPLACEABLE UNIT",
+      "count_2023": 85,
+      "supported": true
+    },
+    {
+      "abbr": "PSU",
+      "expansion": "PASSENGER SERVICE UNIT",
+      "count_2023": 85,
+      "supported": true
+    },
+    {
+      "abbr": "LG",
+      "expansion": "LANDING GEAR",
+      "count_2023": 84,
+      "supported": true
+    },
+    {
+      "abbr": "TAT",
+      "expansion": "TOTAL AIR TEMPERATURE",
+      "count_2023": 84,
+      "supported": true
+    },
+    {
+      "abbr": "NORM",
+      "expansion": "NORMAL",
+      "count_2023": 76,
+      "supported": true
+    },
+    {
+      "abbr": "TCAS",
+      "expansion": "TRAFFIC COLLISION AVOIDANCE SYSTEM",
+      "count_2023": 75,
+      "supported": true
+    },
+    {
+      "abbr": "VLV",
+      "expansion": "VALVE",
+      "count_2023": 73,
+      "supported": true
+    },
+    {
+      "abbr": "AOA",
+      "expansion": "ANGLE OF ATTACK",
+      "count_2023": 71,
+      "supported": true
+    },
+    {
+      "abbr": "BRK",
+      "expansion": "BRAKE",
+      "count_2023": 67,
+      "supported": true
+    },
+    {
+      "abbr": "VBV",
+      "expansion": "VARIABLE BLEED VALVE",
+      "count_2023": 66,
+      "supported": true
+    },
+    {
+      "abbr": "PRV",
+      "expansion": "PRESSURE REGULATING VALVE",
+      "count_2023": 63,
+      "supported": true
+    },
+    {
+      "abbr": "EPR",
+      "expansion": "ENGINE PRESSURE RATIO",
+      "count_2023": 62,
+      "supported": true
+    },
+    {
+      "abbr": "HPC",
+      "expansion": "HIGH PRESSURE COMPRESSOR",
+      "count_2023": 62,
+      "supported": true
+    },
+    {
+      "abbr": "IGN",
+      "expansion": "IGNITION",
+      "count_2023": 62,
+      "supported": true
+    },
+    {
+      "abbr": "ELT",
+      "expansion": "EMERGENCY LOCATOR TRANSMITTER",
+      "count_2023": 60,
+      "supported": true
+    },
+    {
+      "abbr": "GCU",
+      "expansion": "GENERATOR CONTROL UNIT",
+      "count_2023": 58,
+      "supported": true
+    },
+    {
+      "abbr": "CTRL",
+      "expansion": "CONTROL",
+      "count_2023": 57,
+      "supported": true
+    },
+    {
+      "abbr": "HMU",
+      "expansion": "HYDROMECHANICAL UNIT",
+      "count_2023": 57,
+      "supported": true
+    },
+    {
+      "abbr": "PCU",
+      "expansion": "POWER CONTROL UNIT",
+      "count_2023": 57,
+      "supported": true
+    },
+    {
+      "abbr": "FQIS",
+      "expansion": "FUEL QUANTITY INDICATING SYSTEM",
+      "count_2023": 56,
+      "supported": true
+    },
+    {
+      "abbr": "ADC",
+      "expansion": "AIR DATA COMPUTER",
+      "count_2023": 52,
+      "supported": true
+    },
+    {
+      "abbr": "PTU",
+      "expansion": "POWER TRANSFER UNIT",
+      "count_2023": 52,
+      "supported": true
+    },
+    {
+      "abbr": "ADJ",
+      "expansion": "ADJUST",
+      "count_2023": 48,
+      "supported": true
+    },
+    {
+      "abbr": "COM",
+      "expansion": "COMMUNICATION",
+      "count_2023": 48,
+      "supported": true
+    },
+    {
+      "abbr": "INST",
+      "expansion": "INSTRUMENT",
+      "count_2023": 47,
+      "supported": true
+    },
+    {
+      "abbr": "VNAV",
+      "expansion": "VERTICAL NAVIGATION",
+      "count_2023": 47,
+      "supported": true
+    },
+    {
+      "abbr": "ALTN",
+      "expansion": "ALTERNATE",
+      "count_2023": 45,
+      "supported": true
+    },
+    {
+      "abbr": "COMM",
+      "expansion": "COMMUNICATION",
+      "count_2023": 44,
+      "supported": true
+    },
+    {
+      "abbr": "STBY",
+      "expansion": "STANDBY",
+      "count_2023": 44,
+      "supported": true
+    },
+    {
+      "abbr": "WARN",
+      "expansion": "WARNING",
+      "count_2023": 43,
+      "supported": true
+    },
+    {
+      "abbr": "LPT",
+      "expansion": "LOW PRESSURE TURBINE",
+      "count_2023": 42,
+      "supported": true
+    },
+    {
+      "abbr": "PROP",
+      "expansion": "PROPELLER",
+      "count_2023": 42,
+      "supported": true
+    },
+    {
+      "abbr": "TRU",
+      "expansion": "TRANSFORMER RECTIFIER UNIT",
+      "count_2023": 42,
+      "supported": true
+    },
+    {
+      "abbr": "DIFF",
+      "expansion": "DIFFERENTIAL",
+      "count_2023": 41,
+      "supported": true
+    },
+    {
+      "abbr": "FCU",
+      "expansion": "FUEL CONTROL UNIT",
+      "count_2023": 41,
+      "supported": true
+    },
+    {
+      "abbr": "LNAV",
+      "expansion": "LATERAL NAVIGATION",
+      "count_2023": 40,
+      "supported": true
+    },
+    {
+      "abbr": "ACARS",
+      "expansion": "AIRCRAFT COMMUNICATIONS ADDRESSING AND REPORTING SYSTEM",
+      "count_2023": 39,
+      "supported": true
+    },
+    {
+      "abbr": "RPL",
+      "expansion": "REPLACED",
+      "count_2023": 39,
+      "supported": true
+    },
+    {
+      "abbr": "VHF",
+      "expansion": "VERY HIGH FREQUENCY",
+      "count_2023": 39,
+      "supported": true
+    },
+    {
+      "abbr": "MAG",
+      "expansion": "MAGNETO",
+      "count_2023": 38,
+      "supported": true
+    },
+    {
+      "abbr": "FD",
+      "expansion": "FLIGHT DIRECTOR",
+      "count_2023": 36,
+      "supported": true
+    },
+    {
+      "abbr": "ELEV",
+      "expansion": "ELEVATOR",
+      "count_2023": 34,
+      "supported": true
+    },
+    {
+      "abbr": "ITT",
+      "expansion": "INTERSTAGE TURBINE TEMPERATURE",
+      "count_2023": 34,
+      "supported": true
+    },
+    {
+      "abbr": "FMS",
+      "expansion": "FLIGHT MANAGEMENT SYSTEM",
+      "count_2023": 33,
+      "supported": true
+    },
+    {
+      "abbr": "HPT",
+      "expansion": "HIGH PRESSURE TURBINE",
+      "count_2023": 33,
+      "supported": true
+    },
+    {
+      "abbr": "GRD",
+      "expansion": "GROUND",
+      "count_2023": 31,
+      "supported": true
+    },
+    {
+      "abbr": "FF",
+      "expansion": "FUEL FLOW",
+      "count_2023": 29,
+      "supported": true
+    },
+    {
+      "abbr": "EFIS",
+      "expansion": "ELECTRONIC FLIGHT INSTRUMENT SYSTEM",
+      "count_2023": 28,
+      "supported": true
+    },
+    {
+      "abbr": "FDR",
+      "expansion": "FLIGHT DATA RECORDER",
+      "count_2023": 28,
+      "supported": true
+    },
+    {
+      "abbr": "LPC",
+      "expansion": "LOW PRESSURE COMPRESSOR",
+      "count_2023": 28,
+      "supported": true
+    },
+    {
+      "abbr": "BLD",
+      "expansion": "BLEED",
+      "count_2023": 27,
+      "supported": true
+    },
+    {
+      "abbr": "RAT",
+      "expansion": "RAM AIR TURBINE",
+      "count_2023": 27,
+      "supported": true
+    },
+    {
+      "abbr": "CBS",
+      "expansion": "CIRCUIT BREAKERS",
+      "count_2023": 26,
+      "supported": true
+    },
+    {
+      "abbr": "GPS",
+      "expansion": "GLOBAL POSITIONING SYSTEM",
+      "count_2023": 26,
+      "supported": true
+    },
+    {
+      "abbr": "OXY",
+      "expansion": "OXYGEN",
+      "count_2023": 26,
+      "supported": true
+    },
+    {
+      "abbr": "PRES",
+      "expansion": "PRESSURE",
+      "count_2023": 26,
+      "supported": true
+    },
+    {
+      "abbr": "EMDP",
+      "expansion": "ELECTRIC MOTOR DRIVEN PUMP",
+      "count_2023": 25,
+      "supported": true
+    },
+    {
+      "abbr": "XFER",
+      "expansion": "TRANSFER",
+      "count_2023": 25,
+      "supported": true
+    },
+    {
+      "abbr": "ANT",
+      "expansion": "ANTENNA",
+      "count_2023": 23,
+      "supported": true
+    },
+    {
+      "abbr": "AIL",
+      "expansion": "AILERON",
+      "count_2023": 22,
+      "supported": true
+    },
+    {
+      "abbr": "REG",
+      "expansion": "REGULATOR",
+      "count_2023": 22,
+      "supported": true
+    },
+    {
+      "abbr": "THR",
+      "expansion": "THROTTLE",
+      "count_2023": 21,
+      "supported": true
+    },
+    {
+      "abbr": "CONN",
+      "expansion": "CONNECTOR",
+      "count_2023": 20,
+      "supported": true
+    },
+    {
+      "abbr": "FMU",
+      "expansion": "FUEL METERING UNIT",
+      "count_2023": 20,
+      "supported": true
+    },
+    {
+      "abbr": "TERM",
+      "expansion": "TERMINAL",
+      "count_2023": 20,
+      "supported": true
+    },
+    {
+      "abbr": "XFR",
+      "expansion": "TRANSFER",
+      "count_2023": 20,
+      "supported": true
+    }
+  ]
+}

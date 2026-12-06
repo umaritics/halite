@@ -37,17 +37,35 @@ def main() -> None:
     parser.add_argument(
         "--ranker",
         choices=(
-            "b0", "b1", "b2", "b3", "b4", "b5", "b6",
+            "b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7",
             "all", "both", "lexical", "hybrid", "graph", "fitted",
         ),
         default="both",
-        help="all=b0–b6, hybrid=b5, fitted=b6, lexical=b2+b3, graph=b4, both=b0+b1",
+        help="all=b0-b7, hybrid=b5, fitted=b6, b7=hybrid_v2, lexical=b2+b3, graph=b4, both=b0+b1",
     )
     parser.add_argument(
         "--b6-weights",
         type=Path,
         default=Path("data/evaluation/b6_weights.json"),
         help="Fitted weights JSON from evaluation/fit.py (2024 only)",
+    )
+    parser.add_argument(
+        "--b7-config",
+        type=Path,
+        default=Path("evaluation/params/b7_config_v1.json"),
+        help="Frozen V2Config JSON for b7 (hybrid_v2)",
+    )
+    parser.add_argument(
+        "--assoc-model",
+        type=Path,
+        default=None,
+        help="Optional prefit SymptomPartAssociation .json.gz path (defaults to fitting on split train years)",
+    )
+    parser.add_argument(
+        "--rerank-backend",
+        choices=("fastembed", "none"),
+        default="fastembed",
+        help="Cross-encoder backend for b7 (none for CI/tests)",
     )
     parser.add_argument(
         "--embedding-backend",
@@ -78,6 +96,9 @@ def main() -> None:
         embedding_backend=args.embedding_backend,
         embedding_cache_dir=args.embedding_cache_dir,
         b6_weights_path=args.b6_weights if args.b6_weights.is_file() else None,
+        b7_config_path=args.b7_config if args.b7_config.is_file() else None,
+        assoc_model_path=args.assoc_model if args.assoc_model and args.assoc_model.is_file() else None,
+        rerank_backend=args.rerank_backend,
     )
 
     results = {
@@ -93,7 +114,7 @@ def main() -> None:
     if args.ranker == "both":
         rankers = ("b0", "b1")
     elif args.ranker == "all":
-        rankers = ("b0", "b1", "b2", "b3", "b4", "b5", "b6")
+        rankers = ("b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7")
     elif args.ranker == "hybrid":
         rankers = ("b5",)
     elif args.ranker == "fitted":

@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-06T20:40:09.439264+00:00",
+  "config": {
+    "raw_dir": "data\\raw",
+    "pairs": "data\\processed\\correction_pairs.csv",
+    "split": "tune",
+    "max_pairs": null
+  },
+  "runs": [
+    {
+      "suite": "B",
+      "ranker": "b2",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2638,
+      "top3_accuracy": 0.3884,
+      "top5_accuracy": 0.4551,
+      "top1_ci_95": [
+        0.2203,
+        0.313
+      ]
+    }
+  ]
+}
