@@ -47,7 +47,10 @@ skipped, <reason>: ...
 staging switched to the calibrated policy. Skipped records cannot be placed on both sides, and their reasons are listed.
 They are left out of both columns.
 
-## After it comes back
+## Completed dry run (7 December 2026)
 
-Shahmeer commits the file under `backend/integrity/bench/results/` and adds it to the evidence log. Switching staging
-itself is a separate step: set `INTEGRITY_POLICY=calibrated` in staging's environment, which is Shahmeer's call.
+Umar ran the command on the staging VM on 7 December 2026 and committed the raw output at `backend/integrity/bench/results/retriage_staging_20261207.txt` (recorded in `docs/work/shahmeer/RECORD_INTEGRITY_EVIDENCE.md` section 6.8):
+- Paired records (`1,756` before/after): `explicit_links` `0 → 139`, `auto_accepted` `356 → 35`, `no_action` `954 → 1,498`, `needs_review` `446 → 84` (`-81.2%` queue reduction).
+- Excluded / unchanged (`323` records, bringing the full corpus to `2,079`): `0` human-reviewed, `304` `stored_outcome_unreadable`, and `19` `text_names_a_supplemental_report_without_an_id`.
+
+Switching staging itself remains a separate step: set `INTEGRITY_POLICY=calibrated` in staging's environment (Shahmeer's call).

@@ -98,7 +98,11 @@ WP-A3 replaces it.
 - **What the rules cost:** `python -m integrity.bench.live_check` measures the kept rules against the tested policy on
   a select year (`results/live_check_2024_M2.json`).
 - **Re-triage:** `python -m integrity.retriage --dry-run --protocol` calls the same scorer, so its table shows what
-  switching would do.
+  switching would do. Umar's 7 Dec 2026 staging VM dry run (`backend/integrity/bench/results/retriage_staging_20261207.txt`,
+  2,079 total records: 1,756 paired, 0 human-reviewed, 304 `stored_outcome_unreadable`, 19
+  `text_names_a_supplemental_report_without_an_id`) measured `explicit_links` `0 -> 139`, `auto_accepted` `356 -> 35`,
+  `no_action` `954 -> 1498`, and `needs_review` `446 -> 84` (`-81.2%`; dry run only, nothing written; staging stays on
+  default `handweighted` until switched).
 
 ## Fitted confidence and policy (WP-A3)
 
