@@ -1,6 +1,6 @@
 # Record Integrity: evidence log for the FYP-I final
 
-Owner: Shahmeer Atif (Record Integrity). Last updated: 2 December 2026.
+Owner: Shahmeer Atif (Record Integrity). Last updated: 7 December 2026.
 
 This file collects, in one place, what the old system claimed, what we found wrong with it, what we changed,
 what we have measured since, and what is still to be measured. It is the source for the report chapter and the
@@ -39,6 +39,7 @@ research problem.
 | 24 Nov 2026 | Frontend preparation merged (pull request 57); announced corrections linked by rule and review decisions made real (pull request 58) | `knowledge/decisions/DEC-20261124-integrity-foundation.md` |
 | 25 Nov 2026 | Citation-masked benchmark merged, stage 1 run on 2023 and 2024 (pull request 59) | `knowledge/decisions/DEC-20261124-integrity-masked-benchmark.md` |
 | 2 Dec 2026 | Both baselines added to the benchmark: the old hand-weighted system and no-model rules | this file, section 6 |
+| 7 Dec 2026 | Staging dry-run re-triage by Umar on VM: `needs_review` 446 to 84 (-81.2%), `explicit_links` 0 to 139 | `backend/integrity/bench/results/retriage_staging_20261207.txt`, section 6.8 |
 
 ---
 
@@ -632,11 +633,26 @@ Limits:
 - this is 2024 only;
 - the explanation of the rule's drop comes from a local check, not a committed file.
 
-### 6.8 What is still missing
+### 6.8 Staging dry-run re-triage (7 December 2026)
 
-| Comparison | Needs | File |
-| --- | --- | --- |
-| Review queue before and after on staging (starts at 494) | Umar runs `python -m integrity.retriage --dry-run --protocol --allow-neo4j` on the VM; steps in `docs/work/shahmeer/RETRIAGE_FOR_UMAR.md` | the dry-run output, committed under `backend/integrity/bench/results/` |
+Source: `backend/integrity/bench/results/retriage_staging_20261207.txt`, generated on the staging VM by Umar with `python -m integrity.retriage --dry-run --protocol --allow-neo4j` against the live Neo4j staging graph (2,079 records; dry run only, nothing written).
+
+Policy: `integrity-logreg-v1@protocol-2025-v1/alpha_0.03` (`t_high = 0.9584257778991927`, `t_low = 0.6715325903353558`).
+
+| Outcome | Before (legacy `handweighted`) | After (Rule R1 + `calibrated`) | Change |
+| --- | ---: | ---: | ---: |
+| `explicit_links` (Rule R1) | 0 | **139** | +139 deterministic ID links (no LLM call) |
+| `auto_accepted` (unannounced) | 356 | **35** | -321 uncalibrated automatic links removed |
+| `no_action` | 954 | **1,498** | +544 non-corrections cleanly dismissed |
+| `needs_review` | 446 | **84** | **-362 (-81.2% review queue cut)** |
+| **Paired total** | **1,756** | **1,756** | Identical paired set |
+
+Excluded / unchanged rows (summing with 1,756 paired records to all 2,079 graph records):
+- `unchanged (reviewed by a person)`: **0**
+- `skipped, stored_outcome_unreadable`: **304** (legacy status values such as pre-PR-#58 `"superseded"` overwrites without `status_before_superseded`; omitted from both columns so the before/after comparison stays apples-to-apples, which also explains why the paired `needs_review` baseline starts at 446 rather than the raw 494 count)
+- `skipped, text_names_a_supplemental_report_without_an_id`: **19** (under live `INTEGRITY_POLICY=calibrated`, `live_policy.score` routes `LeakageError` records to review, making worst-case queue load `84 + 19 = 103`, still a **-76.9%** reduction from 446)
+
+Staging itself remains on `INTEGRITY_POLICY=handweighted` until explicitly switched.
 
 ---
 
@@ -678,7 +694,7 @@ AI raters (section 6.4). What still needs him:
 3. The masked benchmark and why it is fair (section 7, points 2 and 3).
 4. Stage 1: the order matters and the top-1 limit costs about 8% (section 5.1).
 5. The bar: the best rule against the old system and the model on the same pairs (sections 5.2 and 6), then the fitted
-   confidence and the queue cut from 494 (waiting for Umar's staging dry run, section 6.8).
+   confidence and the queue cut from 446 paired records to 84 (-81.2%, plus 139 explicit Rule R1 links; section 6.8).
 
 Questions to expect: why a masked announced correction stands in for an unannounced one; why masking M2 and not M1
 (section 6.7); why one operator; how noisy the
@@ -824,6 +840,6 @@ have moved 29 true corrections from automatic links to review and blocked no wro
 in the same file). The fitted score is right where the model's label is wrong, which fits section 6.2: the label adds
 little.
 
-What the setting does not show yet:
-- the staging queue before and after (section 6.8);
-- a live calibrated decision in the demo, until the setting is on where the demo runs.
+Operational status:
+- The staging dry-run re-triage table is now recorded in section 6.8 (`backend/integrity/bench/results/retriage_staging_20261207.txt`).
+- Staging stays on `INTEGRITY_POLICY=handweighted` (default) until `INTEGRITY_POLICY=calibrated` is switched on in staging for live demo operation.

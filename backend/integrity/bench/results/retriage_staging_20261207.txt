@@ -1,0 +1,10 @@
+policy integrity-logreg-v1@protocol-2025-v1/alpha_0.03: t_high 0.9584257778991927, t_low 0.6715325903353558
+reading from the Neo4j graph (dry run, nothing is written)
+                  before   after
+explicit_links         0     139
+auto_accepted        356      35
+no_action            954    1498
+needs_review         446      84
+unchanged (reviewed by a person): 0
+skipped, stored_outcome_unreadable: 304
+skipped, text_names_a_supplemental_report_without_an_id: 19
