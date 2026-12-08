@@ -16,7 +16,7 @@ git reset --hard "$DEPLOY_SHA"
 
 if [ -n "${GEMINI_API_KEY:-}" ]; then
   echo "==> Syncing optional Gemini chat configuration into backend/.env"
-  python3 - <<'PY'
+  python3 - <<'GEMINI_SYNC'
 import os
 from pathlib import Path
 
@@ -40,7 +40,7 @@ for key, val in updates.items():
         out.append(f"{key}={val}")
 env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
 print("Synced GEMINI_API_KEY and GEMINI_MODEL into backend/.env (value redacted)")
-PY
+GEMINI_SYNC
 fi
 
 export GIT_SHA="$DEPLOY_SHA"
