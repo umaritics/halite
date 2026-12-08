@@ -75,6 +75,19 @@ async def lifespan(app: FastAPI):
         settings.llm_model,
     )
 
+    chat_llm_service = None
+    if settings.chat_llm_configured:
+        chat_llm_service = GroqService(
+            settings.GEMINI_API_KEY.strip(),
+            settings.GEMINI_MODEL.strip() or "gemini-2.5-flash",
+            demo_mode=False,
+            provider="openai_compatible",
+            openai_compat_base_url=settings.GEMINI_BASE_URL,
+            request_timeout_s=settings.CHAT_LLM_TIMEOUT_S,
+            is_rich_chat=True,
+        )
+        logger.info("Dedicated interactive chat LLM configured: model=%s", chat_llm_service.model)
+
     rel_store = build_relational_store(settings)
     logger.info("Relational auth store mode: %s", rel_store.mode)
     try:
@@ -84,11 +97,15 @@ async def lifespan(app: FastAPI):
 
     app.state.graph_repo = graph_repo
     app.state.groq_service = groq_service
+    app.state.chat_llm_service = chat_llm_service
     app.state.rel_store = rel_store
     app.state.settings = settings
 
     yield
 
+    if chat_llm_service is not None:
+        chat_llm_service.close()
+    groq_service.close()
     rel_store.close()
     store.close()
 
@@ -124,7 +141,9 @@ def _health_payload():
     is_memory = hasattr(graph_repo, "is_memory") and graph_repo.is_memory
 
     groq_service = getattr(app.state, "groq_service", None)
+    chat_llm_service = getattr(app.state, "chat_llm_service", None)
     llm_is_live = groq_service.is_live if groq_service else False
+    chat_llm_live = bool(chat_llm_service and chat_llm_service.is_live)
 
     # Maintenance corpus check (always truthful live count; rate limiter caps anonymous floods)
     maintenance_record_count = 0
@@ -157,6 +176,8 @@ def _health_payload():
         "graph_mode": "memory" if is_memory else "neo4j",
         "llm_mode": "live" if llm_is_live else "fallback",
         "model": groq_service.model if groq_service else "unknown",
+        "chat_llm_mode": "live" if chat_llm_live else ("primary" if llm_is_live else "fallback"),
+        "chat_llm_model": chat_llm_service.model if chat_llm_live else (groq_service.model if groq_service else "unknown"),
         "maint_threshold": active_settings.MAINT_CONFIDENCE_THRESHOLD,
         "domains": domains,
         "maintenance_corpus_loaded": maintenance_corpus_loaded,

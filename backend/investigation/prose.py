@@ -81,3 +81,122 @@ def build_reply_prompt(*, message, ranked, delta, evidence, report_mode=False, d
                 'accepted_as_reply': False,
                 'scope': 'Up to three prioritized report excerpts for phrasing; complete ranking, decisions and saved evidence remain unchanged.'}
     return prompt, metadata
+
+
+RICH_VERSION = 'copilot-graph-dossier-v1'
+MAX_RICH_PROMPT_BYTES = 12000
+MAX_RICH_REPLY_TOKENS = 1024
+
+
+def build_rich_reply_prompt(
+    *, message, ranked, delta, evidence, case_state=None, report_mode=False, decision=None
+):
+    """Build a rich Knowledge-Graph diagnostic dossier for fast cloud LLMs (e.g. Gemini)."""
+    instructions = (
+        'You are Halite, a senior aircraft maintenance diagnostic engineer connected directly to '
+        'your fleet Knowledge Graph of historical FAA Service Difficulty Reports (including superseded correction chains). '
+        'Using the supplied DATA, give a clear, practical, evidence-backed response that helps the technician '
+        'actually diagnose and isolate the fault:\n'
+        '1. **Assessment & Graph Evidence**: Explain clearly why the symptom points toward the top ranked component(s) '
+        'using patterns from this aircraft and sibling fleet records. Cite exact record IDs directly before '
+        'sentence-ending punctuation (e.g. "...corroded intercostal flange in SWIA2025010100001.").\n'
+        '2. **Superseded / False-Lead Alerts**: If any record in DATA has historical_only=true or status="superseded", '
+        'explicitly warn the technician what earlier diagnosis was superseded so they do not repeat a wrong repair. '
+        'Never recommend a superseded record as an action basis.\n'
+        '3. **Recommended Inspection Order**: Give 2 to 4 concrete, prioritized physical inspection steps grounded in the '
+        'historical narratives. Do not repeat checks already listed in case_state.checks_done or parts in case_state.ruled_out.\n'
+        '4. **Next Diagnostic Question**: End with at most ONE sharp, targeted follow-up question that will best narrow down '
+        'the remaining candidates on the next turn (omit if server_decision is already answer or abstain).\n'
+        'Rules: Only cite exact record_ids present in DATA — never invent record IDs. '
+        'Distinguish this aircraft from other fleet aircraft by asset_id. '
+        'Be concise (~150-280 words), practical, and remind that approved maintenance documentation remains authoritative.'
+    )
+    if report_mode:
+        instructions += '\nBecause the user asked for specific report details, include headings **Records state** and **Interpretation**.'
+
+    available_ids = [str(record['record_id']) for record in evidence if record.get('record_id')]
+    if len(available_ids) != len(set(available_ids)):
+        raise ValueError('Duplicate model evidence identifiers.')
+    by_id = {str(r['record_id']): r for r in evidence if r.get('record_id')}
+
+    selected = []
+    if not report_mode:
+        for hypothesis in ranked[:5]:
+            for rid in hypothesis.get('evidence_record_ids', [])[:2]:
+                if rid in by_id and rid not in selected and not _record_superseded(by_id[rid]):
+                    selected.append(rid)
+                    if len(selected) >= 6:
+                        break
+            if len(selected) >= 6:
+                break
+    # Always include up to 2 superseded records if present so the model can warn about false leads.
+    superseded_recs = [r for r in evidence if _record_superseded(r)]
+    for record in superseded_recs[:2]:
+        rid = str(record['record_id'])
+        if rid not in selected:
+            selected.append(rid)
+    for record in evidence:
+        if len(selected) >= 8:
+            break
+        rid = str(record['record_id'])
+        if rid not in selected:
+            selected.append(rid)
+
+    supplied = [by_id[rid] for rid in selected]
+    evidence_rows = [
+        {
+            'record_id': str(r['record_id']),
+            'asset_id': str(r.get('asset_id') or r.get('asset_key') or ''),
+            'date': str(r.get('occurred_at') or '')[:10],
+            'part': str(r.get('part_name') or ''),
+            'status': str(r.get('status') or ''),
+            'historical_only': _record_superseded(r),
+            'narrative': str(r.get('text') or '')[:500],
+        }
+        for r in supplied
+    ]
+    ranked_summary = [
+        {
+            'part': str(item.get('part_name') or ''),
+            'score': round(float(item.get('score') or 0.0), 3),
+            'evidence_count': int(item.get('evidence_count') or 0),
+            'sources': list(item.get('sources') or []),
+            'record_ids': list(item.get('evidence_record_ids') or [])[:4],
+        }
+        for item in ranked[:5]
+    ]
+    payload = {
+        'technician_message': str(message)[:600],
+        'case_state': case_state or {},
+        'ranked_candidates': ranked_summary,
+        'ranking_changes': {
+            key: [str(item.get('part_name', '')) for item in delta.get(key, [])[:3]]
+            for key in ['moved_up', 'moved_down', 'new', 'dropped']
+        },
+        'evidence': evidence_rows,
+    }
+    if decision is not None:
+        payload['server_decision'] = {key: decision[key] for key in ['decision', 'decision_reason']}
+        instructions += '\nThe server_decision is authoritative; align your response with it.'
+
+    prompt = instructions + '\n\nDATA:\n' + json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    if len(prompt.encode('utf-8')) > MAX_RICH_PROMPT_BYTES:
+        for row in evidence_rows:
+            row['narrative'] = row['narrative'][:220]
+        prompt = instructions + '\n\nDATA:\n' + json.dumps(payload, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+    metadata = {
+        'version': RICH_VERSION,
+        'prompt_sha256': hashlib.sha256(prompt.encode('utf-8')).hexdigest(),
+        'prompt_utf8_bytes': len(prompt.encode('utf-8')),
+        'max_output_tokens': MAX_RICH_REPLY_TOKENS,
+        'evidence_record_ids': selected,
+        'available_evidence_record_ids': available_ids,
+        'excerpted_record_ids': [
+            rid for rid, row, source in zip(selected, evidence_rows, supplied)
+            if row['narrative'] != str(source.get('text') or '')
+        ],
+        'accepted_as_reply': False,
+        'scope': 'Knowledge-graph diagnostic dossier (up to 8 prioritized active & superseded records) for interactive copilot reasoning.',
+    }
+    return prompt, metadata

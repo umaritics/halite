@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
-from api.deps import get_graph_repo, get_groq_service, get_rel_store, get_settings
+from api.deps import get_chat_llm_service, get_graph_repo, get_rel_store, get_settings
 from api.security import get_current_principal, require_llm_rate_limit
 from investigation.sessions import SessionService
 
@@ -114,7 +114,7 @@ def get_session(session_id: str, sessions=Depends(service)):
 
 @router.post('/{session_id}/turns', dependencies=[Depends(require_llm_rate_limit)])
 def add_turn(session_id: str, req: TurnRequest, sessions=Depends(service),
-             graph_repo=Depends(get_graph_repo), groq_service=Depends(get_groq_service)):
+             graph_repo=Depends(get_graph_repo), groq_service=Depends(get_chat_llm_service)):
     return sessions.turn(session_id, message=req.message,
                          answer=req.answer.model_dump() if req.answer else None,
                          skip_llm=req.skip_llm,

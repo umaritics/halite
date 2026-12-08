@@ -30,14 +30,19 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from api.deps import get_graph_repo, get_groq_service, get_settings
+from api.deps import get_chat_llm_service, get_graph_repo, get_settings
 from api.security import require_llm_rate_limit
 from integrity.validity import superseded_by
 from services.citation_validation import validate_citations
 from investigation.grounding_runtime import annotate_diagnose, load_configuration
 from investigation.beliefs import score_beliefs
 from investigation.policy import decide
-from investigation.prose import build_reply_prompt, MAX_REPLY_TOKENS
+from investigation.prose import (
+    MAX_REPLY_TOKENS,
+    MAX_RICH_REPLY_TOKENS,
+    build_reply_prompt,
+    build_rich_reply_prompt,
+)
 from investigation.ranker_port import (
     build_diagnostic_context,
     build_copilot_context,
@@ -439,7 +444,7 @@ def _limit_to_one_question(text: str) -> str:
 def diagnose(
     req: DiagnoseRequest,
     graph_repo=Depends(get_graph_repo),
-    groq_service=Depends(get_groq_service),
+    groq_service=Depends(get_chat_llm_service),
     settings=Depends(get_settings),
 ):
     """
@@ -524,15 +529,24 @@ def diagnose(
 
     # 5. Build prompt and call LLM only to phrase the answer
     prompt = _build_prompt(context, ranked)
+    is_rich = bool(getattr(groq_service, "is_rich_chat", False))
     try:
         raw_llm = groq_service.chat(
             [{"role": "user", "content": prompt}],
             system_prompt=(
-                "You are a maintenance diagnostic assistant. "
-                "Respond ONLY with valid JSON as instructed. "
-                "Never invent record IDs."
+                "You are Halite, a senior aircraft maintenance diagnostic engineer backed by a "
+                "fleet Knowledge Graph of historical FAA Service Difficulty Reports. "
+                "Explain clearly why the symptom matches the ranked components, warn explicitly about "
+                "any superseded records so false leads are not repeated, and give concrete next inspection steps. "
+                "Respond ONLY with valid JSON as instructed. Never invent record IDs."
+                if is_rich
+                else (
+                    "You are a maintenance diagnostic assistant. "
+                    "Respond ONLY with valid JSON as instructed. "
+                    "Never invent record IDs."
+                )
             ),
-            max_tokens=512,
+            max_tokens=1024 if is_rich else 512,
             json_mode=True,
         )
     except RuntimeError as exc:
@@ -659,7 +673,7 @@ def diagnose(
 def copilot_turn(
     req: CopilotTurnRequest,
     graph_repo=Depends(get_graph_repo),
-    groq_service=Depends(get_groq_service),
+    groq_service=Depends(get_chat_llm_service),
     settings=Depends(get_settings),
 ):
     """Advance a stateless, evidence-grounded diagnostic case by one turn."""
@@ -754,16 +768,42 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
             llm_status = "not_needed"
         else:
             report_mode = bool(selected_records)
+            is_rich = bool(getattr(groq_service, "is_rich_chat", False))
             try:
-                prompt, prose_context = build_reply_prompt(message=req.message, ranked=ranked,
-                    delta=delta, evidence=evidence, report_mode=report_mode)
-                raw_reply = groq_service.chat(
-                    [{"role": "user", "content": prompt}],
-                    system_prompt=(
+                if is_rich:
+                    prompt, prose_context = build_rich_reply_prompt(
+                        message=req.message,
+                        ranked=ranked,
+                        delta=delta,
+                        evidence=evidence,
+                        case_state=case_state,
+                        report_mode=report_mode,
+                    )
+                    reply_max_tokens = MAX_RICH_REPLY_TOKENS
+                    reply_system = (
+                        "You are Halite, a senior aircraft maintenance diagnostic engineer connected to "
+                        "your fleet's Neo4j Knowledge Graph. Synthesize the aircraft history, fleet patterns, "
+                        "and superseded correction chains to guide the technician clearly. "
+                        "Cite exact record IDs from DATA before punctuation, never invent IDs, and never "
+                        "present a superseded record as a recommendation."
+                    )
+                else:
+                    prompt, prose_context = build_reply_prompt(
+                        message=req.message,
+                        ranked=ranked,
+                        delta=delta,
+                        evidence=evidence,
+                        report_mode=report_mode,
+                    )
+                    reply_max_tokens = MAX_REPLY_TOKENS
+                    reply_system = (
                         "You are an evidence-grounded aircraft maintenance assistant. "
                         "Never present a superseded record as a recommendation."
-                    ),
-                    max_tokens=MAX_REPLY_TOKENS,
+                    )
+                raw_reply = groq_service.chat(
+                    [{"role": "user", "content": prompt}],
+                    system_prompt=reply_system,
+                    max_tokens=reply_max_tokens,
                 )
                 if raw_reply is None or not str(raw_reply).strip():
                     raise RuntimeError("The language model returned empty content.")
@@ -830,7 +870,7 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
 def maint_chat(
     req: ChatRequest,
     graph_repo=Depends(get_graph_repo),
-    groq_service=Depends(get_groq_service),
+    groq_service=Depends(get_chat_llm_service),
 ):
     """
     POST /api/maintenance/chat

@@ -86,3 +86,88 @@ def test_evaluation_overview_exposes_b7_and_live_smoke(client):
         assert replay.status_code == 200
         method_ids = [m["id"] for m in replay.json()["method_comparisons"]]
         assert method_ids == ["b1", "b2", "b5", "b7"]
+
+
+def test_rich_copilot_dossier_and_gemini_compat_payload(monkeypatch):
+    from investigation.prose import build_rich_reply_prompt
+    from services.groq_service import GroqService
+
+    ranked = [
+        {
+            "part_name": "INTERCOSTAL",
+            "score": 0.92,
+            "evidence_count": 3,
+            "sources": ["asset_history", "bm25"],
+            "evidence_record_ids": ["SWIA2025010100001"],
+        }
+    ]
+    evidence = [
+        {
+            "record_id": "SWIA2025010100001",
+            "asset_id": "813SK",
+            "occurred_at": "2025-02-01",
+            "part_name": "INTERCOSTAL",
+            "status": "accepted",
+            "is_superseded": False,
+            "text": "Corrosion found on aft cargo floor intercostal flange.",
+        },
+        {
+            "record_id": "SWIA2024010100002",
+            "asset_id": "813SK",
+            "occurred_at": "2024-05-01",
+            "part_name": "FLOOR PANEL",
+            "status": "superseded",
+            "is_superseded": True,
+            "text": "Initial report blamed floor panel before intercostal inspection.",
+        },
+    ]
+    prompt, meta = build_rich_reply_prompt(
+        message="Corrosion found in aft cargo floor",
+        ranked=ranked,
+        delta={"moved_up": [], "moved_down": [], "new": [], "dropped": []},
+        evidence=evidence,
+        case_state={"symptoms": ["corrosion"], "observations": [], "checks_done": [], "ruled_out": [], "open_questions": []},
+    )
+    assert "Superseded / False-Lead Alerts" in prompt
+    assert "SWIA2025010100001" in meta["evidence_record_ids"]
+    assert "SWIA2024010100002" in meta["evidence_record_ids"]
+
+    captured = {}
+
+    class _FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [{"message": {"content": "Check intercostal SWIA2025010100001."}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            }
+
+    class _FakeClient:
+        def __init__(self, timeout=None):
+            self.timeout = timeout
+
+        def post(self, url, json=None, headers=None):
+            captured["url"] = url
+            captured["payload"] = json
+            return _FakeResp()
+
+        def close(self):
+            return None
+
+    import services.groq_service as gs_mod
+
+    monkeypatch.setattr(gs_mod.httpx, "Client", _FakeClient)
+    svc = GroqService(
+        "test-gemini-key",
+        "gemini-2.5-flash",
+        demo_mode=False,
+        provider="openai_compatible",
+        openai_compat_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        is_rich_chat=True,
+    )
+    out = svc.chat([{"role": "user", "content": "hi"}])
+    assert "SWIA2025010100001" in out
+    assert "reasoning_effort" not in captured["payload"]
+    assert captured["url"].endswith("/chat/completions")
