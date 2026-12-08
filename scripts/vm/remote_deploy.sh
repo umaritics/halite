@@ -17,14 +17,116 @@ git reset --hard "$DEPLOY_SHA"
 if [ -n "${GEMINI_API_KEY:-}" ]; then
   echo "==> Syncing optional Gemini chat configuration into backend/.env"
   python3 - <<'GEMINI_SYNC'
+import json
 import os
+import urllib.error
+import urllib.request
 from pathlib import Path
+
+api_key = os.environ["GEMINI_API_KEY"].strip()
+preferred = (
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash",
+    "gemini-3.0-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-001",
+    "gemini-flash-latest",
+)
+excluded = (
+    "embedding", "imagen", "veo", "tts", "audio", "aqa", "lyria",
+    "robotics", "computer-use", "deep-research", "learnlm", "gemma",
+    "image", "transcribe", "live", "moderation",
+)
+
+
+def discover_model(key: str) -> str:
+    raw_ids = []
+    endpoints = [
+        (
+            "https://generativelanguage.googleapis.com/v1beta/openai/models",
+            {"Authorization": f"Bearer {key}"},
+        ),
+        (
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            {"x-goog-api-key": key},
+        ),
+    ]
+    for url, hdrs in endpoints:
+        try:
+            req = urllib.request.Request(url, headers=hdrs, method="GET")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for item in data.get("data") or []:
+                if isinstance(item, dict) and item.get("id"):
+                    raw_ids.append(str(item["id"]))
+            for item in data.get("models") or []:
+                if isinstance(item, dict) and item.get("name"):
+                    methods = item.get("supportedGenerationMethods") or []
+                    if not methods or "generateContent" in methods:
+                        raw_ids.append(str(item["name"]))
+            if raw_ids:
+                break
+        except Exception as exc:
+            print(f"Gemini model list probe ({url}) failed: {exc}")
+
+    cleaned = []
+    seen = set()
+    for raw in raw_ids:
+        mid = raw[len("models/"):] if raw.startswith("models/") else raw
+        low = mid.lower()
+        if not low.startswith("gemini-") or low in seen or any(b in low for b in excluded):
+            continue
+        seen.add(low)
+        cleaned.append(mid)
+    print(f"Discovered {len(cleaned)} candidate Gemini chat models (sample: {cleaned[:8]})")
+    by_lower = {m.lower(): m for m in cleaned}
+    for pref in preferred:
+        if pref in by_lower:
+            return by_lower[pref]
+    flashes = [m for m in cleaned if "flash" in m.lower()]
+    if flashes:
+        stable = [m for m in flashes if "exp" not in m.lower() and "preview" not in m.lower()]
+        return sorted(stable or flashes, reverse=True)[0]
+    return sorted(cleaned, reverse=True)[0] if cleaned else "gemini-3.8-flash"
+
+
+chosen_model = discover_model(api_key)
+try:
+    smoke_body = json.dumps({
+        "model": chosen_model,
+        "messages": [{"role": "user", "content": "Reply with OK"}],
+        "max_tokens": 64,
+        "temperature": 0.0,
+    }).encode("utf-8")
+    smoke_req = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        data=smoke_body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(smoke_req, timeout=20) as resp:
+        smoke_json = json.loads(resp.read().decode("utf-8"))
+        finish = (smoke_json.get("choices") or [{}])[0].get("finish_reason")
+        print(f"Gemini live smoke PASSED: model={chosen_model} HTTP={resp.status} finish_reason={finish}")
+except urllib.error.HTTPError as exc:
+    err_body = exc.read().decode("utf-8", errors="replace")[:300]
+    print(f"WARNING: Gemini smoke returned HTTP {exc.code} for model={chosen_model}: {err_body}")
+except Exception as exc:
+    print(f"WARNING: Gemini smoke check failed for model={chosen_model}: {exc}")
 
 env_file = Path("backend/.env")
 lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
 updates = {
-    "GEMINI_API_KEY": os.environ["GEMINI_API_KEY"].strip(),
-    "GEMINI_MODEL": "gemini-2.5-flash",
+    "GEMINI_API_KEY": api_key,
+    "GEMINI_MODEL": chosen_model,
 }
 seen = set()
 out = []
@@ -39,7 +141,7 @@ for key, val in updates.items():
     if key not in seen:
         out.append(f"{key}={val}")
 env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
-print("Synced GEMINI_API_KEY and GEMINI_MODEL into backend/.env (value redacted)")
+print(f"Synced GEMINI_API_KEY and GEMINI_MODEL={chosen_model} into backend/.env (key redacted)")
 GEMINI_SYNC
 fi
 
