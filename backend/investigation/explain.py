@@ -13,10 +13,10 @@ _SIGNAL_LABELS = {
 
 
 def _clean_excerpt(text: str, limit: int = 140) -> str:
-    collapsed = ' '.join(str(text or '').split())
-    if len(collapsed) <= limit:
-        return collapsed
-    return collapsed[: limit - 3].rstrip() + '...'
+    collapsed = ' '.join(str(text or '').split()).replace('. ', '; ')
+    if len(collapsed) > limit:
+        collapsed = collapsed[: limit - 3].rstrip() + '...'
+    return collapsed.rstrip('.!?')
 
 
 def templated_explanation(ranked: list[dict], evidence: list[dict]) -> str:
@@ -46,7 +46,7 @@ def templated_explanation(ranked: list[dict], evidence: list[dict]) -> str:
                 if rid in active_ids and rid not in seen_excerpt_ids:
                     snippet = _clean_excerpt(by_id[rid].get('text', ''))
                     if snippet:
-                        excerpt_lines.append(f"Prior report note: \"{snippet}\" {rid}.")
+                        excerpt_lines.append(f'Prior report note: "{snippet}".')
                         seen_excerpt_ids.add(rid)
                     break
             if len(excerpt_lines) >= 2:
