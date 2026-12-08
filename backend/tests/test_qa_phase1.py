@@ -169,8 +169,11 @@ def test_rich_copilot_dossier_and_gemini_compat_payload(monkeypatch):
     )
     out = svc.chat([{"role": "user", "content": "hi"}])
     assert "SWIA2025010100001" in out
-    assert "reasoning_effort" not in captured["payload"]
+    assert captured["payload"]["reasoning_effort"] == "low"
     assert captured["url"].endswith("/chat/completions")
+
+    svc.chat([{"role": "user", "content": "extract"}], json_mode=True)
+    assert captured["payload"]["reasoning_effort"] == "minimal"
 
 
 def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):

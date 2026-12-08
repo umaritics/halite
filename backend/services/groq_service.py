@@ -198,8 +198,11 @@ class GroqService:
             "temperature": 0.3,
             "stream": False,
         }
-        # Ollama OpenAI-compat extension; Google Gemini's OpenAI-compat endpoint rejects "none".
-        if not is_gemini:
+        # Ollama OpenAI-compat uses "none" to disable thinking; Google Gemini 3/4 rejects "none"
+        # and defaults to high thinking unless capped with "minimal" (JSON) or "low" (chat).
+        if is_gemini:
+            payload["reasoning_effort"] = "minimal" if json_mode else "low"
+        else:
             payload["reasoning_effort"] = "none"
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
