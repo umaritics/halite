@@ -198,10 +198,10 @@ class GroqService:
             "temperature": 0.3,
             "stream": False,
         }
-        # Ollama OpenAI-compat uses "none" to disable thinking; Google Gemini 3/4 rejects "none"
-        # and defaults to high thinking unless capped with "minimal" (JSON) or "low" (chat).
+        # Ollama OpenAI-compat uses "none" to disable thinking; Google Gemini 3.8 Flash rejects
+        # both "none" and "minimal" and requires "low" for fast bounded reasoning.
         if is_gemini:
-            payload["reasoning_effort"] = "minimal" if json_mode else "low"
+            payload["reasoning_effort"] = "low"
         else:
             payload["reasoning_effort"] = "none"
         if json_mode:
