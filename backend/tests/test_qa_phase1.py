@@ -173,7 +173,7 @@ def test_rich_copilot_dossier_and_gemini_compat_payload(monkeypatch):
     assert captured["url"].endswith("/chat/completions")
 
     svc.chat([{"role": "user", "content": "extract"}], json_mode=True)
-    assert captured["payload"]["reasoning_effort"] == "minimal"
+    assert captured["payload"]["reasoning_effort"] == "low"
 
 
 def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):
