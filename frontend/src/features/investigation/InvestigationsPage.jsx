@@ -406,7 +406,9 @@ function InvestigationList({ user, status, mine, search }) {
             <p className="eyebrow">Presentation showcase</p>
           </div>
           <p className="text-xs leading-relaxed text-secondary">
-            Launch a real FAA SDR aircraft investigation pre-configured for Instant Graph Mode (&lt;500 ms per turn, verified excerpts).
+            {chatLlmLive
+              ? 'Launch a real FAA SDR aircraft investigation backed by live Gemini + Neo4j Knowledge Graph citations.'
+              : 'Launch a real FAA SDR aircraft investigation pre-configured for Instant Graph Mode (<500 ms per turn, verified excerpts).'}
           </p>
           <div className="space-y-2">
             {SHOWCASE_SCENARIOS.map((scenario) => (
