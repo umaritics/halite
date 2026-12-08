@@ -177,7 +177,7 @@ def _save_cache(cache: dict) -> None:
         logger.warning("Diagnostic cache unavailable; continuing without persistence: %s", exc)
 
 
-def _build_prompt(context: dict, ranked: list[dict]) -> str:
+def _build_prompt(context: dict, ranked: list[dict], *, is_rich: bool = False) -> str:
     """Build the LLM prompt from graph context + pre-computed ranking."""
     asset_id = context["asset_id"]
     symptom = context["symptom_text"]
@@ -192,9 +192,10 @@ def _build_prompt(context: dict, ranked: list[dict]) -> str:
         for r in ranked[:5]
     )
 
+    excerpt_len = 240 if is_rich else 80
     fleet_str = "\n".join(
         f"  [{r['record_id']}] {r.get('part_name','')} "
-        f"- {r.get('text','')[:80]} "
+        f"- {r.get('text','')[:excerpt_len]} "
         f"({'SUPERSEDED' if r.get('is_superseded') else 'active'})"
         for r in context["fleet_matches"][:5]
     )
@@ -202,8 +203,16 @@ def _build_prompt(context: dict, ranked: list[dict]) -> str:
     history_str = "\n".join(
         f"  [{r['record_id']}] {r.get('occurred_at','')} "
         f"{r.get('part_name','')} "
-        f"({'SUPERSEDED' if r.get('is_superseded') else r.get('status','')})"
+        + (f"- {r.get('text','')[:excerpt_len]} " if is_rich else "")
+        + f"({'SUPERSEDED' if r.get('is_superseded') else r.get('status','')})"
         for r in context["asset_history"][:5]
+    )
+
+    length_guidance = (
+        "Write a clear, practical 130-220 word engineering breakdown explaining why the symptom points "
+        "to the top ranked component(s) and listing concrete inspection steps grounded in the narratives."
+        if is_rich
+        else "Keep the entire explanation at most 60 words; do not invent causes or procedures."
     )
 
     return (
@@ -216,9 +225,9 @@ def _build_prompt(context: dict, ranked: list[dict]) -> str:
         f"CONTEXT: Answered from {n_asset} records on this asset and "
         f"{n_fleet} fleet-wide matches across {n_assets} assets.\n\n"
         f"Instructions:\n"
-        f"1. Explain WHY each component is ranked there in one short clause, "
-        f"citing ONLY record IDs from the lists above.\n"
-        f"Keep the entire explanation at most 60 words; do not invent causes or procedures.\n"
+        f"1. Explain WHY each component is ranked there, "
+        f"citing ONLY record IDs from the lists above directly before punctuation.\n"
+        f"{length_guidance}\n"
         f"2. Highlight any fleet cases that provide rare prior evidence.\n"
         f"3. Mark clearly any superseded records — do not recommend acting on them.\n"
         f"4. Do NOT invent record IDs. Use ONLY the IDs provided above.\n"
@@ -273,7 +282,7 @@ def _extract_case_facts(groq_service, current: dict, message: str) -> tuple[dict
         raw = groq_service.chat(
             [{"role": "user", "content": prompt}],
             system_prompt="Return only strict JSON. Do not add markdown.",
-            max_tokens=1200,
+            max_tokens=2048 if getattr(groq_service, "is_rich_chat", False) else 1200,
             json_mode=True,
         )
         parsed = _parse_json_object(raw)
@@ -528,8 +537,8 @@ def diagnose(
         raise HTTPException(404, f"No history found for asset_id={req.asset_id}.")
 
     # 5. Build prompt and call LLM only to phrase the answer
-    prompt = _build_prompt(context, ranked)
     is_rich = bool(getattr(groq_service, "is_rich_chat", False))
+    prompt = _build_prompt(context, ranked, is_rich=is_rich)
     try:
         raw_llm = groq_service.chat(
             [{"role": "user", "content": prompt}],
@@ -546,7 +555,7 @@ def diagnose(
                     "Never invent record IDs."
                 )
             ),
-            max_tokens=1024 if is_rich else 512,
+            max_tokens=4096 if is_rich else 512,
             json_mode=True,
         )
     except RuntimeError as exc:
@@ -924,7 +933,7 @@ def maint_chat(
             "Answer using ONLY the record IDs provided in the context. "
             "Do not invent record IDs or facts."
         ),
-        max_tokens=800,
+        max_tokens=2048 if getattr(groq_service, "is_rich_chat", False) else 800,
     )
 
     citation_result = validate_citations(raw, graph_repo)

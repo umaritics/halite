@@ -171,3 +171,78 @@ def test_rich_copilot_dossier_and_gemini_compat_payload(monkeypatch):
     assert "SWIA2025010100001" in out
     assert "reasoning_effort" not in captured["payload"]
     assert captured["url"].endswith("/chat/completions")
+
+
+def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):
+    """When a configured Gemini model returns 404, GroqService discovers a live Flash model and retries."""
+    from services.groq_service import GroqService, select_best_gemini_model
+
+    assert select_best_gemini_model(
+        ["models/text-embedding-004", "models/gemini-2.5-flash", "models/gemini-3.8-flash"],
+        current_model="gemini-2.5-flash",
+    ) == "gemini-3.8-flash"
+
+    calls = []
+
+    class _Resp:
+        def __init__(self, status_code, body, text=""):
+            self.status_code = status_code
+            self._body = body
+            self.text = text
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}")
+
+        def json(self):
+            return self._body
+
+    class _FakeClient:
+        def __init__(self, timeout=None):
+            self.timeout = timeout
+
+        def post(self, url, json=None, headers=None):
+            calls.append(("POST", url, json["model"]))
+            if json["model"] == "gemini-2.5-flash":
+                return _Resp(404, {"error": {"message": "model not found"}}, text="model not found")
+            return _Resp(
+                200,
+                {
+                    "choices": [{"message": {"content": "Auto-switched OK."}, "finish_reason": "stop"}],
+                    "usage": {"prompt_tokens": 8, "completion_tokens": 4},
+                },
+            )
+
+        def get(self, url, headers=None):
+            calls.append(("GET", url, None))
+            return _Resp(
+                200,
+                {
+                    "data": [
+                        {"id": "models/gemini-embedding-001"},
+                        {"id": "models/gemini-3.8-flash"},
+                        {"id": "models/gemini-3.5-flash-lite"},
+                    ]
+                },
+            )
+
+        def close(self):
+            return None
+
+    import services.groq_service as gs_mod
+
+    monkeypatch.setattr(gs_mod.httpx, "Client", _FakeClient)
+    svc = GroqService(
+        "test-gemini-key",
+        "gemini-2.5-flash",
+        demo_mode=False,
+        provider="openai_compatible",
+        openai_compat_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        is_rich_chat=True,
+    )
+    out = svc.chat([{"role": "user", "content": "diagnose"}])
+    assert out == "Auto-switched OK."
+    assert svc.model == "gemini-3.8-flash"
+    assert calls[0] == ("POST", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.5-flash")
+    assert calls[1][0] == "GET"
+    assert calls[2] == ("POST", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.8-flash")

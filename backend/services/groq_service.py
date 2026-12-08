@@ -6,6 +6,71 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
+_GEMINI_PREFERRED_MODELS = (
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash",
+    "gemini-3.0-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-001",
+    "gemini-flash-latest",
+)
+_GEMINI_EXCLUDED_SUBSTRINGS = (
+    "embedding",
+    "imagen",
+    "veo",
+    "tts",
+    "audio",
+    "aqa",
+    "lyria",
+    "robotics",
+    "computer-use",
+    "deep-research",
+    "learnlm",
+    "gemma",
+    "image",
+    "transcribe",
+    "live",
+    "moderation",
+)
+
+
+def select_best_gemini_model(raw_ids: list[str], current_model: str = "") -> str | None:
+    """Choose the best active Gemini chat model from a /models response."""
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_ids:
+        mid = str(raw or "").strip()
+        if mid.startswith("models/"):
+            mid = mid[len("models/"):]
+        low = mid.lower()
+        if not low.startswith("gemini-") or low in seen:
+            continue
+        if any(bad in low for bad in _GEMINI_EXCLUDED_SUBSTRINGS):
+            continue
+        seen.add(low)
+        cleaned.append(mid)
+    if not cleaned:
+        return None
+    by_lower = {m.lower(): m for m in cleaned}
+    for pref in _GEMINI_PREFERRED_MODELS:
+        if pref in by_lower and pref != (current_model or "").strip().lower():
+            return by_lower[pref]
+    flash_candidates = [
+        m for m in cleaned
+        if "flash" in m.lower() and m.lower() != (current_model or "").strip().lower()
+    ]
+    if flash_candidates:
+        stable = [m for m in flash_candidates if "exp" not in m.lower() and "preview" not in m.lower()]
+        pool = stable or flash_candidates
+        return sorted(pool, reverse=True)[0]
+    others = [m for m in cleaned if m.lower() != (current_model or "").strip().lower()]
+    return sorted(others, reverse=True)[0] if others else cleaned[0]
+
 
 class GroqService:
     def __init__(
@@ -85,6 +150,37 @@ class GroqService:
                 self._http_client = None
                 self._http_client_cls = None
 
+    def _discover_gemini_model(self, client, headers: dict) -> str | None:
+        """Query Gemini /models to auto-select a live Flash model when a configured model returns 404."""
+        endpoints = [
+            (f"{self.openai_compat_base_url}/models", headers),
+            (
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                {"x-goog-api-key": self.api_key},
+            ),
+        ]
+        for models_url, req_headers in endpoints:
+            try:
+                resp = client.get(models_url, headers=req_headers)
+                if getattr(resp, "status_code", 0) != 200:
+                    continue
+                data = resp.json()
+                raw_ids: list[str] = []
+                for item in data.get("data") or []:
+                    if isinstance(item, dict) and item.get("id"):
+                        raw_ids.append(str(item["id"]))
+                for item in data.get("models") or []:
+                    if isinstance(item, dict) and item.get("name"):
+                        methods = item.get("supportedGenerationMethods") or []
+                        if not methods or "generateContent" in methods:
+                            raw_ids.append(str(item["name"]))
+                chosen = select_best_gemini_model(raw_ids, current_model=self.model)
+                if chosen:
+                    return chosen
+            except Exception as exc:
+                logger.warning("Gemini model discovery via %s failed: %s", models_url, exc)
+        return None
+
     def _chat_openai_compatible(
         self, messages: list, system_prompt: str | None = None, max_tokens: int = 2048,
         json_mode: bool = False,
@@ -94,6 +190,7 @@ class GroqService:
             full_messages.append({"role": "system", "content": system_prompt})
         full_messages.extend(messages)
         url = f"{self.openai_compat_base_url}/chat/completions"
+        is_gemini = "googleapis.com" in self.openai_compat_base_url.lower()
         payload = {
             "model": self.model,
             "messages": full_messages,
@@ -102,7 +199,7 @@ class GroqService:
             "stream": False,
         }
         # Ollama OpenAI-compat extension; Google Gemini's OpenAI-compat endpoint rejects "none".
-        if "googleapis.com" not in self.openai_compat_base_url.lower():
+        if not is_gemini:
             payload["reasoning_effort"] = "none"
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
@@ -112,6 +209,26 @@ class GroqService:
         }
         client = self._get_http_client()
         response = client.post(url, json=payload, headers=headers)
+        if is_gemini and getattr(response, "status_code", 200) == 404:
+            fallback_model = self._discover_gemini_model(client, headers)
+            if fallback_model and fallback_model != self.model:
+                logger.warning(
+                    "Gemini model '%s' returned 404; auto-switched to live model '%s'",
+                    self.model,
+                    fallback_model,
+                )
+                self.model = fallback_model
+                payload["model"] = fallback_model
+                response = client.post(url, json=payload, headers=headers)
+        status_code = getattr(response, "status_code", 200)
+        if isinstance(status_code, int) and status_code >= 400:
+            err_snippet = str(getattr(response, "text", "") or "")[:400]
+            logger.error(
+                "OpenAI-compatible LLM HTTP %s for model=%s: %s",
+                status_code,
+                payload["model"],
+                err_snippet,
+            )
         response.raise_for_status()
         body = response.json()
         choices = body.get("choices") or []

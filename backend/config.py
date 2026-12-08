@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # Dedicated fast interactive LLM for Investigations & Quick Diagnosis (keeps
     # background conflict analysis on Ollama/primary LLM without burning API quota).
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     CHAT_LLM_TIMEOUT_S: float = 45.0
 

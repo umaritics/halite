@@ -85,7 +85,7 @@ def build_reply_prompt(*, message, ranked, delta, evidence, report_mode=False, d
 
 RICH_VERSION = 'copilot-graph-dossier-v1'
 MAX_RICH_PROMPT_BYTES = 12000
-MAX_RICH_REPLY_TOKENS = 1024
+MAX_RICH_REPLY_TOKENS = 4096
 
 
 def build_rich_reply_prompt(
