@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeftIcon, PaperAirplaneIcon, PrinterIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import ThemeToggle from '../../components/ThemeToggle';
 import { Badge, Skeleton } from '../../components/ui';
@@ -16,12 +16,7 @@ import {
   invalidateScopePrefix,
   userScopeKey,
 } from './queryCache';
-
-const STARTER_PROMPTS = [
-  'Hydraulic pressure drop observed during taxi with caution light illuminated.',
-  'Nose landing gear proximity sensor intermittent fault during approach.',
-  'Cabin bleed air overheat indication after engine start.',
-];
+import { SHOWCASE_SCENARIOS, starterPromptsForTail } from './scenarios';
 
 // Isolating composer draft state avoids re-rendering chat history, Recharts
 // donut charts, and saved evidence panels on every keystroke.
@@ -30,10 +25,15 @@ const ObservationComposer = memo(function ObservationComposer({
   needsReload,
   draftSeed,
   lastTurnText,
+  instantMode,
+  onToggleInstantMode,
+  onReload,
   onSendText,
 }) {
   const [text, setText] = useState('');
+  const [elapsed, setElapsed] = useState(0);
   const prevSeedNonce = useRef(0);
+  const prevLastTurnText = useRef(lastTurnText);
 
   useEffect(() => {
     if (draftSeed?.nonce && draftSeed.nonce !== prevSeedNonce.current) {
@@ -43,10 +43,25 @@ const ObservationComposer = memo(function ObservationComposer({
   }, [draftSeed]);
 
   useEffect(() => {
-    if (lastTurnText && text.trim() && lastTurnText === text.trim()) {
-      setText('');
+    if (lastTurnText !== prevLastTurnText.current) {
+      prevLastTurnText.current = lastTurnText;
+      if (lastTurnText && text.trim() && lastTurnText === text.trim()) {
+        setText('');
+      }
     }
   }, [lastTurnText, text]);
+
+  useEffect(() => {
+    if (!pending) {
+      setElapsed(0);
+      return undefined;
+    }
+    const started = Date.now();
+    const timer = setInterval(() => {
+      setElapsed(Math.max(1, Math.round((Date.now() - started) / 1000)));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [pending]);
 
   const submit = async () => {
     const trimmed = text.trim();
@@ -83,23 +98,42 @@ const ObservationComposer = memo(function ObservationComposer({
             onChange={(event) => setText(event.target.value)}
             className="w-full resize-none bg-transparent px-1.5 py-1 text-sm text-primary placeholder:text-secondary focus:outline-none disabled:opacity-55"
           />
-          <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-theme/60 pt-2">
-            <span className="font-mono text-[11px] text-secondary">
-              {text.length}/4000 · Enter to send
-            </span>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3 border-t border-theme/60 pt-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[11px] text-secondary">
+                {text.length}/4000 · Enter to send
+              </span>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-secondary">
+                <input
+                  type="checkbox"
+                  className="halite-checkbox h-3.5 w-3.5"
+                  checked={instantMode}
+                  disabled={pending}
+                  onChange={(e) => onToggleInstantMode(e.target.checked)}
+                />
+                <span>Instant graph mode (&lt;500 ms)</span>
+              </label>
+            </div>
             <button
               className="halite-btn-primary px-3.5 py-1.5 text-xs disabled:opacity-50"
               disabled={!text.trim() || pending || needsReload}
             >
-              <PaperAirplaneIcon className="h-3.5 w-3.5" />
-              {pending ? 'Saving turn…' : 'Send observation'}
+              <PaperAirplaneIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              {pending ? (elapsed > 0 ? `Saving turn… (${elapsed}s)` : 'Saving turn…') : 'Send observation'}
             </button>
           </div>
         </div>
         {needsReload && (
-          <p role="status" className="mt-2 text-xs text-amber-500">
-            Reload the saved investigation before sending another observation.
-          </p>
+          <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
+            <span>Reload the saved investigation before sending another observation.</span>
+            <button
+              type="button"
+              onClick={onReload}
+              className="rounded border border-amber-500/40 px-2 py-0.5 font-medium hover:bg-amber-500/10"
+            >
+              Reload now
+            </button>
+          </div>
         )}
         {pending && (
           <p role="status" className="mt-2 text-xs text-secondary">
@@ -115,6 +149,8 @@ const ObservationComposer = memo(function ObservationComposer({
 });
 
 function Workspace({ sessionId, user }) {
+  const location = useLocation();
+  const showcaseScenario = location.state?.showcaseScenario || null;
   const scope = userScopeKey(user);
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -122,7 +158,10 @@ function Workspace({ sessionId, user }) {
   const [needsReload, setNeedsReload] = useState(false);
   const chatEndRef = useRef(null);
   const [error, setError] = useState(null);
-  const [draftSeed, setDraftSeed] = useState({ text: '', nonce: 0 });
+  const [draftSeed, setDraftSeed] = useState(() =>
+    showcaseScenario?.symptom ? { text: showcaseScenario.symptom, nonce: 1 } : { text: '', nonce: 0 },
+  );
+  const [instantMode, setInstantMode] = useState(() => Boolean(location.state?.instantMode));
   const [closeOpen, setCloseOpen] = useState(false);
   const [closeError, setCloseError] = useState(null);
   const [selectedTurnId, setSelectedTurnId] = useState(null);
@@ -138,6 +177,8 @@ function Workspace({ sessionId, user }) {
     setLoading(true);
     setError(null);
     setSession(null);
+    setSelectedTurnId(null);
+    setHighlighted(null);
     setNeedsReload(false);
     setSourceSelection(null);
     sessionsAPI
@@ -169,6 +210,13 @@ function Workspace({ sessionId, user }) {
   const selectedResponse = selectedTurn?.response;
   const canWrite = Boolean(session?.can_write && session?.status === 'open' && session?.user_id === user.id);
 
+  const starterPrompts = starterPromptsForTail(session?.asset_tail);
+  const matchingScenario =
+    showcaseScenario ||
+    SHOWCASE_SCENARIOS.find(
+      (s) => s.tail.toUpperCase() === (session?.asset_tail || '').trim().toUpperCase(),
+    );
+
   useEffect(() => {
     if (turns.length > 0 && typeof chatEndRef.current?.scrollIntoView === 'function') {
       chatEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -185,6 +233,7 @@ function Workspace({ sessionId, user }) {
         const { data } = await sessionsAPI.turn(sessionId, {
           message: text,
           ...(answer ? { answer } : {}),
+          ...(instantMode ? { skip_llm: true } : {}),
         });
         if (!alive.current) return false;
         setSession((previous) => ({
@@ -211,7 +260,7 @@ function Workspace({ sessionId, user }) {
         if (alive.current) setPending(false);
       }
     },
-    [canWrite, needsReload, pending, scope, sessionId],
+    [canWrite, instantMode, needsReload, pending, scope, sessionId],
   );
 
   const sendAnswer = useCallback((answer) => submitTurn({ answer }), [submitTurn]);
@@ -294,12 +343,12 @@ function Workspace({ sessionId, user }) {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
               to="/app/investigations"
             >
-              <ArrowLeftIcon className="h-3.5 w-3.5" />
+              <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden="true" />
               Back to investigations
             </Link>
-            {session && (
+            {session ? (
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="truncate font-brand text-lg text-primary sm:text-xl">
+                <h1 className="min-w-0 max-w-full break-words font-brand text-lg text-primary sm:text-xl">
                   {session.title}
                 </h1>
                 <Badge tone={session.status === 'closed' ? 'success' : 'accent'}>
@@ -312,6 +361,8 @@ function Workspace({ sessionId, user }) {
                   {session.turn_count} {session.turn_count === 1 ? 'turn' : 'turns'}
                 </span>
               </div>
+            ) : (
+              <h1 className="font-brand text-lg text-primary sm:text-xl">Investigation</h1>
             )}
           </div>
 
@@ -332,7 +383,7 @@ function Workspace({ sessionId, user }) {
                 className="halite-btn-outline px-3 py-1.5 text-xs"
                 onClick={printReport}
               >
-                <PrinterIcon className="h-4 w-4" />
+                <PrinterIcon className="h-4 w-4" aria-hidden="true" />
                 Print investigation report
               </button>
             )}
@@ -387,7 +438,7 @@ function Workspace({ sessionId, user }) {
               {!turns.length && (
                 <div className="mx-auto max-w-xl py-8 text-center">
                   <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
-                    <SparklesIcon className="h-6 w-6" />
+                    <SparklesIcon className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <h2 className="mt-4 font-brand text-xl text-primary">
                     Start this fault investigation
@@ -398,7 +449,7 @@ function Workspace({ sessionId, user }) {
                   </p>
                   {canWrite && (
                     <div className="mt-5 flex flex-wrap justify-center gap-2">
-                      {STARTER_PROMPTS.map((sample) => (
+                      {starterPrompts.map((sample) => (
                         <button
                           key={sample}
                           type="button"
@@ -457,6 +508,7 @@ function Workspace({ sessionId, user }) {
 
                             <button
                               type="button"
+                              aria-pressed={isSelectedTurn}
                               onClick={() => {
                                 setSelectedTurnId(turn.id);
                                 setHighlighted(null);
@@ -464,8 +516,8 @@ function Workspace({ sessionId, user }) {
                               }}
                               className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
                                 isSelectedTurn
-                                  ? 'border-accent bg-accent/15 text-accent'
-                                  : 'border-theme text-secondary hover:border-accent hover:text-accent'
+                                  ? 'border-accent bg-accent/15 text-accent-ink dark:text-accent'
+                                  : 'border-theme text-secondary hover:border-accent hover:text-accent-ink dark:hover:text-accent'
                               }`}
                             >
                               View evidence for turn {turn.idx}
@@ -475,7 +527,7 @@ function Workspace({ sessionId, user }) {
                           <DecisionBadge response={turn.response} />
 
                           {turn.response.llm_status === 'unavailable' && (
-                            <p role="status" className="text-xs text-amber-500">
+                            <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
                               Model unavailable · deterministic explanation
                             </p>
                           )}
@@ -484,12 +536,14 @@ function Workspace({ sessionId, user }) {
                             reply={turn.response.reply}
                             grounding={turn.response.grounding}
                             onCitationFocus={(id) => {
+                              if (!id) return;
                               setSelectedTurnId(turn.id);
                               setHighlighted(id);
                             }}
-                            onSentenceFocus={(id, sentence) =>
-                              setSourceSelection({ turnId: turn.id, recordId: id, sentence })
-                            }
+                            onSentenceFocus={(id, sentence) => {
+                              if (!id) return;
+                              setSourceSelection({ turnId: turn.id, recordId: id, sentence });
+                            }}
                           />
 
                           {(turn.response.warnings || []).length > 0 && (
@@ -520,6 +574,27 @@ function Workspace({ sessionId, user }) {
                 />
               )}
 
+              {canWrite && matchingScenario && turns.length > 0 && turns.length < 3 && (
+                <div className="rounded-xl border border-theme bg-surface/70 p-3">
+                  <p className="eyebrow">Demo follow-up observations ({matchingScenario.tail})</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {matchingScenario.followUps.map((followUp) => (
+                      <button
+                        key={followUp}
+                        type="button"
+                        disabled={pending || needsReload}
+                        onClick={() =>
+                          setDraftSeed((prev) => ({ text: followUp, nonce: prev.nonce + 1 }))
+                        }
+                        className="rounded-lg border border-theme bg-surface px-2.5 py-1.5 text-left text-xs text-primary transition hover:border-accent disabled:opacity-50"
+                      >
+                        {followUp}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div ref={chatEndRef} />
             </div>
 
@@ -529,6 +604,9 @@ function Workspace({ sessionId, user }) {
                 needsReload={needsReload}
                 draftSeed={draftSeed}
                 lastTurnText={turns.at(-1)?.user_text || ''}
+                instantMode={instantMode}
+                onToggleInstantMode={setInstantMode}
+                onReload={() => setReload((n) => n + 1)}
                 onSendText={sendText}
               />
             )}
@@ -552,6 +630,8 @@ function Workspace({ sessionId, user }) {
                     <button
                       key={turn.id}
                       type="button"
+                      aria-pressed={selectedTurn?.id === turn.id}
+                      aria-label={`Inspect turn ${turn.idx} snapshot`}
                       onClick={() => {
                         setSelectedTurnId(turn.id);
                         setHighlighted(null);
@@ -559,7 +639,7 @@ function Workspace({ sessionId, user }) {
                       }}
                       className={`rounded-md px-2 py-0.5 font-mono text-xs transition ${
                         selectedTurn?.id === turn.id
-                          ? 'bg-accent font-semibold text-black'
+                          ? 'bg-accent font-semibold text-white dark:text-black'
                           : 'border border-theme text-secondary hover:text-primary'
                       }`}
                     >
@@ -626,6 +706,10 @@ function Workspace({ sessionId, user }) {
           onCancel={() => setCloseOpen(false)}
           onSubmit={close}
           error={closeError}
+          suggestedParts={(latest?.ranked_checks || [])
+            .slice(0, 3)
+            .map((check) => check.part_name)
+            .filter(Boolean)}
         />
       )}
     </div>

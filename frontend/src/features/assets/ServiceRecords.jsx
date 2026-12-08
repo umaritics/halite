@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import { maintenanceAPI } from '../../api/client';
 import StatusChip from '../../components/StatusChip';
 import ConfidenceBar from '../../components/ConfidenceBar';
@@ -9,12 +10,37 @@ import { Button, EmptyState, ErrorCard, PageHeader, Skeleton } from '../../compo
 import DebouncedInput from './DebouncedInput';
 
 const PAGE_SIZE = 50;
-// Wide screens use one aligned grid of flexible columns (no fixed widths, so it never
-// overflows); below lg every record becomes a wrapped card instead of a table row.
 const ROW_LAYOUT =
   'flex flex-wrap items-center gap-x-4 gap-y-1 lg:grid lg:gap-3 ' +
   'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1.4fr)_minmax(0,1.7fr)_minmax(0,1fr)]';
 const FILTER_KEYS = ['asset', 'q', 'status', 'analysis_state', 'part', 'date_from', 'date_to'];
+
+const STATUS_LABELS = {
+  unscored: 'Unscored',
+  no_action: 'No action',
+  auto_accepted: 'Auto-accepted',
+  needs_review: 'Needs review',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  superseded: 'Superseded',
+};
+
+const ANALYSIS_LABELS = {
+  unscored: 'Unscored',
+  scored: 'Scored',
+  needs_review: 'Needs review',
+  reviewed: 'Reviewed',
+};
+
+function safeDecodeHash() {
+  if (typeof window === 'undefined' || !window.location.hash) return '';
+  const raw = window.location.hash.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
 
 function apiParams(searchParams, offset = 0) {
   const params = { limit: PAGE_SIZE, offset };
@@ -27,14 +53,16 @@ function apiParams(searchParams, offset = 0) {
 
 function RecordRow({ record, linkedRecordId }) {
   const isLinked = linkedRecordId === record.record_id;
+  const encodedAsset = encodeURIComponent(record.asset_id || '');
+  const encodedRecord = encodeURIComponent(record.record_id || '');
   return (
     <div
       id={`record-${record.record_id}`}
       className={`border-b border-theme ${isLinked ? 'ring-2 ring-inset ring-accent bg-accent/5' : ''}`}
     >
       <Link
-        to={`/app/asset-history/${record.asset_id}#${record.record_id}`}
-        className={`${ROW_LAYOUT} px-4 py-3 text-sm hover:bg-surface-dark/5`}
+        to={`/app/asset-history/${encodedAsset}#${encodedRecord}`}
+        className={`${ROW_LAYOUT} px-4 py-3 text-sm transition hover:bg-black/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent`}
       >
         <span className="min-w-0 max-w-full truncate font-mono text-xs text-primary">{record.record_id}</span>
         <span className="text-primary">{record.tail_number}</span>
@@ -58,11 +86,11 @@ function RecordRow({ record, linkedRecordId }) {
         />
       </Link>
       {record.status === 'superseded' && record.corrected_by && (
-        <div className="bg-amber-500/5 px-4 py-2 text-xs text-amber-500">
+        <div className="bg-amber-50/80 px-4 py-2 text-xs text-amber-800 dark:bg-amber-500/5 dark:text-amber-400">
           Corrected by{' '}
           <Link
             className="font-mono underline"
-            to={`/app/asset-history/${record.asset_id}#${record.corrected_by.record_id}`}
+            to={`/app/asset-history/${encodedAsset}#${encodeURIComponent(record.corrected_by.record_id || '')}`}
           >
             {record.corrected_by.record_id}
           </Link>
@@ -84,8 +112,7 @@ export default function ServiceRecords() {
   const [loadMoreError, setLoadMoreError] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const filterSignature = searchParams.toString();
-  const linkedRecordId = searchParams.get('record')
-    || (typeof window !== 'undefined' ? decodeURIComponent(window.location.hash.slice(1)) : '');
+  const linkedRecordId = searchParams.get('record') || safeDecodeHash();
 
   useEffect(() => {
     let cancelled = false;
@@ -108,15 +135,32 @@ export default function ServiceRecords() {
       .catch((err) => { if (!cancelled) setError(describeLoadError(err)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-    // searchParams identity changes independently of its serialized filters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterSignature, attempt]);
+
+  useEffect(() => {
+    if (loading || !linkedRecordId) return;
+    const el = document.getElementById(`record-${linkedRecordId}`);
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }, [loading, linkedRecordId, pageData.items]);
 
   const setFilter = (key, value) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value); else next.delete(key);
     setSearchParams(next, { replace: true });
   };
+
+  const applyPreset = (entries) => {
+    const next = new URLSearchParams();
+    Object.entries(entries).forEach(([k, v]) => {
+      if (v) next.set(k, v);
+    });
+    setSearchParams(next, { replace: true });
+  };
+
+  const hasActiveFilters = FILTER_KEYS.some((k) => Boolean(searchParams.get(k)));
 
   const loadMore = async () => {
     if (pageData.next == null || loadingMore) return;
@@ -138,8 +182,8 @@ export default function ServiceRecords() {
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-6 pt-4">
+    <div className="h-full overflow-y-auto p-4 sm:p-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         <PageHeader
           title="Service Records"
           description={
@@ -148,51 +192,74 @@ export default function ServiceRecords() {
               : 'All aircraft — fleet-wide records'
           }
         />
-      </div>
 
-      <div className="grid gap-3 border-b border-theme px-6 py-3.5 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
-        <div>
-          <label htmlFor="sr-asset" className="halite-label">Aircraft</label>
-          <select id="sr-asset" aria-label="Aircraft" className="halite-input" value={searchParams.get('asset') || ''} onChange={(e) => setFilter('asset', e.target.value)}>
-            <option value="">All aircraft</option>
-            {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.tail_number}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="sr-query" className="halite-label">Search</label>
-          <DebouncedInput id="sr-query" aria-label="Search records" className="halite-input" placeholder="Search fleet…" value={searchParams.get('q') || ''} onCommit={(value) => setFilter('q', value)} />
-        </div>
-        <div>
-          <label htmlFor="sr-status" className="halite-label">Status</label>
-          <select id="sr-status" aria-label="Status" className="halite-input" value={searchParams.get('status') || ''} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">All statuses</option>
-            {['unscored', 'no_action', 'auto_accepted', 'needs_review', 'accepted', 'rejected', 'superseded'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="sr-analysis" className="halite-label">Analysis state</label>
-          <select id="sr-analysis" aria-label="Analysis state" className="halite-input" value={searchParams.get('analysis_state') || ''} onChange={(e) => setFilter('analysis_state', e.target.value)}>
-            <option value="">All analysis states</option>
-            {['unscored', 'scored', 'needs_review', 'reviewed'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="sr-part" className="halite-label">Component</label>
-          <DebouncedInput id="sr-part" aria-label="Component" className="halite-input" placeholder="Component" value={searchParams.get('part') || ''} onCommit={(value) => setFilter('part', value)} />
-        </div>
-        <div>
-          <label htmlFor="sr-from" className="halite-label">Date from</label>
-          <input id="sr-from" aria-label="Date from" type="date" className="halite-input" value={searchParams.get('date_from') || ''} onChange={(e) => setFilter('date_from', e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="sr-to" className="halite-label">Date to</label>
-          <input id="sr-to" aria-label="Date to" type="date" className="halite-input" value={searchParams.get('date_to') || ''} onChange={(e) => setFilter('date_to', e.target.value)} />
-        </div>
-      </div>
+        <div className="halite-card space-y-4 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-theme pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                <SparklesIcon className="h-4 w-4 text-accent-ink dark:text-accent" aria-hidden="true" />
+                Quick filter presets:
+              </span>
+              <Button size="sm" variant="outline" onClick={() => applyPreset({ status: 'superseded' })}>
+                Superseded chains
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => applyPreset({ q: 'corrosion' })}>
+                Corrosion reports
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => applyPreset({ q: 'door' })}>
+                Door faults
+              </Button>
+            </div>
+            {hasActiveFilters && (
+              <Button size="sm" variant="ghost" onClick={() => applyPreset({})}>
+                Clear filters
+              </Button>
+            )}
+          </div>
 
-      {assetsError && <div role="status" className="px-6 py-2 text-sm text-amber-400">Aircraft filter unavailable: {assetsError.message}</div>}
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+            <div>
+              <label htmlFor="sr-asset" className="halite-label">Aircraft</label>
+              <select id="sr-asset" aria-label="Aircraft" className="halite-input" value={searchParams.get('asset') || ''} onChange={(e) => setFilter('asset', e.target.value)}>
+                <option value="">All aircraft</option>
+                {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.tail_number}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sr-query" className="halite-label">Search</label>
+              <DebouncedInput id="sr-query" aria-label="Search records" className="halite-input" placeholder="Search fleet…" value={searchParams.get('q') || ''} onCommit={(value) => setFilter('q', value)} />
+            </div>
+            <div>
+              <label htmlFor="sr-status" className="halite-label">Status</label>
+              <select id="sr-status" aria-label="Status" className="halite-input" value={searchParams.get('status') || ''} onChange={(e) => setFilter('status', e.target.value)}>
+                <option value="">All statuses</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sr-analysis" className="halite-label">Analysis state</label>
+              <select id="sr-analysis" aria-label="Analysis state" className="halite-input" value={searchParams.get('analysis_state') || ''} onChange={(e) => setFilter('analysis_state', e.target.value)}>
+                <option value="">All analysis states</option>
+                {Object.entries(ANALYSIS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sr-part" className="halite-label">Component</label>
+              <DebouncedInput id="sr-part" aria-label="Component" className="halite-input" placeholder="Component" value={searchParams.get('part') || ''} onCommit={(value) => setFilter('part', value)} />
+            </div>
+            <div>
+              <label htmlFor="sr-from" className="halite-label">Date from</label>
+              <input id="sr-from" aria-label="Date from" type="date" className="halite-input" value={searchParams.get('date_from') || ''} onChange={(e) => setFilter('date_from', e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor="sr-to" className="halite-label">Date to</label>
+              <input id="sr-to" aria-label="Date to" type="date" className="halite-input" value={searchParams.get('date_to') || ''} onChange={(e) => setFilter('date_to', e.target.value)} />
+            </div>
+          </div>
+        </div>
 
-      <div className="flex-1 overflow-y-auto p-6">
+        {assetsError && <div role="status" className="text-sm text-amber-700 dark:text-amber-400">Aircraft filter unavailable: {assetsError.message}</div>}
+
         {loading ? (
           <div>
             <p className="mb-3 text-sm text-secondary">Loading fleet records…</p>
@@ -216,7 +283,7 @@ export default function ServiceRecords() {
               Showing {pageData.items.length} of {pageData.total} records
             </p>
             <div className="halite-card overflow-hidden">
-              <div className={`${ROW_LAYOUT} hidden border-b border-theme px-4 py-3 text-xs text-secondary lg:grid`}>
+              <div className={`${ROW_LAYOUT} hidden border-b border-theme bg-surface-alt/50 px-4 py-3 text-xs font-medium text-secondary dark:bg-transparent lg:grid`}>
                 <span>Record ID</span>
                 <span>Aircraft</span>
                 <span>Date</span>

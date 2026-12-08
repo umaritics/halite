@@ -142,3 +142,10 @@ experimental status, exposes sentence reasons and opens saved citation text.
 No accepted support threshold or safety whitelist is fabricated. See
 [investigation_grounding.md](investigation_grounding.md) and
 [FLOW-grounding.md](../../flows/FLOW-grounding.md) for calibration and replay rules.
+
+## Instant Graph Mode (`skip_llm`) & `hybrid_v2` Routing (2026-12-08)
+
+- **Opt-in bypass (`skip_llm: bool = False`):** `POST /api/maintenance/diagnose`, `POST /api/maintenance/copilot/turn`, and `POST /api/sessions/{id}/turns` accept `skip_llm=True` (omitted/false by default) to return live Neo4j + `hybrid_v2` ranking, beliefs, UTF-16 grounding, and templated explanations without blocking on CPU Ollama calls.
+- **Unified v2 routing:** `turns.py` forwards `settings` into `_run_copilot_turn` when `question_controller is None` (preserving `mid_heuristic-v1` when `SESSION_QUESTIONS_ENABLED=True`), and `diagnose()` delegates to `retrieval.service.rank` when `RETRIEVAL_MODE` is `hybrid_v2`, `hybrid_rrf`, `bm25`, or `graph`.
+- **Enriched deterministic fallback:** `investigation/explain.py::templated_explanation()` summarizes up to 3 top candidates, score signal hints, and verbatim FAA record excerpts with pre-punctuation citations (`not written by a model`).
+- **Evaluation artifacts (`backend/evaluation/artifacts/`):** Docker builds include committed Suite B (`b7_test_2025.json`, `b7_tune_2024.json`, `live_smoke.json`, `rq3`, `b6_weights`), enabling `B7-lite`/`B7 (v2)` charts and `b7` `PrefixBM25(..., expand=True)` Case Replay in staging.

@@ -18,7 +18,7 @@ function HealthRow({ label, value, warn = false, mono = false }) {
   return (
     <div className="flex justify-between items-center">
       <dt className="text-secondary">{label}</dt>
-      <dd className={`${mono ? 'font-mono text-xs ' : ''}${warn ? 'text-amber-500' : 'text-accent'}`}>{value}</dd>
+      <dd className={`${mono ? 'font-mono text-xs ' : ''}${warn ? 'text-amber-500 !text-amber-700 dark:!text-amber-400 font-medium' : 'text-accent-ink dark:text-accent font-medium'}`}>{value}</dd>
     </div>
   );
 }
@@ -98,31 +98,31 @@ export default function Settings() {
 
       <div className="mx-auto max-w-2xl space-y-6 p-6">
 
-        <section className="halite-card p-6">
+        <section className="halite-card halite-tint-orange p-6">
           <div className="flex items-center gap-6">
             <HaliteLogo className="h-16 w-16" />
             <div>
-              <h3 className="font-brand text-primary">
+              <h2 className="font-brand text-lg text-primary">
                 <BrandName className="text-accent" /> Theme
-              </h3>
+              </h2>
               <p className="mt-1 font-sans text-sm text-secondary">
-                Burnt orange accent on pure black or white. Toggle for presentations.
+                Rich layered aviation-blueprint light mode or classic OLED dark mode.
               </p>
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-lg bg-surface p-4">
+          <div className="mt-6 flex items-center justify-between rounded-lg border border-theme bg-page/60 p-4 dark:bg-surface">
             <div className="flex items-center gap-3">
               {isDark ? (
-                <MoonIcon className="h-5 w-5 text-accent" />
+                <MoonIcon className="h-5 w-5 text-accent" aria-hidden="true" />
               ) : (
-                <SunIcon className="h-5 w-5 text-accent" />
+                <SunIcon className="h-5 w-5 text-accent-ink dark:text-accent" aria-hidden="true" />
               )}
               <div>
                 <p className="font-sans text-sm font-medium text-primary">
                   {isDark ? 'Dark Mode' : 'Light Mode'}
                 </p>
-                <p className="font-sans text-xs text-[#555555]">Currently using {theme} theme</p>
+                <p className="font-sans text-xs text-secondary">Currently using {theme} theme</p>
               </div>
             </div>
             <button
@@ -131,8 +131,8 @@ export default function Settings() {
               aria-checked={isDark}
               aria-label="Dark mode"
               onClick={toggleTheme}
-              className={`relative h-7 w-12 rounded-full transition ${
-                isDark ? 'bg-accent' : 'bg-[#CCCCCC]'
+              className={`relative h-7 w-12 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                isDark ? 'bg-accent' : 'bg-slate-400'
               }`}
             >
               <span
@@ -144,8 +144,8 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="halite-card p-6">
-          <h3 className="font-brand text-primary">Conflict-analysis coverage</h3>
+        <section className="halite-card halite-tint-sky p-6">
+          <h2 className="font-brand text-lg text-primary">Conflict-analysis coverage</h2>
           {analysisStatus === 'loading' ? (
             <Skeleton className="mt-4" lines={2} />
           ) : analysisStatus === 'ready' ? (
@@ -164,8 +164,8 @@ export default function Settings() {
           )}
         </section>
 
-        <section className="halite-card p-6">
-          <h3 className="font-brand text-primary">System Status</h3>
+        <section className="halite-card halite-tint-emerald p-6">
+          <h2 className="font-brand text-lg text-primary">System Status</h2>
           {healthStatus === 'loading' ? (
             <Skeleton className="mt-4" lines={5} />
           ) : healthStatus === 'ready' ? (
@@ -174,9 +174,9 @@ export default function Settings() {
                 <dt className="text-secondary">Graph Mode</dt>
                 <dd>
                   {health.graph_mode === 'memory' ? (
-                    <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-500 ring-1 ring-inset ring-amber-500/20">Memory (Demo)</span>
+                    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-500/30 dark:text-amber-400">Memory (Demo)</span>
                   ) : (
-                    <span className="text-accent">{health.graph_mode}</span>
+                    <span className="font-medium text-accent-ink dark:text-accent">{health.graph_mode}</span>
                   )}
                 </dd>
               </div>
@@ -184,23 +184,23 @@ export default function Settings() {
                 <dt className="text-secondary">LLM Mode</dt>
                 <dd>
                   {health.llm_mode === 'fallback' ? (
-                    <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-500 ring-1 ring-inset ring-amber-500/20">Fallback (Stubbed)</span>
+                    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-500/30 dark:text-amber-400">Fallback (Stubbed)</span>
                   ) : (
-                    <span className="text-accent">{health.llm_mode}</span>
+                    <span className="font-medium text-accent-ink dark:text-accent">{health.llm_mode}</span>
                   )}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-secondary">Pinned Model</dt>
-                <dd className="text-accent">{health.model || 'unknown'}</dd>
+                <dd className="font-medium text-accent-ink dark:text-accent">{health.model || 'unknown'}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-secondary">Maintenance Records</dt>
-                <dd className="text-accent">{health.maintenance_record_count || 0} ingested</dd>
+                <dd className="font-medium text-accent-ink dark:text-accent">{health.maintenance_record_count || 0} ingested</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-secondary">Confidence Threshold</dt>
-                <dd className="text-accent">{health.maint_threshold?.toFixed(2) || '0.50'}</dd>
+                <dd className="font-medium text-accent-ink dark:text-accent">{health.maint_threshold?.toFixed(2) || '0.50'}</dd>
               </div>
               <HealthRow label="Corpus Loaded" value={yesNo(health.maintenance_corpus_loaded)} warn={health.maintenance_corpus_loaded === false} />
               <HealthRow label="In-Memory Graph" value={yesNo(health.using_memory_graph)} warn={health.using_memory_graph === true} />
@@ -230,18 +230,18 @@ export default function Settings() {
         </section>
 
         {isAuthenticated && user && (
-          <section className="halite-card p-6">
-            <h3 className="font-brand text-primary">Account security</h3>
+          <section className="halite-card halite-tint-violet p-6">
+            <h2 className="font-brand text-lg text-primary">Account security</h2>
             <p className="mt-1 font-sans text-xs text-secondary">
               Signed in as <span className="font-mono text-primary">{user.email}</span> ({user.role}).
             </p>
             {pwStatus && (
-              <p role="status" className="mt-3 rounded bg-accent/15 px-3 py-2 font-sans text-xs text-accent">
+              <p role="status" className="mt-3 rounded bg-accent/15 px-3 py-2 font-sans text-xs font-medium text-accent-ink dark:text-accent">
                 {pwStatus}
               </p>
             )}
             {pwError && (
-              <p role="alert" className="mt-3 rounded bg-red-500/15 px-3 py-2 font-sans text-xs text-red-400">
+              <p role="alert" className="mt-3 rounded bg-red-500/15 px-3 py-2 font-sans text-xs font-medium text-red-700 dark:text-red-400">
                 {pwError}
               </p>
             )}
@@ -251,6 +251,7 @@ export default function Settings() {
                 <input
                   id="pw-current"
                   type="password"
+                  autoComplete="current-password"
                   required
                   placeholder="Enter current password"
                   aria-label="Current password"
@@ -264,6 +265,8 @@ export default function Settings() {
                 <input
                   id="pw-new"
                   type="password"
+                  autoComplete="new-password"
+                  minLength={10}
                   required
                   placeholder="Min 10 chars, letters + numbers"
                   aria-label="New password"
@@ -272,7 +275,7 @@ export default function Settings() {
                   className="halite-input"
                 />
               </div>
-              <Button type="submit" disabled={pwSubmitting}>
+              <Button type="submit" loading={pwSubmitting}>
                 {pwSubmitting ? 'Updating…' : 'Update password'}
               </Button>
             </form>
@@ -280,9 +283,9 @@ export default function Settings() {
         )}
 
         <section className="halite-card p-6">
-          <h3 className="font-brand text-primary">
+          <h2 className="font-brand text-lg text-primary">
             About <BrandName className="text-accent" />
-          </h3>
+          </h2>
           <p className="mt-2 font-sans text-sm text-secondary">
             <BrandName className="text-accent" /> turns historical maintenance service records into an
             evidence-aware knowledge graph: it ranks what to investigate next, links each suggestion to

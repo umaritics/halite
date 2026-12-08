@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Card, EmptyState } from '../../../components/ui';
 import { captionFor, count } from './format';
 
@@ -13,7 +14,7 @@ export default function RepeatFaults({ data }) {
     );
   }
   return (
-    <Card title="Repeat faults (same part, same aircraft, within a year)">
+    <Card title="Repeat faults (same part, same aircraft, within a year)" className="halite-tint-emerald">
       <p className="text-sm text-secondary">{captionFor(data)}</p>
       {total > rows.length && (
         <p className="text-sm text-secondary">Showing {count(rows.length)} of {count(total)}</p>
@@ -33,7 +34,18 @@ export default function RepeatFaults({ data }) {
           <tbody>
             {rows.map((row) => (
               <tr key={`${row.asset_id || row.tail_number}-${row.part_name}`} className="border-t border-black/10 dark:border-white/10">
-                <td className="py-2 pr-4">{row.tail_number}</td>
+                <td className="py-2 pr-4 font-mono">
+                  {row.asset_id ? (
+                    <Link
+                      to={`/app/asset-history/${encodeURIComponent(row.asset_id)}`}
+                      className="font-medium text-accent-ink dark:text-accent hover:underline"
+                    >
+                      {row.tail_number}
+                    </Link>
+                  ) : (
+                    row.tail_number
+                  )}
+                </td>
                 <td className="py-2 pr-4">{row.part_name}</td>
                 <td className="py-2 pr-4">{count(row.count)}</td>
                 <td className="py-2 pr-4">{row.first}</td>

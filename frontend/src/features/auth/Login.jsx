@@ -8,13 +8,15 @@ import { useTheme } from '../../context/ThemeContext';
 import { formatDetail } from '../../utils/diagnostics';
 
 function ProvenanceSchematic({ isDark }) {
-  const strokeMuted = isDark ? '#2A2A2A' : '#D4D4D4';
-  const fillBox = isDark ? '#0D0D0D' : '#F8F8F8';
-  const textMain = isDark ? '#F5F5F5' : '#0A0A0A';
-  const textSub = isDark ? '#888888' : '#555555';
+  const strokeMuted = isDark ? '#2A2A2A' : '#94A3B8';
+  const fillBox = isDark ? '#0D0D0D' : '#FFFFFF';
+  const fillAccent = isDark ? '#0D0D0D' : '#FFF7ED';
+  const textMain = isDark ? '#F5F5F5' : '#0F172A';
+  const textSub = isDark ? '#888888' : '#475569';
+  const accentStroke = isDark ? '#E8650A' : '#C2410C';
 
   return (
-    <div className="mt-8 rounded-xl border border-theme bg-surface p-5">
+    <div className="mt-8 rounded-xl border border-theme bg-surface p-5 shadow-sm dark:shadow-none">
       <svg
         viewBox="0 0 460 124"
         className="w-full h-auto"
@@ -23,12 +25,12 @@ function ProvenanceSchematic({ isDark }) {
       >
         {/* Connecting lines */}
         <line x1="126" y1="46" x2="174" y2="46" stroke={strokeMuted} strokeWidth="1.5" />
-        <line x1="306" y1="46" x2="346" y2="46" stroke="#E8650A" strokeWidth="1.5" strokeDasharray="4 3" />
+        <line x1="306" y1="46" x2="346" y2="46" stroke={accentStroke} strokeWidth="1.5" strokeDasharray="4 3" />
         <polygon points="172,42 179,46 172,50" fill={strokeMuted} />
-        <polygon points="344,42 351,46 344,50" fill="#E8650A" />
+        <polygon points="344,42 351,46 344,50" fill={accentStroke} />
 
         {/* Node 1: Asset */}
-        <rect x="8" y="18" width="118" height="56" rx="8" fill={fillBox} stroke={strokeMuted} />
+        <rect x="8" y="18" width="118" height="56" rx="8" fill={fillBox} stroke={isDark ? strokeMuted : '#0284C7'} strokeWidth={isDark ? '1' : '1.25'} />
         <text x="20" y="40" fill={textMain} fontSize="12" fontFamily="monospace" fontWeight="600">
           N813SK
         </text>
@@ -37,7 +39,7 @@ function ProvenanceSchematic({ isDark }) {
         </text>
 
         {/* Node 2: Cited ServiceRecord */}
-        <rect x="180" y="18" width="126" height="56" rx="8" fill={fillBox} stroke={strokeMuted} />
+        <rect x="180" y="18" width="126" height="56" rx="8" fill={fillBox} stroke={isDark ? strokeMuted : '#7C3AED'} strokeWidth={isDark ? '1' : '1.25'} />
         <text x="192" y="40" fill={textMain} fontSize="11" fontFamily="monospace" fontWeight="600">
           SWIA20251116
         </text>
@@ -46,8 +48,8 @@ function ProvenanceSchematic({ isDark }) {
         </text>
 
         {/* Node 3: Signed Reviewer */}
-        <rect x="352" y="18" width="100" height="56" rx="8" fill={fillBox} stroke="#E8650A" strokeWidth="1.25" />
-        <text x="364" y="40" fill="#E8650A" fontSize="11" fontFamily="sans-serif" fontWeight="600">
+        <rect x="352" y="18" width="100" height="56" rx="8" fill={fillAccent} stroke={accentStroke} strokeWidth="1.25" />
+        <text x="364" y="40" fill={accentStroke} fontSize="11" fontFamily="sans-serif" fontWeight="600">
           Reviewed
         </text>
         <text x="364" y="58" fill={textSub} fontSize="10" fontFamily="sans-serif">
@@ -117,18 +119,22 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-page flex flex-col">
-      <header className="flex h-16 items-center justify-between border-b border-theme px-6">
-        <Link to="/" className="flex items-center gap-3">
+      <header className="flex h-16 items-center justify-between border-b border-theme bg-surface/75 px-6 backdrop-blur-md dark:bg-transparent">
+        <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <HaliteLogo className="h-8 w-8" />
           <BrandName className="text-xl text-accent" />
         </Link>
         <button
           type="button"
           onClick={toggleTheme}
-          className="rounded-md p-2 text-secondary transition hover:text-accent"
+          className={`rounded-lg p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            isDark
+              ? 'text-secondary hover:text-accent'
+              : 'border border-[#B8C9DF] bg-white text-[#1E293B] hover:border-[#0284C7] hover:bg-sky-50 hover:text-[#0369A1]'
+          }`}
           aria-label="Toggle theme"
         >
-          {isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+          {isDark ? <SunIcon className="h-5 w-5" aria-hidden="true" /> : <MoonIcon className="h-5 w-5" aria-hidden="true" />}
         </button>
       </header>
 
@@ -146,16 +152,16 @@ export default function Login() {
           <ProvenanceSchematic isDark={isDark} />
 
           <dl className="mt-6 grid gap-3 sm:grid-cols-3 font-sans text-xs">
-            <div className="rounded-lg border border-theme p-3">
-              <dt className="font-medium text-primary">Technician</dt>
+            <div className="halite-tint-sky rounded-lg border border-theme bg-surface p-3">
+              <dt className="font-semibold text-primary">Technician</dt>
               <dd className="mt-1 text-secondary">Browse fleet history, ingest reports, and run Copilot diagnostics.</dd>
             </div>
-            <div className="rounded-lg border border-theme p-3">
-              <dt className="font-medium text-primary">Supervisor</dt>
+            <div className="halite-tint-orange rounded-lg border border-theme bg-surface p-3">
+              <dt className="font-semibold text-primary">Supervisor</dt>
               <dd className="mt-1 text-secondary">Accept or reject flagged conflicts with a signed review note.</dd>
             </div>
-            <div className="rounded-lg border border-theme p-3">
-              <dt className="font-medium text-primary">Administrator</dt>
+            <div className="halite-tint-emerald rounded-lg border border-theme bg-surface p-3">
+              <dt className="font-semibold text-primary">Administrator</dt>
               <dd className="mt-1 text-secondary">Issue single-use team invitations, manage roles, and inspect audit logs.</dd>
             </div>
           </dl>
@@ -172,7 +178,7 @@ export default function Login() {
             {error && (
               <div
                 role="alert"
-                className="mt-5 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 font-sans text-sm text-red-400"
+                className="mt-5 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 font-sans text-sm text-red-700 dark:text-red-400"
               >
                 {error}
               </div>

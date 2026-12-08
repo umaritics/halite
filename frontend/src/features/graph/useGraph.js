@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { graphAPI } from '../../api/client';
 import { describeLoadError } from '../../lib/errors';
 
@@ -19,8 +19,10 @@ export function useGraph({
   const [data, setData] = useState({ nodes: [], edges: [], meta: {} });
   const [loading, setLoading] = useState(Boolean(enabled));
   const [error, setError] = useState(null);
+  const requestGen = useRef(0);
 
   const fetchGraph = useCallback(async () => {
+    const gen = ++requestGen.current;
     if (!enabled) {
       setLoading(false);
       return;
@@ -34,6 +36,7 @@ export function useGraph({
         assetId: assetId || undefined,
         view: assetId ? undefined : view,
       });
+      if (requestGen.current !== gen) return;
 
       const scopedOk = !assetId || graphData?.meta?.view === 'asset';
       if (scopedOk) {
@@ -51,6 +54,7 @@ export function useGraph({
         limit: LEGACY_FLEET_FALLBACK_LIMIT,
         include,
       });
+      if (requestGen.current !== gen) return;
       setData({
         nodes: fleetData?.nodes ?? [],
         edges: fleetData?.edges ?? [],
@@ -62,10 +66,11 @@ export function useGraph({
         },
       });
     } catch (err) {
+      if (requestGen.current !== gen) return;
       console.error(err);
       setError(describeLoadError(err).message);
     } finally {
-      setLoading(false);
+      if (requestGen.current === gen) setLoading(false);
     }
   }, [limit, include, assetId, view, enabled]);
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import { maintenanceAPI } from '../../api/client';
 import { describeLoadError } from '../../utils/loadError';
 import { EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
@@ -8,16 +9,24 @@ import RegisterAircraft from './RegisterAircraft';
 import { unwrapAssetsPage } from './assetsPage';
 
 const ASSETS_PAGE_SIZE = 18;
+const SHOWCASE_TAILS = [
+  { tail: '813SK', tag: 'CRJ-900 · Doors & corrosion' },
+  { tail: '508AE', tag: 'CRJ-700 · Seat track & trunnion' },
+  { tail: '860NW', tag: 'A330-223 · Door 2L ECAM' },
+];
 
 function AssetCard({ asset }) {
   return (
     <NavLink
       to={`/app/asset-history/${asset.id}`}
-      className="halite-card block p-4 transition-colors hover:border-accent"
+      className="halite-card block p-4 transition hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <div className="mb-2 flex items-start justify-between">
-        <h3 className="font-brand text-lg text-primary">{asset.tail_number}</h3>
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent/20 px-1.5 text-xs font-semibold text-accent ring-1 ring-accent/40">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <h2 className="font-brand text-lg text-primary">{asset.tail_number}</h2>
+        <span
+          aria-label={`${asset.record_count} service records`}
+          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-100 px-1.5 text-xs font-semibold text-[#9A3412] ring-1 ring-orange-300 dark:bg-accent/20 dark:text-accent dark:ring-accent/40"
+        >
           {asset.record_count}
         </span>
       </div>
@@ -68,13 +77,15 @@ export default function Assets() {
   const { hasRole } = useAuth();
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    const timer = setTimeout(() => {
+      const trimmed = search.trim();
+      setDebouncedSearch((prev) => {
+        if (prev !== trimmed) setPage(1);
+        return trimmed;
+      });
+    }, 250);
     return () => clearTimeout(timer);
   }, [search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, sort]);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +121,12 @@ export default function Assets() {
   const totalPages = Math.max(1, Math.ceil(total / ASSETS_PAGE_SIZE) || 1);
   const safePage = Math.min(page, totalPages);
 
+  const featuredMatches = SHOWCASE_TAILS.map((s) => {
+    const clean = (v) => String(v || '').toUpperCase().replace(/^N/, '');
+    const hit = items.find((a) => clean(a.tail_number) === clean(s.tail));
+    return { ...s, asset: hit || null };
+  });
+
   let body;
   if (loading) {
     body = (
@@ -141,49 +158,74 @@ export default function Assets() {
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-6 pt-4">
+    <div className="h-full overflow-y-auto p-4 sm:p-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         <PageHeader
           title="Assets"
           description="Aircraft and equipment with recorded service history"
         />
-      </div>
 
-      <div className="flex flex-wrap items-end gap-4 border-b border-theme px-6 py-3.5">
-        <div className="w-full sm:w-80">
-          <label htmlFor="assets-search" className="halite-label">Search aircraft</label>
-          <input
-            id="assets-search"
-            type="text"
-            aria-label="Search assets by tail number"
-            placeholder="Search by tail number..."
-            className="halite-input"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <div className="w-full sm:w-56">
-          <label htmlFor="assets-sort" className="halite-label">Sort order</label>
-          <select
-            id="assets-sort"
-            aria-label="Sort assets"
-            className="halite-input"
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
+        {featuredMatches.some((f) => f.asset) && (
+          <section
+            aria-label="Featured showcase aircraft"
+            className="halite-card halite-tint-sky flex flex-wrap items-center gap-2.5 p-3.5"
           >
-            <option value="count">Sort by Record Count</option>
-            <option value="tail">Sort by Tail Number</option>
-          </select>
-        </div>
-      </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
+              <SparklesIcon className="h-4 w-4 text-accent-ink dark:text-accent" aria-hidden="true" />
+              Showcase aircraft:
+            </span>
+            {featuredMatches.map((item) =>
+              item.asset ? (
+                <Link
+                  key={item.tail}
+                  to={`/app/asset-history/${item.asset.id}`}
+                  className="rounded-lg border border-theme bg-surface px-2.5 py-1 text-xs font-medium text-primary transition hover:border-accent hover:text-accent-ink dark:hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span className="font-mono font-semibold">{item.asset.tail_number}</span>{' '}
+                  <span className="text-secondary">· {item.tag}</span>
+                </Link>
+              ) : null,
+            )}
+          </section>
+        )}
 
-      {hasRole('supervisor', 'admin') && (
-        <div className="px-6 pt-4">
+        <div className="halite-card flex flex-wrap items-end gap-4 p-4">
+          <div className="w-full sm:w-80">
+            <label htmlFor="assets-search" className="halite-label">Search aircraft</label>
+            <input
+              id="assets-search"
+              type="text"
+              aria-label="Search assets by tail number"
+              placeholder="Search by tail number..."
+              className="halite-input"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="w-full sm:w-56">
+            <label htmlFor="assets-sort" className="halite-label">Sort order</label>
+            <select
+              id="assets-sort"
+              aria-label="Sort assets"
+              className="halite-input"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="count">Sort by Record Count</option>
+              <option value="tail">Sort by Tail Number</option>
+            </select>
+          </div>
+        </div>
+
+        {hasRole('supervisor', 'admin') && (
           <RegisterAircraft onRegistered={() => setAttempt((n) => n + 1)} />
-        </div>
-      )}
+        )}
 
-      <div className="flex-1 overflow-y-auto p-6">{body}</div>
+        <div>{body}</div>
+      </div>
     </div>
   );
 }

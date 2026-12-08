@@ -4,6 +4,7 @@ import CorrectionsTab from './CorrectionsTab';
 import QueueView from './QueueView';
 import useAnalysisStatus from './useAnalysisStatus';
 import useAssetIds from './useAssetIds';
+import useCorrections from './useCorrections';
 import useReviewQueue from './useReviewQueue';
 
 export default function ReviewQueue() {
@@ -11,6 +12,7 @@ export default function ReviewQueue() {
   const review = useReviewQueue();
   const assets = useAssetIds();
   const analysisStatus = useAnalysisStatus();
+  const corrections = useCorrections();
   const waiting = review.queue.length;
 
   const tabs = [
@@ -19,7 +21,7 @@ export default function ReviewQueue() {
       label: 'Needs review',
       content: <QueueView review={review} analysisStatus={analysisStatus} assets={assets} />,
     },
-    { id: 'corrections', label: 'Detected corrections', content: <CorrectionsTab /> },
+    { id: 'corrections', label: 'Detected corrections', content: <CorrectionsTab state={corrections} /> },
   ];
 
   return (

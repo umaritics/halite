@@ -8,9 +8,9 @@ import HaliteLogo from '../../components/HaliteLogo';
 const navLinks = [
   { label: 'About', href: '#about' },
   { label: 'Features', href: '#features' },
-  { label: 'Diagnostics', to: '/app/diagnostics' },
+  { label: 'Investigations', to: '/app/investigations' },
   { label: 'Graph', to: '/app/graph' },
-  { label: 'Docs', href: '#how-it-works' },
+  { label: 'Workflow', href: '#how-it-works' },
 ];
 
 export default function Navbar() {
@@ -19,13 +19,14 @@ export default function Navbar() {
 
   return (
     <nav
+      aria-label="Primary"
       className={`fixed top-0 z-50 flex h-14 w-full items-center border-b px-6 backdrop-blur-[12px] ${
         isDark
           ? 'border-border-dark bg-black/85'
-          : 'border-[#DDDDDD] bg-white/85'
+          : 'border-[#B8C9DF] bg-white/85 shadow-sm'
       }`}
     >
-      <Link to="/" className="flex items-center gap-3">
+      <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <HaliteLogo className="h-9 w-9" />
         <BrandName className="text-2xl text-accent" />
       </Link>
@@ -36,7 +37,7 @@ export default function Navbar() {
             <Link
               key={link.label}
               to={link.to}
-              className="font-sans text-sm text-[#888888] transition hover:text-primary"
+              className="font-sans text-sm font-medium text-secondary transition hover:text-primary"
             >
               {link.label}
             </Link>
@@ -44,7 +45,7 @@ export default function Navbar() {
             <a
               key={link.label}
               href={link.href}
-              className="font-sans text-sm text-[#888888] transition hover:text-primary"
+              className="font-sans text-sm font-medium text-secondary transition hover:text-primary"
             >
               {link.label}
             </a>
@@ -54,14 +55,20 @@ export default function Navbar() {
 
       <div className="ml-auto flex items-center gap-3">
         <button
+          type="button"
           onClick={toggleTheme}
-          className="rounded-md p-2 text-[#888888] transition hover:text-accent"
+          className={`rounded-lg p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            isDark
+              ? 'text-[#888888] hover:text-accent'
+              : 'border border-[#B8C9DF] bg-white text-[#1E293B] hover:border-[#0284C7] hover:bg-sky-50 hover:text-[#0369A1]'
+          }`}
           aria-label="Toggle theme"
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         >
-          {isDark ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+          {isDark ? <SunIcon className="h-5 w-5" aria-hidden="true" /> : <MoonIcon className="h-5 w-5" aria-hidden="true" />}
         </button>
         <Link
-          to={isAuthenticated ? '/app/assets' : '/login'}
+          to={isAuthenticated ? '/app/home' : '/login'}
           className="halite-btn-outline text-sm"
         >
           {isAuthenticated ? 'Open Workspace' : 'Sign in'}

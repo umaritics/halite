@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function CloseSessionDialog({ pending, onCancel, onSubmit, error }) {
+export default function CloseSessionDialog({ pending, onCancel, onSubmit, error, suggestedParts = [] }) {
   const [note, setNote] = useState('');
   const [part, setPart] = useState('');
   const [jasc, setJasc] = useState('');
@@ -68,6 +68,24 @@ export default function CloseSessionDialog({ pending, onCancel, onSubmit, error 
                 value={part}
                 onChange={(event) => setPart(event.target.value)}
               />
+              {suggestedParts.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Suggested candidate parts">
+                  {suggestedParts.map((candidate) => (
+                    <button
+                      key={candidate}
+                      type="button"
+                      onClick={() => setPart(candidate)}
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                        part === candidate
+                          ? 'border-accent bg-accent/15 text-accent-ink dark:text-accent'
+                          : 'border-theme bg-surface text-secondary hover:border-accent hover:text-primary'
+                      }`}
+                    >
+                      {candidate}
+                    </button>
+                  ))}
+                </div>
+              )}
             </label>
             <label className="block">
               <span className="halite-label">JASC code (optional)</span>
@@ -82,7 +100,7 @@ export default function CloseSessionDialog({ pending, onCancel, onSubmit, error 
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
               {error}
             </p>
           )}

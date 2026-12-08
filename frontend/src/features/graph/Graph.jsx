@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlassIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { MagnifyingGlassIcon, ArrowPathIcon, TableCellsIcon, CubeIcon } from '@heroicons/react/24/outline';
 import { Button, EmptyState, ErrorBoundary, ErrorCard, PageHeader, Skeleton } from '../../components/ui';
 import { maintenanceAPI } from '../../api/client';
 import { unwrapAssetsPage } from '../assets/assetsPage';
@@ -36,18 +36,27 @@ const GraphSidePanel = lazy(() =>
 const EDGE_SWATCH = {
   ABOUT: '#E8650A',
   PRECEDED_BY: '#E8650A',
-  SUPERSEDES: '#E5A100',
+  SUPERSEDES: '#D97706',
   INVOLVES: '#0284C7',
-  CONCERNS: '#8B5CF6',
+  CONCERNS: '#7C3AED',
 };
 const NO_WEBGL_REASON =
   "The 3D graph needs WebGL, which this browser isn't providing. The same stored nodes and edges are listed below.";
 const VIEWER_FAILED_REASON = 'The 3D graph could not be drawn. The same stored nodes and edges are listed below.';
+const TABLE_MODE_REASON = 'Accessible table view of the currently filtered graph nodes and edges.';
+
+const GUIDED_VIEWS = [
+  { id: '813SK', label: '813SK · CRJ-900' },
+  { id: '508AE', label: '508AE · CRJ-700' },
+  { id: '860NW', label: '860NW · A330-223' },
+  { id: 'galaxy', label: 'Whole fleet galaxy' },
+];
 
 export default function Graph() {
   const [showPartsSystems, setShowPartsSystems] = useState(false);
   const [selectedNode, setSelectedNode] = useState(null);
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('3d');
   const [typeFilters, setTypeFilters] = useState(() =>
     Object.fromEntries([...MAINT_LABELS, ...TAXONOMY_LABELS].map((t) => [t, true])),
   );
@@ -56,6 +65,7 @@ export default function Graph() {
   const [aircraft, setAircraft] = useState([]);
   const [assetsError, setAssetsError] = useState(null);
   const [assetsLoading, setAssetsLoading] = useState(true);
+  const [assetsAttempt, setAssetsAttempt] = useState(0);
   const webgl = useMemo(() => hasWebGL(), []);
 
   useEffect(() => {
@@ -85,7 +95,7 @@ export default function Graph() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [assetsAttempt]);
 
   const isGalaxy = chosenTail === '';
   const tail = chosenTail === undefined ? aircraft[0]?.tail ?? '' : chosenTail;
@@ -102,6 +112,14 @@ export default function Graph() {
     limit: isGalaxy ? GALAXY_GRAPH_LIMIT : ASSET_GRAPH_LIMIT,
     enabled: !assetsLoading && (isGalaxy || Boolean(selectedAssetId)),
   });
+
+  const handleRetry = useCallback(() => {
+    if (assetsError) {
+      setAssetsAttempt((n) => n + 1);
+    } else {
+      refetch();
+    }
+  }, [assetsError, refetch]);
 
   const activeData = data;
 
@@ -137,15 +155,36 @@ export default function Graph() {
     setSelectedNode(null);
   }, [tail, showPartsSystems, isGalaxy]);
 
+  const selectGuided = (view) => {
+    setSelectedNode(null);
+    if (view.id === 'galaxy') {
+      setChosenTail('');
+      return;
+    }
+    const clean = (s) => String(s || '').toUpperCase().replace(/^N/, '');
+    const target = clean(view.id);
+    const match = aircraft.find((a) => clean(a.tail) === target);
+    if (match) {
+      setChosenTail(match.tail);
+      setShowPartsSystems(true);
+    }
+  };
+
   const failedFallback = (
-    <GraphFallback data={scoped} tail={isGalaxy ? '' : tail} reason={VIEWER_FAILED_REASON} />
+    <GraphFallback
+      data={scoped}
+      tail={isGalaxy ? '' : tail}
+      reason={VIEWER_FAILED_REASON}
+      searchQuery={search}
+      typeFilters={typeFilters}
+    />
   );
 
   function renderMain() {
     if (loadError) {
       return (
         <div className="p-6">
-          <ErrorCard message={loadError} onRetry={refetch} />
+          <ErrorCard message={loadError} onRetry={handleRetry} />
         </div>
       );
     }
@@ -165,12 +204,14 @@ export default function Graph() {
         </div>
       );
     }
-    if (!webgl) {
+    if (!webgl || viewMode === 'table') {
       return (
         <GraphFallback
           data={scoped}
           tail={isGalaxy ? '' : tail}
-          reason={NO_WEBGL_REASON}
+          reason={!webgl ? NO_WEBGL_REASON : TABLE_MODE_REASON}
+          searchQuery={search}
+          typeFilters={typeFilters}
         />
       );
     }
@@ -179,7 +220,7 @@ export default function Graph() {
         {dense && (
           <p
             id="graph-density-warning"
-            className="absolute left-4 top-4 z-20 max-w-sm rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-400"
+            className="absolute left-4 top-4 z-20 max-w-sm rounded-md border border-amber-500/40 bg-amber-50/95 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400"
           >
             {scoped.edges.length} edges is dense. Pick one aircraft for a clearer correction trail —
             or keep exploring the galaxy.
@@ -225,14 +266,14 @@ export default function Graph() {
               {!busy && !loadError && (
                 <span
                   id="graph-scope-chip"
-                  className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent"
+                  className="rounded-full border border-orange-300 bg-orange-100/90 px-2.5 py-0.5 text-xs font-medium text-[#9A3412] dark:border-accent/20 dark:bg-accent/10 dark:text-accent"
                 >
                   {scopeLabel}: {scoped.nodes.length} nodes · {scoped.edges.length} edges
                   {hitCap ? ' (loaded cap reached — graph may be incomplete)' : ''}
                 </span>
               )}
               <div className="relative">
-                <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" aria-hidden="true" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -241,8 +282,26 @@ export default function Graph() {
                   className="halite-input py-2 pl-9 pr-4 text-sm"
                 />
               </div>
-              <Button variant="ghost" onClick={refetch} aria-label="Refresh graph" title="Refresh">
-                <ArrowPathIcon className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
+              {webgl && (
+                <Button
+                  size="sm"
+                  variant={viewMode === 'table' ? 'primary' : 'outline'}
+                  aria-pressed={viewMode === 'table'}
+                  onClick={() => setViewMode((v) => (v === '3d' ? 'table' : '3d'))}
+                >
+                  {viewMode === 'table' ? (
+                    <>
+                      <CubeIcon className="h-4 w-4" aria-hidden="true" /> 3D graph
+                    </>
+                  ) : (
+                    <>
+                      <TableCellsIcon className="h-4 w-4" aria-hidden="true" /> Table view
+                    </>
+                  )}
+                </Button>
+              )}
+              <Button variant="ghost" onClick={handleRetry} aria-label="Refresh graph" title="Refresh">
+                <ArrowPathIcon className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
               </Button>
             </div>
           }
@@ -250,7 +309,23 @@ export default function Graph() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-        <aside className="max-h-[40%] w-full shrink-0 overflow-y-auto border-b border-theme p-4 md:max-h-none md:w-64 md:border-b-0 md:border-r">
+        <aside className="max-h-[40%] w-full shrink-0 overflow-y-auto border-b border-theme bg-surface/50 p-4 dark:bg-transparent md:max-h-none md:w-64 md:border-b-0 md:border-r">
+          <div className="mb-4 space-y-2 border-b border-theme pb-4">
+            <p className="eyebrow">Guided views</p>
+            <div className="flex flex-wrap gap-1.5">
+              {GUIDED_VIEWS.map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  onClick={() => selectGuided(view)}
+                  className="rounded-md border border-theme bg-surface px-2 py-1 text-[11px] font-medium text-primary transition hover:border-accent hover:text-accent-ink dark:hover:text-accent"
+                >
+                  {view.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <label htmlFor="graph-aircraft" className="font-sans text-xs font-semibold uppercase tracking-wider text-secondary">
             Aircraft
           </label>
@@ -279,7 +354,7 @@ export default function Graph() {
                 setShowPartsSystems(e.target.checked);
                 setSelectedNode(null);
               }}
-              className="rounded border-border-dark bg-black text-accent focus:ring-accent"
+              className="halite-checkbox"
             />
             Show shared parts &amp; systems
           </label>
@@ -289,7 +364,7 @@ export default function Graph() {
             </p>
           )}
 
-          <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Filter by type</h3>
+          <h2 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Filter by type</h2>
           <div className="mt-3 space-y-2">
             {visibleLabels.map((type) => (
               <label key={type} className="flex cursor-pointer items-center gap-2 font-sans text-sm text-primary">
@@ -297,15 +372,15 @@ export default function Graph() {
                   type="checkbox"
                   checked={!!typeFilters[type]}
                   onChange={() => setTypeFilters((prev) => ({ ...prev, [type]: !prev[type] }))}
-                  className="rounded border-border-dark bg-black text-accent focus:ring-accent"
+                  className="halite-checkbox"
                 />
                 {type}
-                <span className="ml-auto font-sans text-xs text-[#555555]">{nodeCounts[type] || 0}</span>
+                <span className="ml-auto font-sans text-xs text-secondary">{nodeCounts[type] || 0}</span>
               </label>
             ))}
           </div>
 
-          <h3 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Relationships</h3>
+          <h2 className="mt-6 font-sans text-xs font-semibold uppercase tracking-wider text-secondary">Relationships</h2>
           <ul id="graph-edge-legend" className="mt-3 space-y-3">
             {Object.keys(visibleEdgeMeaning).map((type) => (
               <li key={type} className="font-sans text-xs text-secondary">
@@ -316,19 +391,19 @@ export default function Graph() {
                     style={{ background: EDGE_SWATCH[type] }}
                   />
                   {type}
-                  <span className="ml-auto text-[#555555]">{edgeCounts[type] || 0}</span>
+                  <span className="ml-auto text-secondary">{edgeCounts[type] || 0}</span>
                 </span>
                 <span className="mt-1 block">{visibleEdgeMeaning[type]}</span>
               </li>
             ))}
           </ul>
 
-          <p className="mt-6 font-sans text-xs text-[#555555]">
+          <p className="mt-6 font-sans text-xs text-secondary">
             Drag to rotate · Scroll to zoom · Click a node for details
           </p>
         </aside>
 
-        <div className="relative min-h-[320px] flex-1 md:min-h-[520px]">
+        <div className="relative min-h-[320px] flex-1">
           {renderMain()}
         </div>
       </div>

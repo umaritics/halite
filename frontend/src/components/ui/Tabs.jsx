@@ -42,7 +42,7 @@ export default function Tabs({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-theme [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-theme rounded-t-xl bg-slate-200/60 px-1.5 pt-1.5 dark:rounded-none dark:bg-transparent dark:px-0 dark:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab, index) => {
           const isSelected = tab.id === selected?.id;
@@ -59,11 +59,11 @@ export default function Tabs({
               onClick={() => select(tab.id)}
               onKeyDown={event => onKeyDown(event, index)}
               className={[
-                '-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition',
+                '-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition rounded-t-lg dark:rounded-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 isSelected
-                  ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-transparent text-secondary hover:text-primary',
+                  ? 'border-accent bg-white text-accent-ink shadow-sm dark:bg-accent/10 dark:text-accent dark:shadow-none'
+                  : 'border-transparent text-secondary hover:bg-white/60 hover:text-primary dark:hover:bg-transparent',
               ].join(' ')}
             >
               {tab.label}

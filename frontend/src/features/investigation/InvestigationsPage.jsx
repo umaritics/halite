@@ -5,12 +5,14 @@ import {
   BoltIcon,
   MagnifyingGlassIcon,
   PlusIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { Badge, PageHeader, Skeleton } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { sessionsAPI } from './api';
 import { clearLegacyInvestigations } from './privacy';
 import { ErrorCard, investigationError } from './feedback';
+import { SHOWCASE_SCENARIOS } from './scenarios';
 import {
   clearQueryCache,
   dedupeInFlight,
@@ -46,16 +48,20 @@ function SessionOverviewStrip({ summary }) {
   if (open == null && closed == null) return null;
 
   const cards = [
-    { label: 'Open sessions', value: open ?? 0, hint: 'Active fault investigations' },
-    { label: 'Closed sessions', value: closed ?? 0, hint: 'Completed & archived' },
+    { label: 'Open sessions', value: open ?? 0, hint: 'Active fault investigations', tint: 'halite-tint-orange' },
+    { label: 'Closed sessions', value: closed ?? 0, hint: 'Completed & archived', tint: 'halite-tint-emerald' },
   ];
-  if (turns != null) cards.push({ label: 'Turns saved', value: turns, hint: 'Replayable snapshots' });
-  if (withOutcome != null) cards.push({ label: 'Recorded findings', value: withOutcome, hint: 'Labelled closed outcomes' });
+  if (turns != null) {
+    cards.push({ label: 'Turns saved', value: turns, hint: 'Replayable snapshots', tint: 'halite-tint-sky' });
+  }
+  if (withOutcome != null) {
+    cards.push({ label: 'Recorded findings', value: withOutcome, hint: 'Labelled closed outcomes', tint: 'halite-tint-violet' });
+  }
 
   return (
     <section aria-label="Session totals" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card) => (
-        <div key={card.label} className="halite-card p-4">
+        <div key={card.label} className={`halite-card ${card.tint} p-4`}>
           <p className="text-xs text-secondary">{card.label}</p>
           <p className="mt-1 font-brand text-2xl tabular-nums text-primary">{card.value}</p>
           <p className="mt-1 text-[11px] text-secondary">{card.hint}</p>
@@ -65,7 +71,7 @@ function SessionOverviewStrip({ summary }) {
   );
 }
 
-function InvestigationList({ user, status, mine, search, onCreated }) {
+function InvestigationList({ user, status, mine, search }) {
   const navigate = useNavigate();
   const scope = userScopeKey(user);
   const alive = useRef(true);
@@ -151,8 +157,33 @@ function InvestigationList({ user, status, mine, search, onCreated }) {
       });
       invalidateScopePrefix(scope, 'home:');
       deleteCached(scope, 'sessions:summary');
-      onCreated?.();
       if (alive.current) navigate(`/app/investigations/${encodeURIComponent(data.id)}`);
+    } catch (err) {
+      if (alive.current) setError(investigationError(err));
+    } finally {
+      if (alive.current) setCreating(false);
+    }
+  }
+
+  async function launchShowcase(scenario) {
+    if (creating) return;
+    setCreating(true);
+    setError(null);
+    const matched = assets.find(
+      (item) => (item.tail_number || '').trim().toUpperCase() === scenario.tail.toUpperCase(),
+    );
+    try {
+      const { data } = await sessionsAPI.create({
+        title: scenario.title,
+        asset_id: matched?.id || null,
+      });
+      invalidateScopePrefix(scope, 'home:');
+      deleteCached(scope, 'sessions:summary');
+      if (alive.current) {
+        navigate(`/app/investigations/${encodeURIComponent(data.id)}`, {
+          state: { showcaseScenario: scenario, instantMode: true },
+        });
+      }
     } catch (err) {
       if (alive.current) setError(investigationError(err));
     } finally {
@@ -200,8 +231,8 @@ function InvestigationList({ user, status, mine, search, onCreated }) {
         <ErrorCard message={error} onRetry={() => setReload((n) => n + 1)} />
 
         {loading && items.length === 0 && (
-          <div role="status" className="space-y-3">
-            <p className="text-sm text-secondary">Loading investigations…</p>
+          <div className="space-y-3">
+            <p className="text-sm text-secondary" role="status">Loading investigations…</p>
             <Skeleton variant="card" lines={3} />
             <Skeleton variant="card" lines={3} />
           </div>
@@ -209,12 +240,18 @@ function InvestigationList({ user, status, mine, search, onCreated }) {
 
         {!loading && !error && items.length === 0 && (
           <div className="halite-card p-8 text-center">
-            <MagnifyingGlassIcon className="mx-auto h-10 w-10 text-accent/40" />
+            <MagnifyingGlassIcon className="mx-auto h-10 w-10 text-accent/40" aria-hidden="true" />
             <h2 className="mt-3 font-brand text-lg text-primary">No investigations in this view</h2>
             <p className="mt-1.5 text-sm text-secondary">
               Start an investigation or change the status filter.
             </p>
           </div>
+        )}
+
+        {search.trim() && cursor && !loading && (
+          <p className="text-xs text-secondary">
+            Showing matching loaded sessions; click &ldquo;Load more investigations&rdquo; to include older sessions.
+          </p>
         )}
 
         {!loading && !error && items.length > 0 && visibleItems.length === 0 && (
@@ -296,7 +333,7 @@ function InvestigationList({ user, status, mine, search, onCreated }) {
       <aside className="space-y-4 xl:sticky xl:top-6">
         <form onSubmit={start} className="halite-card min-w-0 p-5">
           <div className="flex items-center gap-2 border-b border-theme pb-3">
-            <PlusIcon className="h-5 w-5 text-accent" />
+            <PlusIcon className="h-5 w-5 text-accent" aria-hidden="true" />
             <h2 className="font-brand text-lg text-primary">Start an investigation</h2>
           </div>
           <fieldset disabled={creating} className="mt-4 space-y-4">
@@ -346,6 +383,36 @@ function InvestigationList({ user, status, mine, search, onCreated }) {
           </p>
         </form>
 
+        <section
+          aria-label="Presentation showcase launcher"
+          className="halite-card halite-tint-orange space-y-3 p-5"
+        >
+          <div className="flex items-center gap-2">
+            <SparklesIcon className="h-4 w-4 text-accent" aria-hidden="true" />
+            <p className="eyebrow">Presentation showcase</p>
+          </div>
+          <p className="text-xs leading-relaxed text-secondary">
+            Launch a real FAA SDR aircraft investigation pre-configured for Instant Graph Mode (&lt;500 ms per turn, verified excerpts).
+          </p>
+          <div className="space-y-2">
+            {SHOWCASE_SCENARIOS.map((scenario) => (
+              <button
+                key={scenario.id}
+                type="button"
+                disabled={creating}
+                onClick={() => launchShowcase(scenario)}
+                className="halite-card-interactive w-full rounded-xl border border-theme bg-surface p-3 text-left transition hover:border-accent disabled:opacity-50"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-brand text-sm text-primary">{scenario.shortLabel}</span>
+                  <Badge tone="accent">{scenario.badge}</Badge>
+                </div>
+                <p className="mt-1 line-clamp-2 text-[11px] text-secondary">{scenario.symptom}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+
         <div className="halite-card space-y-2.5 p-5 text-xs text-secondary">
           <p className="eyebrow">How sessions work</p>
           <p className="leading-relaxed">
@@ -377,6 +444,8 @@ export default function InvestigationsPage() {
       setSummary(null);
       return undefined;
     }
+    const cached = getCached(scope, 'sessions:summary', SUMMARY_TTL_MS);
+    setSummary(cached.hit ? cached.value : null);
     if (typeof sessionsAPI?.summary !== 'function') return undefined;
     let active = true;
     dedupeInFlight(scope, 'sessions:summary', () => sessionsAPI.summary())
@@ -407,11 +476,11 @@ export default function InvestigationsPage() {
           description="Resume your work, review the evidence, and record what was found."
         >
           <Link to="/app/investigations/experiments" className="halite-btn-outline">
-            <BeakerIcon className="h-4 w-4" />
+            <BeakerIcon className="h-4 w-4" aria-hidden="true" />
             How Halite decides
           </Link>
           <Link to="/app/investigations/quick" className="halite-btn-outline">
-            <BoltIcon className="h-4 w-4" />
+            <BoltIcon className="h-4 w-4" aria-hidden="true" />
             Quick diagnosis
           </Link>
         </PageHeader>

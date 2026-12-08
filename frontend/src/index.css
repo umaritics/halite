@@ -3,8 +3,25 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --halite-page: 232 239 248;
+    --halite-surface: 255 255 255;
+    --halite-surface-alt: 221 232 246;
+    --halite-border: 194 210 230;
+    --halite-text-primary: 15 23 42;
+    --halite-text-secondary: 71 85 105;
+    --halite-accent-ink: 184 71 0;
+  }
+
   html.dark {
     color-scheme: dark;
+    --halite-page: 0 0 0;
+    --halite-surface: 13 13 13;
+    --halite-surface-alt: 17 17 17;
+    --halite-border: 31 31 31;
+    --halite-text-primary: 245 245 245;
+    --halite-text-secondary: 136 136 136;
+    --halite-accent-ink: 232 101 10;
   }
 
   html:not(.dark) {
@@ -16,7 +33,12 @@
   }
 
   html:not(.dark) body {
-    @apply bg-white text-[#0A0A0A];
+    background-color: #E8EFF8;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(232, 101, 10, 0.10), transparent 36%),
+      linear-gradient(180deg, #E3ECF8 0%, #EDF2F9 48%, #F3EFEA 100%);
+    color: #0F172A;
   }
 
   input[type='checkbox'],
@@ -41,7 +63,8 @@
   }
 
   .eyebrow {
-    @apply font-sans text-[11px] font-medium uppercase tracking-eyebrow text-accent;
+    @apply font-sans text-[11px] font-semibold uppercase tracking-eyebrow;
+    color: rgb(var(--halite-accent-ink));
   }
 
   .halite-card {
@@ -53,7 +76,11 @@
   }
 
   html:not(.dark) .halite-card {
-    @apply border-border-light-alt bg-surface-light;
+    border-color: #C2D2E6;
+    background-color: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 10px 26px -14px rgba(30, 58, 138, 0.14);
   }
 
   .halite-label {
@@ -69,7 +96,23 @@
   }
 
   html:not(.dark) .halite-input {
-    @apply border-[#D2D2D2] bg-white text-[#0A0A0A] placeholder-[#888888] hover:border-[#9E9E9E] focus:border-accent;
+    border-color: #B8C9DF;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html:not(.dark) .halite-input::placeholder {
+    color: #64748B;
+  }
+
+  html:not(.dark) .halite-input:hover:not(:disabled) {
+    border-color: #64748B;
+    background-color: #FFFFFF;
+  }
+
+  html:not(.dark) .halite-input:focus {
+    border-color: #0284C7;
+    background-color: #FFFFFF;
   }
 
   select.halite-input {
@@ -84,7 +127,7 @@
   }
 
   html:not(.dark) select.halite-input {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23555555' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23334155' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   }
 
   html.dark select.halite-input option {
@@ -94,7 +137,7 @@
 
   html:not(.dark) select.halite-input option {
     background-color: #FFFFFF;
-    color: #0A0A0A;
+    color: #0F172A;
   }
 
   textarea.halite-input {
@@ -106,11 +149,29 @@
   }
 
   .halite-btn {
-    @apply inline-flex items-center justify-center gap-2 font-sans text-sm font-medium transition;
+    @apply inline-flex items-center justify-center gap-2 font-sans text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/55 focus-visible:ring-offset-2;
+  }
+
+  html.dark .halite-btn {
+    @apply focus-visible:ring-offset-black;
+  }
+
+  html:not(.dark) .halite-btn {
+    --tw-ring-offset-color: #E8EFF8;
   }
 
   .halite-btn-primary {
     @apply halite-btn rounded-lg bg-accent px-4 py-2.5 text-black hover:bg-accent-hover;
+  }
+
+  html:not(.dark) .halite-btn-primary {
+    background-image: linear-gradient(135deg, #EA580C 0%, #D94E04 100%);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px -2px rgba(217, 78, 4, 0.42);
+  }
+
+  html:not(.dark) .halite-btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
   }
 
   .halite-btn-ghost {
@@ -122,55 +183,55 @@
   }
 
   html:not(.dark) .halite-btn-ghost {
-    @apply border-[#BBBBBB] text-[#0A0A0A] hover:border-accent hover:text-accent;
+    border-color: #B8C9DF;
+    background-color: rgba(255, 255, 255, 0.88);
+    color: #0F172A;
+  }
+
+  html:not(.dark) .halite-btn-ghost:hover:not(:disabled) {
+    border-color: #0284C7;
+    background-color: #EFF6FF;
+    color: #0369A1;
   }
 
   .halite-btn-outline {
     @apply halite-btn rounded-lg border border-accent px-[18px] py-2 text-accent hover:bg-accent hover:text-black;
   }
 
-  .text-primary {
-    @apply text-[#F5F5F5];
+  html:not(.dark) .halite-btn-outline {
+    border-color: #C2410C;
+    background-color: rgba(255, 247, 237, 0.85);
+    color: #9A3412;
   }
 
-  html:not(.dark) .text-primary {
-    @apply text-[#0A0A0A];
-  }
-
-  .text-secondary {
-    @apply text-[#888888];
-  }
-
-  html:not(.dark) .text-secondary {
-    @apply text-[#555555];
-  }
-
-  .border-theme {
-    @apply border-border-dark;
-  }
-
-  html:not(.dark) .border-theme {
-    @apply border-border-light-alt;
-  }
-
-  .bg-page {
-    @apply bg-black;
-  }
-
-  html:not(.dark) .bg-page {
-    @apply bg-white;
-  }
-
-  .bg-surface {
-    @apply bg-surface-dark;
-  }
-
-  html:not(.dark) .bg-surface {
-    @apply bg-surface-light;
+  html:not(.dark) .halite-btn-outline:hover:not(:disabled) {
+    background-color: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
   }
 
   .feature-card {
     @apply halite-card p-8 transition duration-200 ease-in-out hover:-translate-y-1 hover:border-accent;
+  }
+
+  html:not(.dark) .halite-tint-orange {
+    border-top: 3px solid #EA580C;
+    background: linear-gradient(180deg, rgba(255, 247, 237, 0.95) 0%, #FFFFFF 36%);
+  }
+
+  html:not(.dark) .halite-tint-sky {
+    border-top: 3px solid #0284C7;
+    background: linear-gradient(180deg, rgba(240, 249, 255, 0.95) 0%, #FFFFFF 36%);
+  }
+
+  html:not(.dark) .halite-tint-emerald {
+    border-top: 3px solid #059669;
+    background: linear-gradient(180deg, rgba(236, 253, 245, 0.95) 0%, #FFFFFF 36%);
+  }
+
+  html:not(.dark) .halite-tint-violet {
+    border-top: 3px solid #7C3AED;
+    background: linear-gradient(180deg, rgba(245, 243, 255, 0.95) 0%, #FFFFFF 36%);
   }
 }
 
@@ -228,7 +289,7 @@
 }
 
 html:not(.dark) .graph-galaxy-dot {
-  background: #0A0A0A;
+  background: #0F172A;
 }
 
 .graph-galaxy-dot--1 { top: 8%; left: 48%; animation-delay: 0s; }
@@ -308,7 +369,7 @@ html.dark ::-webkit-scrollbar-track {
 }
 
 html:not(.dark) ::-webkit-scrollbar-track {
-  background: #ffffff;
+  background: #DCE6F4;
 }
 
 html.dark ::-webkit-scrollbar-thumb {
@@ -317,6 +378,10 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 html:not(.dark) ::-webkit-scrollbar-thumb {
-  background: #cccccc;
+  background: #94A3B8;
   border-radius: 4px;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: #64748B;
 }

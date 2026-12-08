@@ -33,21 +33,23 @@ export default function IntegrityDashboard() {
   const summary = useIntegritySummary();
   const calibration = useIntegrityCalibration();
   return (
-    <div className="space-y-6 p-4 sm:p-6">
-      <PageHeader
-        title="Record integrity"
-        description="How service records get linked, and how far the fitted confidence can be trusted."
-        actions={<Link to="/app/integrity/review" className="halite-btn-primary">Open review workbench</Link>}
-      />
-      {summary.loading && <Skeleton variant="card" lines={3} />}
-      {summary.error && <ErrorCard message={summary.error.message} onRetry={summary.reload} />}
-      {summary.data && (
-        <>
-          <StatCounters stats={summary.data.stats || []} />
-          <MethodMix summary={summary.data} />
-        </>
-      )}
-      <CalibrationBody state={calibration} summary={summary.data} />
+    <div className="h-full overflow-y-auto p-4 sm:p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <PageHeader
+          title="Record integrity"
+          description="How service records get linked, and how far the fitted confidence can be trusted."
+          actions={<Link to="/app/integrity/review" className="halite-btn-primary">Open review workbench</Link>}
+        />
+        {summary.loading && <Skeleton variant="card" lines={3} />}
+        {summary.error && <ErrorCard message={summary.error.message} onRetry={summary.reload} />}
+        {summary.data && (
+          <>
+            <StatCounters stats={summary.data.stats || []} />
+            <MethodMix summary={summary.data} />
+          </>
+        )}
+        <CalibrationBody state={calibration} summary={summary.data} />
+      </div>
     </div>
   );
 }

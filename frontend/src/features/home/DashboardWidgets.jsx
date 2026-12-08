@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Area,
@@ -24,11 +24,11 @@ export function DashboardMotionStyles() {
   return (
     <style>{`
       @keyframes haliteFadeUp {
-        from { opacity: 0; transform: translateY(10px); }
+        from { opacity: 0.92; transform: translateY(4px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .halite-dash-rise {
-        animation: haliteFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: haliteFadeUp 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
         animation-delay: var(--halite-delay, 0ms);
       }
       .halite-card-interactive {
@@ -302,7 +302,9 @@ function RetrievalBenchmarkVisualImpl({ widget, evaluationOverview }) {
   const runs = (evaluationOverview?.suite_b_test || []).filter(
     (r) => typeof r?.top1_accuracy === 'number',
   );
-  const picks = runs.filter((r) => ['b0', 'b2', 'b5', 'b5_triple'].includes((r.method_key || '').toLowerCase())).slice(0, 4);
+  const picks = runs
+    .filter((r) => ['b0', 'b2', 'b5', 'b7_lite', 'b7_full'].includes((r.method_key || '').toLowerCase()))
+    .slice(0, 5);
   const maxAcc = Math.max(...picks.map((r) => r.top1_accuracy), 0.01);
 
   return (
@@ -323,13 +325,14 @@ function RetrievalBenchmarkVisualImpl({ widget, evaluationOverview }) {
           </p>
           {picks.map((run) => {
             const key = (run.method_key || run.ranker || '').toUpperCase();
+            const label = key === 'B7_FULL' ? 'B7 (V2)' : key === 'B7_LITE' ? 'B7-LITE' : key;
             const width = Math.max(8, Math.round((run.top1_accuracy / maxAcc) * 100));
-            const isHybrid = key.startsWith('B5');
+            const isHighlighted = key.startsWith('B7') || key.startsWith('B5');
             return (
               <div key={key} className="space-y-0.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className={isHybrid ? 'font-medium text-primary' : 'text-secondary'}>
-                    {key}
+                  <span className={isHighlighted ? 'font-medium text-primary' : 'text-secondary'}>
+                    {label}
                   </span>
                   <span className="font-mono text-primary">
                     {(run.top1_accuracy * 100).toFixed(1)}%
@@ -338,7 +341,7 @@ function RetrievalBenchmarkVisualImpl({ widget, evaluationOverview }) {
                 <div className="h-1.5 overflow-hidden rounded-full bg-page" aria-hidden="true">
                   <div
                     className={`h-full rounded-full transition-[width] duration-500 ${
-                      isHybrid ? 'bg-accent' : 'bg-sky-500/75'
+                      key.startsWith('B7') ? 'bg-emerald-500' : isHighlighted ? 'bg-accent' : 'bg-sky-500/75'
                     }`}
                     style={{ width: `${width}%` }}
                   />
@@ -427,7 +430,7 @@ function DecisionResearchSpotlightImpl({ publication }) {
           </div>
           <div className="rounded-lg border border-theme/70 bg-page/40 p-2.5">
             <dt className="text-secondary">Answered accuracy</dt>
-            <dd className="mt-0.5 font-mono text-sm text-emerald-500">
+            <dd className="mt-0.5 font-mono text-sm text-emerald-700 dark:text-emerald-400">
               {(igRow.chosen.accuracy_top1 * 100).toFixed(1)}%
             </dd>
           </div>
@@ -447,6 +450,7 @@ const AXIS_STYLE = { fill: 'currentColor', fontSize: 11 };
 
 export const FleetTelemetrySection = memo(FleetTelemetrySectionImpl);
 function FleetTelemetrySectionImpl({ insights }) {
+  const areaGradId = useId();
   if (!insights || !insights.n_records) return null;
 
   const monthly = (insights.by_month || []).slice(-24);
@@ -484,19 +488,19 @@ function FleetTelemetrySectionImpl({ insights }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="halite-card halite-card-interactive p-4">
+        <div className="halite-card halite-tint-sky halite-card-interactive p-4">
           <p className="text-xs text-secondary">Service records</p>
           <p className="mt-1 font-brand text-2xl tabular-nums text-primary">{fmt(insights.n_records)}</p>
           <p className="mt-1 text-[11px] text-secondary">
             {fmt(insights.n_records - (insights.records_without_date || 0))} dated entries
           </p>
         </div>
-        <div className="halite-card halite-card-interactive p-4">
+        <div className="halite-card halite-tint-emerald halite-card-interactive p-4">
           <p className="text-xs text-secondary">Aircraft tracked</p>
           <p className="mt-1 font-brand text-2xl tabular-nums text-primary">{fmt(insights.n_aircraft)}</p>
           <p className="mt-1 text-[11px] text-secondary">Unique tail numbers in graph</p>
         </div>
-        <div className="halite-card halite-card-interactive flex items-center justify-between gap-3 p-4">
+        <div className="halite-card halite-tint-violet halite-card-interactive flex items-center justify-between gap-3 p-4">
           <div className="min-w-0">
             <p className="text-xs text-secondary">Corrected records</p>
             <p className="mt-1 font-brand text-2xl tabular-nums text-primary">
@@ -526,7 +530,7 @@ function FleetTelemetrySectionImpl({ insights }) {
             </div>
           )}
         </div>
-        <div className="halite-card halite-card-interactive p-4">
+        <div className="halite-card halite-tint-orange halite-card-interactive p-4">
           <p className="text-xs text-secondary">Recurring fault windows</p>
           <p className="mt-1 font-brand text-2xl tabular-nums text-primary">
             {fmt(insights.repeat_faults_total)}
@@ -553,7 +557,7 @@ function FleetTelemetrySectionImpl({ insights }) {
                   margin={{ top: 8, right: 12, bottom: 4, left: 0 }}
                 >
                   <defs>
-                    <linearGradient id="haliteHomeArea" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient id={areaGradId} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#E8650A" stopOpacity={0.34} />
                       <stop offset="95%" stopColor="#E8650A" stopOpacity={0.02} />
                     </linearGradient>
@@ -578,7 +582,7 @@ function FleetTelemetrySectionImpl({ insights }) {
                     dataKey="count"
                     stroke="#E8650A"
                     strokeWidth={2}
-                    fill="url(#haliteHomeArea)"
+                    fill={`url(#${areaGradId})`}
                     isAnimationActive={false}
                   />
                 </AreaChart>
@@ -646,6 +650,27 @@ function FleetTelemetrySectionImpl({ insights }) {
                   />
                 </BarChart>
               </div>
+              <details className="mt-2 text-xs text-secondary">
+                <summary className="cursor-pointer hover:text-primary">View ATA chapter counts</summary>
+                <div className="mt-2 max-h-40 overflow-y-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-theme">
+                        <th className="py-1 font-medium">Chapter</th>
+                        <th className="py-1 text-right font-medium">Records</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {chapters.map((row) => (
+                        <tr key={row.label} className="border-b border-theme/50">
+                          <td className="py-1 font-mono">{row.label}</td>
+                          <td className="py-1 text-right tabular-nums">{fmt(row.count)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </figure>
           )}
         </div>

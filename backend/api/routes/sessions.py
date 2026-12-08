@@ -31,6 +31,7 @@ class SessionAnswer(BaseModel):
 class TurnRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     answer: SessionAnswer | None = None
+    skip_llm: bool = False
 
     @field_validator('message')
     @classmethod
@@ -116,6 +117,7 @@ def add_turn(session_id: str, req: TurnRequest, sessions=Depends(service),
              graph_repo=Depends(get_graph_repo), groq_service=Depends(get_groq_service)):
     return sessions.turn(session_id, message=req.message,
                          answer=req.answer.model_dump() if req.answer else None,
+                         skip_llm=req.skip_llm,
                          graph_repo=graph_repo, groq_service=groq_service)
 
 

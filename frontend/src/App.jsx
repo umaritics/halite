@@ -20,9 +20,15 @@ function AppShell() {
   const { pathname } = useLocation();
 
   return (
-    <div className={`flex h-screen overflow-hidden bg-page ${isDark ? 'text-[#F5F5F5]' : 'text-[#0A0A0A]'}`}>
+    <div className={`flex h-screen overflow-hidden bg-page ${isDark ? 'text-[#F5F5F5]' : 'text-[#0F172A]'}`}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:text-black focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        Skip to main content
+      </a>
       <Sidebar />
-      <main className="relative min-w-0 flex-1 overflow-hidden">
+      <main id="main-content" tabIndex={-1} className="relative min-w-0 flex-1 overflow-hidden focus:outline-none">
         <ErrorBoundary resetKey={pathname}>
           <Routes>
             <Route index element={<Navigate to={HOME} replace />} />

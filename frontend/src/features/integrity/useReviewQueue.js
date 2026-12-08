@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { maintenanceAPI } from '../../api/client';
-import { dateValue } from '../../utils/format';
+import { compareDateDesc } from '../../utils/format';
 import { describeLoadError } from '../../lib/errors';
 
 const CONFLICT_LABELS = ['contradicts', 'partial_supersedes'];
 
-// Conflicts first, then newest first.
+// Conflicts first, then newest first (undated items always last).
 function sortQueue(rows) {
   return [...rows].sort((a, b) => {
     const aConflict = CONFLICT_LABELS.includes(a.classification_label);
     const bConflict = CONFLICT_LABELS.includes(b.classification_label);
     if (aConflict && !bConflict) return -1;
     if (!aConflict && bConflict) return 1;
-    return dateValue(b.occurred_at) - dateValue(a.occurred_at);
+    return compareDateDesc(a.occurred_at, b.occurred_at);
   });
 }
 
@@ -42,7 +42,6 @@ export default function useReviewQueue() {
     reload();
   }, [reload]);
 
-  // Keeps the position valid after a record leaves the queue.
   const currentIndex = Math.min(index, Math.max(0, queue.length - 1));
 
   const remove = useCallback((recordId) => {

@@ -5,6 +5,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   MagnifyingGlassIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { Badge, PageHeader } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +13,7 @@ import { describeDiagnosticError, extractExplanation, splitUnverified } from '..
 import { sessionsAPI } from './api';
 import { GroundedReply } from './DecisionView';
 import SourceNarrative from './SourceNarrative';
+import { SHOWCASE_SCENARIOS } from './scenarios';
 import {
   clearQueryCache,
   dedupeInFlight,
@@ -26,6 +28,7 @@ const ASSETS_TTL_MS = 120_000;
 
 function QuickContents({ user }) {
   const alive = useRef(true);
+  const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const scope = userScopeKey(user);
   const warmAssets = getCached(scope, 'assets:200', ASSETS_TTL_MS);
@@ -35,6 +38,7 @@ function QuickContents({ user }) {
   const [assetDropdownOpen, setAssetDropdownOpen] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [symptom, setSymptom] = useState('');
+  const [instantMode, setInstantMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [groundingFocus, setGroundingFocus] = useState(null);
@@ -67,20 +71,38 @@ function QuickContents({ user }) {
     };
   }, [scope]);
 
+  useEffect(() => {
+    if (!assetDropdownOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setAssetDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setAssetDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [assetDropdownOpen]);
+
   const filteredAssets = useMemo(() => {
     const query = assetSearch.toLowerCase();
-    return assets.filter((a) => a.tail_number.toLowerCase().includes(query));
+    return assets.filter((a) => (a.tail_number || '').toLowerCase().includes(query));
   }, [assets, assetSearch]);
 
   const handleCitationFocus = useCallback((id) => {
-    setGroundingFocus(id);
+    if (id) setGroundingFocus(id);
   }, []);
 
-  const handleSentenceFocus = useCallback((_, sentence) => {
-    setGroundingSentence(sentence);
+  const handleSentenceFocus = useCallback((id, sentence) => {
+    if (id) setGroundingSentence(sentence);
   }, []);
 
-  const runDiagnostic = async (asset, symptomText) => {
+  const runDiagnostic = async (asset, symptomText, useInstant = instantMode) => {
     if (loading) return;
     setLoading(true);
     setResult(null);
@@ -88,10 +110,12 @@ function QuickContents({ user }) {
     setGroundingSentence(null);
     setError(null);
     setRareExpanded(false);
-    setSubmitted({ asset, symptom: symptomText });
+    setSubmitted({ asset, symptom: symptomText, instant: useInstant });
     setExpandedIds({});
     try {
-      const res = await sessionsAPI.diagnose(asset.id, symptomText);
+      const res = useInstant
+        ? await sessionsAPI.diagnose(asset.id, symptomText, { skip_llm: true })
+        : await sessionsAPI.diagnose(asset.id, symptomText);
       if (alive.current) setResult(res.data);
     } catch (err) {
       if (alive.current) {
@@ -112,11 +136,29 @@ function QuickContents({ user }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!selectedAsset || !symptom.trim()) return;
-    runDiagnostic(selectedAsset, symptom.trim());
+    runDiagnostic(selectedAsset, symptom.trim(), instantMode);
   };
 
   const handleRetry = () => {
-    if (submitted) runDiagnostic(submitted.asset, submitted.symptom);
+    if (submitted) runDiagnostic(submitted.asset, submitted.symptom, submitted.instant);
+  };
+
+  const runShowcase = (scenario) => {
+    if (loading) return;
+    setSymptom(scenario.symptom);
+    setInstantMode(true);
+    const matched = assets.find(
+      (a) => (a.tail_number || '').trim().toUpperCase() === scenario.tail.toUpperCase(),
+    );
+    if (matched) {
+      setSelectedAsset(matched);
+      setAssetDropdownOpen(false);
+      runDiagnostic(matched, scenario.symptom, true);
+    } else if (selectedAsset) {
+      runDiagnostic(selectedAsset, scenario.symptom, true);
+    } else {
+      setAssetDropdownOpen(true);
+    }
   };
 
   const handleClear = () => {
@@ -145,8 +187,13 @@ function QuickContents({ user }) {
   const citationsAllValid = result?.citation_validation?.all_valid;
 
   const evidenceById = Object.fromEntries(evidence.map((ev) => [ev.record_id, ev]));
+  const groundingById = Object.fromEntries(
+    (result?.grounding?.evidence ?? []).map((ev) => [ev.record_id, ev]),
+  );
+  const assetUuidFor = (ev) => assets.find((a) => a.tail_number === ev.asset_id)?.id || ev.asset_id;
   const openRecord = (ev) => {
-    const assetUuid = assets.find((a) => a.tail_number === ev.asset_id)?.id || ev.asset_id;
+    const assetUuid = assetUuidFor(ev);
+    if (!assetUuid) return;
     navigate(`/app/asset-history/${assetUuid}#${ev.record_id}`);
   };
   const topScore = Math.max(...rankedChecks.map((c) => Number(c.score) || 0), 0.0001);
@@ -155,10 +202,10 @@ function QuickContents({ user }) {
     <div className="h-full overflow-y-auto p-4 sm:p-6">
       <div className="mx-auto max-w-7xl space-y-6">
         <Link
-          className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm text-accent-ink hover:underline dark:text-accent"
           to="/app/investigations"
         >
-          <ArrowLeftIcon className="h-4 w-4" />
+          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
           Back to investigations
         </Link>
 
@@ -179,13 +226,50 @@ function QuickContents({ user }) {
           </p>
         )}
 
-        <form onSubmit={handleSubmit} className="halite-card p-6 space-y-4">
+        <section
+          aria-label="Showcase diagnostic presets"
+          className="halite-card halite-tint-orange space-y-2.5 p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SparklesIcon className="h-4 w-4 text-accent" aria-hidden="true" />
+              <p className="eyebrow">Live presentation presets (real FAA SDR fleet)</p>
+            </div>
+            <span className="text-xs text-secondary">
+              Runs hybrid_v2 + Neo4j Instant Graph Mode
+            </span>
+          </div>
+          <div className="grid gap-2.5 md:grid-cols-3">
+            {SHOWCASE_SCENARIOS.map((scenario) => (
+              <button
+                key={scenario.id}
+                type="button"
+                disabled={loading}
+                onClick={() => runShowcase(scenario)}
+                className="halite-card-interactive rounded-xl border border-theme bg-surface p-3 text-left transition hover:border-accent disabled:opacity-50"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-brand text-sm text-primary">{scenario.shortLabel}</span>
+                  <Badge tone="accent">{scenario.badge}</Badge>
+                </div>
+                <p className="mt-1 line-clamp-2 text-[11px] text-secondary">{scenario.symptom}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <form onSubmit={handleSubmit} className="halite-card space-y-4 p-6">
           <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-            <div className="relative">
-              <label className="eyebrow mb-1.5 block">Aircraft</label>
+            <div className="relative" ref={dropdownRef}>
+              <span id="asset-selector-label" className="eyebrow mb-1.5 block">
+                Aircraft
+              </span>
               <button
                 type="button"
                 id="asset-selector-btn"
+                aria-describedby="asset-selector-label"
+                aria-expanded={assetDropdownOpen}
+                aria-haspopup="listbox"
                 onClick={() => setAssetDropdownOpen((o) => !o)}
                 className="halite-input flex w-full items-center justify-between text-left"
               >
@@ -195,9 +279,9 @@ function QuickContents({ user }) {
                     : 'Select aircraft…'}
                 </span>
                 {assetDropdownOpen ? (
-                  <ChevronUpIcon className="h-4 w-4 text-secondary" />
+                  <ChevronUpIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
                 ) : (
-                  <ChevronDownIcon className="h-4 w-4 text-secondary" />
+                  <ChevronDownIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
                 )}
               </button>
               {assetDropdownOpen && (
@@ -206,13 +290,14 @@ function QuickContents({ user }) {
                     <input
                       autoFocus
                       type="text"
+                      aria-label="Filter aircraft by tail number"
                       placeholder="Search tail number…"
                       value={assetSearch}
                       onChange={(e) => setAssetSearch(e.target.value)}
                       className="halite-input w-full text-sm"
                     />
                   </div>
-                  <ul className="max-h-52 divide-y divide-theme overflow-y-auto">
+                  <ul role="listbox" className="max-h-52 divide-y divide-theme overflow-y-auto">
                     {filteredAssets.length === 0 ? (
                       <li className="px-4 py-2 text-sm text-secondary">No assets found</li>
                     ) : (
@@ -253,7 +338,7 @@ function QuickContents({ user }) {
                 className="halite-input w-full resize-none"
               />
               {!selectedAsset && symptom.trim() && (
-                <p className="mt-1 font-sans text-xs text-amber-400">
+                <p className="mt-1 font-sans text-xs text-amber-700 dark:text-amber-400">
                   Select an aircraft to run the diagnostic.
                 </p>
               )}
@@ -269,6 +354,16 @@ function QuickContents({ user }) {
             >
               {loading ? 'Analysing…' : 'Run diagnostic'}
             </button>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-secondary">
+              <input
+                type="checkbox"
+                className="halite-checkbox"
+                checked={instantMode}
+                disabled={loading}
+                onChange={(e) => setInstantMode(e.target.checked)}
+              />
+              <span>Instant graph mode (skip CPU LLM wait)</span>
+            </label>
             {(symptom || result || error) && (
               <button
                 id="diagnose-clear-btn"
@@ -285,8 +380,8 @@ function QuickContents({ user }) {
 
         {error && !loading && (
           <div role="alert" className="halite-card border border-red-500/30 bg-red-500/5 p-5">
-            <p className="font-sans text-sm font-medium text-red-400">{error.title}</p>
-            <p className="mt-1 font-sans text-sm text-red-300">{error.message}</p>
+            <p className="font-sans text-sm font-medium text-red-700 dark:text-red-400">{error.title}</p>
+            <p className="mt-1 font-sans text-sm text-red-800 dark:text-red-300">{error.message}</p>
             {error.detail && (
               <p className="mt-2 break-words font-mono text-xs text-secondary">Details: {error.detail}</p>
             )}
@@ -305,7 +400,10 @@ function QuickContents({ user }) {
 
         {loading && (
           <div role="status" className="halite-card p-10 text-center">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+            <div
+              aria-hidden="true"
+              className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent"
+            />
             <p className="mt-3 font-sans text-sm text-secondary">
               Querying graph and fleet records…
             </p>
@@ -345,7 +443,9 @@ function QuickContents({ user }) {
                 role="status"
                 className="halite-card border border-amber-500/30 bg-amber-500/5 p-5"
               >
-                <p className="font-sans text-sm font-medium text-amber-400">Insufficient evidence</p>
+                <p className="font-sans text-sm font-medium text-amber-700 dark:text-amber-400">
+                  Insufficient evidence
+                </p>
                 <p className="mt-1 font-sans text-sm text-primary">
                   Halite found no supporting service records for this symptom, on this aircraft or across
                   the fleet, so it is not offering an inspection order. Try describing the symptom
@@ -360,7 +460,7 @@ function QuickContents({ user }) {
                 role="status"
                 className="halite-card border border-amber-500/30 bg-amber-500/5 p-4"
               >
-                <h3 className="font-sans text-sm font-medium text-amber-400">Warnings</h3>
+                <h3 className="font-sans text-sm font-medium text-amber-700 dark:text-amber-400">Warnings</h3>
                 <ul className="mt-2 list-disc space-y-1 pl-5 font-sans text-sm text-primary">
                   {warnings.map((w, i) => (
                     <li key={`${i}-${w}`}>{w}</li>
@@ -432,8 +532,8 @@ function QuickContents({ user }) {
                                         {evidenceById[rid] ? (
                                           <button
                                             type="button"
-                                            className="font-mono text-accent hover:underline"
-                                            onClick={() => openRecord(evidenceById[rid])}
+                                            className="font-mono text-accent-ink hover:underline dark:text-accent"
+                                            onClick={() => handleCitationFocus(rid)}
                                           >
                                             {rid}
                                           </button>
@@ -470,7 +570,7 @@ function QuickContents({ user }) {
                     role="status"
                     className="halite-card border border-amber-500/30 bg-amber-500/5 p-5"
                   >
-                    <p className="font-sans text-sm font-medium text-amber-400">
+                    <p className="font-sans text-sm font-medium text-amber-700 dark:text-amber-400">
                       No written explanation returned
                     </p>
                     <p className="mt-1 font-sans text-sm text-primary">
@@ -485,7 +585,7 @@ function QuickContents({ user }) {
                   <section className="halite-card p-6">
                     <h3 className="mb-3 font-brand text-lg text-primary">Analysis</h3>
                     {insufficientEvidence && (
-                      <p id="unsupported-analysis" className="mb-2 font-sans text-xs text-amber-400">
+                      <p id="unsupported-analysis" className="mb-2 font-sans text-xs text-amber-700 dark:text-amber-400">
                         No supporting records were found. The text below was returned by the model and is
                         not backed by retrieved evidence.
                       </p>
@@ -504,7 +604,7 @@ function QuickContents({ user }) {
                             <mark
                               key={k}
                               data-unverified="true"
-                              className="rounded bg-amber-500/20 px-1 font-mono text-xs text-amber-400"
+                              className="rounded bg-amber-500/20 px-1 font-mono text-xs text-amber-800 dark:text-amber-400"
                             >
                               {seg.text}
                             </mark>
@@ -516,11 +616,11 @@ function QuickContents({ user }) {
                     )}
 
                     {invalidIds.length > 0 ? (
-                      <p className="mt-3 font-sans text-xs text-amber-400">
+                      <p className="mt-3 font-sans text-xs text-amber-700 dark:text-amber-400">
                         ⚠ {invalidIds.length} unverified ID(s) were flagged and marked [UNVERIFIED].
                       </p>
                     ) : citationsAllValid === false ? (
-                      <p className="mt-3 font-sans text-xs text-amber-400">
+                      <p className="mt-3 font-sans text-xs text-amber-700 dark:text-amber-400">
                         ⚠ The citation check did not pass, so these references are not shown as verified.
                       </p>
                     ) : validIds.length > 0 ? (
@@ -554,8 +654,9 @@ function QuickContents({ user }) {
                     </div>
                     <SourceNarrative
                       text={
-                        result.grounding?.evidence?.find((record) => record.record_id === groundingFocus)
-                          ?.text || 'This report narrative is absent from the saved explanation evidence.'
+                        groundingById[groundingFocus]?.text ||
+                        evidenceById[groundingFocus]?.text ||
+                        'This report narrative is absent from the saved explanation evidence.'
                       }
                       annotation={
                         groundingSentence?.candidates?.find(
@@ -574,30 +675,51 @@ function QuickContents({ user }) {
                       <Badge tone="neutral">{evidence.length}</Badge>
                     </div>
                     <div id="evidence-cards" className="space-y-3">
-                      {evidence.map((ev) => (
-                        <div
-                          key={ev.record_id}
-                          className={`rounded-xl border p-3.5 ${
-                            ev.is_superseded
-                              ? 'border-amber-500/30 bg-amber-500/5 opacity-75'
-                              : 'border-theme bg-surface'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              className="font-mono text-sm font-medium text-accent hover:underline"
-                              onClick={() => openRecord(ev)}
-                            >
-                              {ev.record_id}
-                            </button>
-                            {ev.is_superseded && <Badge tone="warning">superseded</Badge>}
+                      {evidence.map((ev) => {
+                        const snippet = ev.text || groundingById[ev.record_id]?.text;
+                        return (
+                          <div
+                            key={ev.record_id}
+                            className={`rounded-xl border p-3.5 transition ${
+                              groundingFocus === ev.record_id
+                                ? 'border-accent bg-accent/5'
+                                : ev.is_superseded
+                                  ? 'border-amber-500/30 bg-amber-500/5 opacity-85'
+                                  : 'border-theme bg-surface'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                className="font-mono text-sm font-medium text-accent-ink hover:underline dark:text-accent"
+                                onClick={() => handleCitationFocus(ev.record_id)}
+                              >
+                                {ev.record_id}
+                              </button>
+                              <div className="flex items-center gap-2">
+                                {ev.is_superseded && <Badge tone="warning">superseded</Badge>}
+                                {assetUuidFor(ev) && (
+                                  <button
+                                    type="button"
+                                    className="text-xs font-medium text-secondary hover:text-accent hover:underline"
+                                    onClick={() => openRecord(ev)}
+                                  >
+                                    Asset history →
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <p className="mt-1 font-sans text-xs text-secondary">
+                              {ev.asset_id} · {ev.occurred_at} · {ev.part_name}
+                            </p>
+                            {snippet && (
+                              <p className="mt-1.5 line-clamp-2 font-sans text-xs leading-relaxed text-primary/90">
+                                {snippet}
+                              </p>
+                            )}
                           </div>
-                          <p className="mt-1 font-sans text-xs text-secondary">
-                            {ev.asset_id} · {ev.occurred_at} · {ev.part_name}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </section>
                 )}
@@ -607,6 +729,7 @@ function QuickContents({ user }) {
                     <button
                       id="rare-cases-toggle"
                       type="button"
+                      aria-expanded={rareExpanded}
                       onClick={() => setRareExpanded((r) => !r)}
                       className="flex w-full items-center justify-between px-6 py-4 text-left transition hover:bg-accent/5"
                     >
@@ -617,9 +740,9 @@ function QuickContents({ user }) {
                         </span>
                       </span>
                       {rareExpanded ? (
-                        <ChevronUpIcon className="h-4 w-4 text-secondary" />
+                        <ChevronUpIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
                       ) : (
-                        <ChevronDownIcon className="h-4 w-4 text-secondary" />
+                        <ChevronDownIcon className="h-4 w-4 text-secondary" aria-hidden="true" />
                       )}
                     </button>
                     {rareExpanded && (
@@ -650,7 +773,7 @@ function QuickContents({ user }) {
 
         {!result && !loading && !error && (
           <div className="halite-card p-12 text-center">
-            <MagnifyingGlassIcon className="mx-auto h-12 w-12 text-accent/35" />
+            <MagnifyingGlassIcon className="mx-auto h-12 w-12 text-accent/35" aria-hidden="true" />
             <h3 className="mt-4 font-brand text-lg text-primary">No diagnostic yet</h3>
             <p className="mx-auto mt-2 max-w-md font-sans text-sm text-secondary">
               Select an aircraft and describe the symptom to get a ranked inspection order backed by

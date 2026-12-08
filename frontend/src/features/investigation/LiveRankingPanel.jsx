@@ -29,7 +29,13 @@ function TurnDeltaStripImpl({ currentTurn, previousTurn }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="eyebrow">Turn-over-turn shift</span>
         {entropyDiff !== null && Math.abs(entropyDiff) >= 0.01 && (
-          <span className={`font-mono ${entropyDiff < 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
+          <span
+            className={`font-mono ${
+              entropyDiff < 0
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-amber-700 dark:text-amber-400'
+            }`}
+          >
             Entropy {entropyDiff < 0 ? '' : '+'}
             {entropyDiff.toFixed(2)} bits
           </span>
@@ -74,11 +80,12 @@ function SavedEvidencePanelImpl({ response, highlighted, onHighlight, sourceSele
 
   useEffect(() => {
     if (!highlighted) return;
+    if (view === 'ranking') setView('all');
     const node = evidenceRefs.current[highlighted];
     if (node && typeof node.scrollIntoView === 'function') {
       node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-  }, [highlighted]);
+  }, [highlighted, view]);
 
   return (
     <div className="space-y-4">
@@ -95,9 +102,12 @@ function SavedEvidencePanelImpl({ response, highlighted, onHighlight, sourceSele
           <button
             key={tab.id}
             type="button"
+            aria-pressed={view === tab.id}
             onClick={() => setView(tab.id)}
             className={`flex-1 rounded-lg px-2.5 py-1.5 font-medium transition ${
-              view === tab.id ? 'bg-accent text-black' : 'text-secondary hover:text-primary'
+              view === tab.id
+                ? 'bg-accent text-white dark:text-black'
+                : 'text-secondary hover:text-primary'
             }`}
           >
             {tab.label}
@@ -115,7 +125,11 @@ function SavedEvidencePanelImpl({ response, highlighted, onHighlight, sourceSele
             Rank scores describe the retrieved history. They do not establish a fault cause.
           </p>
           {!checks.length && <p className="mt-3 text-sm text-secondary">No ranked checks were found.</p>}
-          <ol className="mt-3 max-h-[17rem] space-y-2.5 overflow-y-auto pr-1">
+          <ol
+            className={`mt-3 space-y-2.5 pr-1 ${
+              view === 'all' ? 'max-h-[17rem] overflow-y-auto' : ''
+            }`}
+          >
             {checks.map((check) => {
               const pct = Math.max(4, Math.min(100, ((Number(check.score) || 0) / topScore) * 100));
               return (
@@ -188,7 +202,11 @@ function SavedEvidencePanelImpl({ response, highlighted, onHighlight, sourceSele
           {!evidence.length && (
             <p className="mt-3 text-sm text-secondary">No records were retrieved for this turn.</p>
           )}
-          <div className="mt-3 max-h-[21rem] space-y-2 overflow-y-auto pr-1">
+          <div
+            className={`mt-3 space-y-2 pr-1 ${
+              view === 'all' ? 'max-h-[21rem] overflow-y-auto' : ''
+            }`}
+          >
             {evidence.map((record) => (
               <details
                 key={record.record_id}

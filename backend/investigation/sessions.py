@@ -125,7 +125,7 @@ class SessionService:
                 })
             return result
 
-    def turn(self, session_id, *, message, answer=None, graph_repo, groq_service):
+    def turn(self, session_id, *, message, answer=None, skip_llm=False, graph_repo, groq_service):
         if not message.strip() or len(message) > 4000:
             raise HTTPException(422, 'A message of 1 to 4000 characters is required.')
         with self.store.session_scope() as db:
@@ -149,7 +149,8 @@ class SessionService:
         else:
             kwargs = {'question_controller': controller} if controller is not None else {}
             response = run_turn(session_id=session_id, asset_id=asset_id, message=message.strip(),
-                                case_state=state, graph_repo=graph_repo, groq_service=groq_service, **kwargs)
+                                case_state=state, graph_repo=graph_repo, groq_service=groq_service,
+                                settings=self.settings, skip_llm=skip_llm, **kwargs)
         annotate_response(response,self.settings,structured_answer=answer is not None,configuration=grounding_configuration)
         turn_id = str(uuid.uuid4())
         response.update(turn_id=turn_id, turn_index=expected_count + 1)

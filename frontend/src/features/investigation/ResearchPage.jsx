@@ -99,7 +99,15 @@ function Results({ publication }) {
       ? selectedGroup.all
       : selectedGroup.by_part_change[cohortKey];
 
-  const difference = cohort.information_gain_minus_random.at(-1);
+  const difference = cohort?.information_gain_minus_random?.at(-1);
+  if (!cohort || cohort.status === 'empty' || !difference) {
+    return (
+      <section className="halite-card p-6 text-sm text-secondary" aria-label="Frozen experiment metrics">
+        <p className="font-brand text-base text-primary">No frozen cohort data for this filter</p>
+        <p className="mt-1">Try switching the evidence set, attribute group, or stratum.</p>
+      </section>
+    );
+  }
   const ci = difference.ci95[metric];
   const includesZero = ci.low <= 0 && ci.high >= 0;
   const format = metric === 'entropy' ? decimal : percentage;
@@ -166,9 +174,9 @@ function Results({ publication }) {
   return (
     <>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Headline frozen metrics">
-        <div className="halite-card p-4">
+        <div className="halite-card halite-tint-orange p-4">
           <p className="text-xs text-secondary">Frozen policy ({policy.selection_year})</p>
-          <p className="mt-1 font-brand text-xl tabular-nums text-accent">
+          <p className="mt-1 font-brand text-xl tabular-nums text-accent-ink dark:text-accent">
             τ={policy.parameters.tau_answer.toFixed(2)} · g={policy.parameters.g_min.toFixed(2)}
           </p>
           <p className="mt-1 text-[11px] text-secondary">
@@ -177,7 +185,7 @@ function Results({ publication }) {
           </p>
         </div>
 
-        <div className="halite-card p-4">
+        <div className="halite-card halite-tint-sky p-4">
           <p className="text-xs text-secondary">Held-out test scope ({held.year})</p>
           <p className="mt-1 font-brand text-xl tabular-nums text-primary">
             {held.case_counts.n_pairs} pairs
@@ -189,7 +197,7 @@ function Results({ publication }) {
         </div>
 
         {heldDefaultIG && (
-          <div className="halite-card p-4">
+          <div className="halite-card halite-tint-emerald p-4">
             <p className="text-xs text-secondary">Held-out IG answers (primary)</p>
             <p className="mt-1 font-brand text-xl tabular-nums text-primary">
               {heldDefaultIG.chosen.n_correct_top1} / {heldDefaultIG.chosen.n_answered} top-1
@@ -202,7 +210,7 @@ function Results({ publication }) {
         )}
 
         {heldDefaultIG && (
-          <div className="halite-card p-4">
+          <div className="halite-card halite-tint-violet p-4">
             <p className="text-xs text-secondary">Named-top ECE ({held.year})</p>
             <p className="mt-1 font-brand text-xl tabular-nums text-primary">
               {decimal(heldDefaultIG.named_top_ece.value)}
@@ -531,7 +539,7 @@ export default function ResearchPage() {
           className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
           to="/app/investigations"
         >
-          <ArrowLeftIcon className="h-4 w-4" />
+          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
           Back to investigations
         </Link>
         <PageHeader

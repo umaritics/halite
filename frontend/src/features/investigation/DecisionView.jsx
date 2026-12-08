@@ -36,12 +36,12 @@ export function DecisionBadge({ response }) {
   const heading = pending ? 'Decision policy pending' : (meta?.label || 'Historical evidence');
 
   return (
-    <div role="status" className="space-y-1.5 rounded-xl border border-theme/80 bg-surface/50 px-3.5 py-2.5 text-xs">
+    <div role="status" className="space-y-1.5 rounded-xl border border-theme/80 bg-surface/60 px-3.5 py-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
             aria-hidden="true"
-            className={`h-2 w-2 rounded-full ${pending ? 'bg-secondary/60' : (meta?.dot || 'bg-secondary')}`}
+            className={`h-2 w-2 rounded-full ${pending ? 'bg-slate-400 dark:bg-slate-500' : (meta?.dot || 'bg-slate-400 dark:bg-slate-500')}`}
           />
           <strong className="font-brand text-xs tracking-wide text-primary">{heading}</strong>
           <Badge tone={pending ? 'neutral' : (meta?.tone || 'neutral')}>
@@ -246,7 +246,9 @@ function BeliefBarsImpl({ beliefs, previousBeliefs }) {
                   {rankShift !== null && rankShift !== 0 && (
                     <span
                       className={`font-mono text-[10px] ${
-                        rankShift > 0 ? 'text-emerald-500' : 'text-amber-500'
+                        rankShift > 0
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       {rankShift > 0 ? `▲${rankShift}` : `▼${Math.abs(rankShift)}`}
@@ -258,7 +260,9 @@ function BeliefBarsImpl({ beliefs, previousBeliefs }) {
                   {diffPct !== null && Math.abs(diffPct) >= 0.05 && (
                     <span
                       className={`text-[10px] ${
-                        diffPct > 0 ? 'text-emerald-500' : 'text-amber-500'
+                        diffPct > 0
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
                       {diffPct > 0 ? '+' : ''}
@@ -311,7 +315,13 @@ function BeliefBarsImpl({ beliefs, previousBeliefs }) {
             Uncertainty: {beliefs.entropy.toFixed(2)} bits, including other.
           </span>
           {entropyDelta !== null && Math.abs(entropyDelta) >= 0.01 && (
-            <span className={`font-mono ${entropyDelta < 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
+            <span
+              className={`font-mono ${
+                entropyDelta < 0
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-amber-700 dark:text-amber-400'
+              }`}
+            >
               {entropyDelta < 0 ? '' : '+'}
               {entropyDelta.toFixed(2)} bits vs prev
             </span>
@@ -362,17 +372,18 @@ function QuestionForm({ question, disabled, onAnswer }) {
           )}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Quick answer options">
           {options.map((option) => {
             const active = value === option.value;
             return (
               <button
                 key={option.value}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setValue(option.value)}
                 className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
                   active
-                    ? 'border-accent bg-accent text-black'
+                    ? 'border-accent bg-accent text-white dark:text-black'
                     : 'border-theme bg-surface text-primary hover:border-accent'
                 }`}
               >
@@ -382,10 +393,11 @@ function QuestionForm({ question, disabled, onAnswer }) {
           })}
           <button
             type="button"
+            aria-pressed={value === 'not_sure'}
             onClick={() => setValue('not_sure')}
             className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
               value === 'not_sure'
-                ? 'border-accent bg-accent text-black'
+                ? 'border-accent bg-accent text-white dark:text-black'
                 : 'border-theme bg-surface text-secondary hover:border-accent hover:text-primary'
             }`}
           >
@@ -482,7 +494,7 @@ function GroundedReplyImpl({ reply, grounding, onCitationFocus, onSentenceFocus 
       </div>
 
       {grounding.configuration?.status === 'experimental' && (
-        <p className="text-[11px] text-amber-500">
+        <p className="text-[11px] text-amber-700 dark:text-amber-400">
           Experimental sentence ratings — settings have not been accepted.
         </p>
       )}

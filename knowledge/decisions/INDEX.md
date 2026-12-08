@@ -12,6 +12,7 @@ Newest first. Status: `accepted` | `proposed` | `superseded`.
 
 | ID | Title | Status | Owners |
 | --- | --- | --- | --- |
+| [DEC-20261208-light-mode-scenarios-qa](DEC-20261208-light-mode-scenarios-qa.md) | Rich Aviation-Blueprint Light Mode, Instant Graph Mode (`skip_llm`), Real Showcase Presets, and Full-App Browser QA | accepted | Umar, Shahmeer, Usman |
 | [DEC-20261207-retrieval-v2-symptom-part](DEC-20261207-retrieval-v2-symptom-part.md) | Retrieval v2 (`hybrid_v2` / `B7`): full-prefix BM25, abbreviation expansion, part canon, cross-encoder rerank, and association prior | proposed | Umar |
 | [DEC-20261205-usman-v3-completion](DEC-20261205-usman-v3-completion.md) | Finalize V3 (Usman) grounding calibration audit, validity links, expanded CI coverage, and Form 10/13 docs | accepted | Usman |
 | [DEC-20261205-umar-v1-completion](DEC-20261205-umar-v1-completion.md) | Complete remaining V1 (Umar) FYP-I Final retrieval, evaluation, and replay items | accepted | Umar |

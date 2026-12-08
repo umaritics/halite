@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import { Bar, BarChart, CartesianGrid, Cell, ErrorBar, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { RESEARCH_COLOURS, percentage } from '../../components/ui/ResearchChart';
@@ -15,9 +16,19 @@ const METRICS = [
   { id: 'top5_accuracy', label: 'Top-5 accuracy' },
 ];
 
+const REPLAY_SHOWCASE_PRESETS = [
+  { id: 'AALA202502109524', label: 'WIRE → LIGHT' },
+  { id: 'AALA202501130507', label: 'HYD SYS → OIL FILTER' },
+  { id: 'AALA202502044551', label: 'LANDING GEAR → BYPASS VALVE' },
+  { id: 'AALA202501160287', label: 'INDICATOR → TRANSMITTER' },
+  { id: 'AALA202501299860', label: 'FUEL SYS → CHECK VALVE' },
+];
+
 function shortMethodLabel(run) {
   const key = (run.method_key || run.ranker || '').toLowerCase();
   if (key === 'b5_triple') return 'B5 (B2+B3+B4)';
+  if (key === 'b7_lite') return 'B7-lite';
+  if (key === 'b7_full') return 'B7 (v2)';
   return key.toUpperCase() || 'Run';
 }
 
@@ -70,7 +81,7 @@ function MethodComparisonChart({ runs, splitLabel, splitYear, metric }) {
   const yMax = Math.min(1, Math.ceil(peak * 10) / 10);
 
   return (
-    <figure className="halite-card min-w-0 p-4 sm:p-6" aria-labelledby={headingId}>
+    <figure className="halite-card halite-tint-sky min-w-0 p-4 sm:p-6" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id={headingId} className="font-brand text-lg text-primary">
@@ -173,6 +184,55 @@ function MethodComparisonChart({ runs, splitLabel, splitYear, metric }) {
   );
 }
 
+function LiveSmokeSection({ liveSmoke }) {
+  const mh = liveSmoke?.modes?.mid_heuristic;
+  const v2 = liveSmoke?.modes?.hybrid_v2;
+  if (!mh && !v2) return null;
+
+  return (
+    <Card
+      title="Live 2,085-record corpus smoke · Mid heuristic vs Retrieval v2"
+      className="halite-tint-emerald"
+      actions={
+        <Badge tone="success">
+          n={liveSmoke?.n_queries || v2?.n_queries || 40} random fleet queries
+        </Badge>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        {mh && (
+          <div className="rounded-xl border border-theme bg-page/40 p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-brand text-sm text-primary">Mid heuristic (B1)</h3>
+              <Badge tone="warning">Baseline</Badge>
+            </div>
+            <p className="font-mono text-xs text-primary">
+              Empty hypotheses: <span className="font-semibold text-amber-700 dark:text-amber-400">{mh.empty_hypotheses_count}/{mh.n_queries} ({(mh.empty_hypotheses_rate * 100).toFixed(1)}%)</span>
+            </p>
+            <p className="font-mono text-xs text-secondary">
+              Mean parts/query: {mh.mean_hypotheses} · p50 {mh.p50_ms} ms · p95 {mh.p95_ms} ms
+            </p>
+          </div>
+        )}
+        {v2 && (
+          <div className="rounded-xl border border-emerald-500/40 bg-emerald-50/70 p-4 space-y-2 dark:bg-emerald-500/5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-brand text-sm text-primary">Hybrid v2 (B7)</h3>
+              <Badge tone="success">0% empty</Badge>
+            </div>
+            <p className="font-mono text-xs text-primary">
+              Empty hypotheses: <span className="font-semibold text-emerald-700 dark:text-emerald-400">{v2.empty_hypotheses_count}/{v2.n_queries} ({(v2.empty_hypotheses_rate * 100).toFixed(1)}%)</span>
+            </p>
+            <p className="font-mono text-xs text-secondary">
+              Mean parts/query: {v2.mean_hypotheses} · p50 {v2.p50_ms} ms · p95 {v2.p95_ms} ms
+            </p>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function RQ3Section({ rq3 }) {
   const active = rq3?.test || rq3?.tune;
   if (!active) return null;
@@ -184,6 +244,7 @@ function RQ3Section({ rq3 }) {
   return (
     <Card
       title="RQ3 · Correction-aware demotion (SUPERSEDES awareness)"
+      className="halite-tint-violet"
       actions={
         <span className="text-xs text-secondary">
           λ = {active.lambda_aware} on superseded originals
@@ -192,7 +253,7 @@ function RQ3Section({ rq3 }) {
     >
       <div className="grid gap-4 md:grid-cols-2">
         {blocks.map(({ title, data }) => (
-          <div key={title} className="rounded-lg border border-theme p-4 space-y-3">
+          <div key={title} className="rounded-lg border border-theme bg-page/30 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-brand text-base text-primary">{title}</h3>
               <span className="text-xs text-secondary">
@@ -253,7 +314,7 @@ function CaseReplayPanel({ pairsState }) {
     if (!id) return;
     setReplayState({ loading: true, error: null, data: null });
     try {
-      const { data } = await evaluationAPI.replay(id, 'b1,b2,b5');
+      const { data } = await evaluationAPI.replay(id, 'b1,b2,b5,b7');
       setReplayState({ loading: false, error: null, data });
     } catch (err) {
       setReplayState({ loading: false, error: describeLoadError(err).message, data: null });
@@ -262,7 +323,7 @@ function CaseReplayPanel({ pairsState }) {
 
   useEffect(() => {
     const first = pairsState.pairs?.[0]?.pair_id;
-    if (first && !selectedPairId) {
+    if (first && !pairsState.pairs.some((p) => p.pair_id === selectedPairId)) {
       setSelectedPairId(first);
       setManualId(first);
       runReplay(first);
@@ -274,6 +335,7 @@ function CaseReplayPanel({ pairsState }) {
   return (
     <Card
       title="Case replay · Before vs after correction awareness"
+      className="halite-tint-orange"
       actions={
         pairsState.source && (
           <span className="text-xs text-secondary">
@@ -289,7 +351,40 @@ function CaseReplayPanel({ pairsState }) {
         />
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="rounded-xl border border-theme bg-page/40 p-3">
+            <div className="flex items-center gap-1.5">
+              <SparklesIcon className="h-4 w-4 text-accent-ink dark:text-accent" aria-hidden="true" />
+              <span className="text-xs font-medium text-primary">Showcase case presets (2025 held-out)</span>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {REPLAY_SHOWCASE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPairId(preset.id);
+                    setManualId(preset.id);
+                    runReplay(preset.id);
+                  }}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    selectedPairId === preset.id
+                      ? 'border-accent bg-accent/15 text-accent-ink dark:text-accent'
+                      : 'border-theme bg-surface text-primary hover:border-accent'
+                  }`}
+                >
+                  <span className="font-mono">{preset.id}</span> · {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              runReplay(manualId);
+            }}
+            className="flex flex-wrap items-end gap-3"
+          >
             <div className="min-w-[260px] flex-1">
               <label htmlFor="replay-pair-select" className="mb-1 block text-xs text-secondary">
                 Select a correction pair
@@ -306,7 +401,7 @@ function CaseReplayPanel({ pairsState }) {
                 className="halite-input"
               >
                 {pairsState.pairs.map((p) => (
-                  <option key={p.superseded_record_id} value={p.pair_id}>
+                  <option key={p.pair_id} value={p.pair_id}>
                     {p.superseded_record_id} → {p.superseding_record_id} · {p.tail_number} (
                     {p.superseded_part || 'UNKNOWN'} → {p.superseding_part || 'UNKNOWN'})
                   </option>
@@ -329,13 +424,13 @@ function CaseReplayPanel({ pairsState }) {
             </div>
 
             <Button
+              type="submit"
               variant="primary"
-              onClick={() => runReplay(manualId)}
               disabled={!manualId.trim() || replayState.loading}
             >
               {replayState.loading ? 'Replaying…' : 'Replay pair'}
             </Button>
-          </div>
+          </form>
 
           {replayState.loading && <Skeleton variant="card" lines={4} />}
 
@@ -349,9 +444,9 @@ function CaseReplayPanel({ pairsState }) {
           {data && (
             <div className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-1.5">
+                <div className="rounded-lg border border-amber-500/40 bg-amber-50/70 p-4 space-y-1.5 dark:bg-amber-500/5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-amber-500">
+                    <span className="font-mono text-xs font-semibold text-amber-800 dark:text-amber-400">
                       Original · {data.pair?.superseded_record_id}
                     </span>
                     <Badge tone="warning">Superseded</Badge>
@@ -365,9 +460,9 @@ function CaseReplayPanel({ pairsState }) {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-theme p-4 space-y-1.5">
+                <div className="rounded-lg border border-theme bg-page/30 p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-accent">
+                    <span className="font-mono text-xs font-semibold text-accent-ink dark:text-accent">
                       Correcting report · {data.pair?.superseding_record_id}
                     </span>
                     <Badge tone="accent">Target: {data.target_part || 'UNKNOWN'}</Badge>
@@ -398,7 +493,7 @@ function CaseReplayPanel({ pairsState }) {
                   <div className="grid gap-4 md:grid-cols-2">
                     {data.comparisons.map((comp) => (
                       <div key={comp.id} className="rounded-lg border border-theme p-4">
-                        <h4 className="font-brand text-sm text-primary">{comp.label}</h4>
+                        <h3 className="font-brand text-sm text-primary">{comp.label}</h3>
                         <ol className="mt-3 space-y-2 text-xs">
                           {(comp.top5 || []).map((row) => (
                             <li
@@ -433,10 +528,10 @@ function CaseReplayPanel({ pairsState }) {
                     ))}
                   </div>
                   {(data.method_comparisons || []).length > 0 && (
-                    <div className="grid gap-4 md:grid-cols-3">
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                       {data.method_comparisons.map((m) => (
                         <div key={m.id} className="rounded-lg border border-theme p-3">
-                          <h5 className="font-brand text-xs text-primary">{m.label}</h5>
+                          <h4 className="font-brand text-xs text-primary">{m.label}</h4>
                           <ol className="mt-2 space-y-1.5 text-xs">
                             {(m.top5 || []).map((row) => (
                               <li
@@ -482,7 +577,7 @@ export default function EvaluationLabPage() {
 
     Promise.all([
       evaluationAPI.overview(controller.signal),
-      evaluationAPI.pairs({ split: 'test', limit: 30 }, controller.signal).catch(() => ({
+      evaluationAPI.pairs({ split, limit: 30 }, controller.signal).catch(() => ({
         data: { available: false, source: null, pairs: [] },
       })),
     ])
@@ -497,7 +592,7 @@ export default function EvaluationLabPage() {
       });
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, split]);
 
   const overview = state.overview;
   const activeRuns = useMemo(() => {
@@ -581,47 +676,47 @@ export default function EvaluationLabPage() {
             </div>
 
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Run metadata">
-              <div className="halite-card p-4">
+              <div className="halite-card halite-tint-sky p-4">
                 <dt className="text-xs text-secondary">Split & sample size</dt>
                 <dd className="mt-1 font-brand text-xl text-primary">
                   {splitYear} · n={activeRuns[0]?.pairs_evaluated ?? '—'}
                 </dd>
-                <p className="mt-1 text-xs text-secondary">
+                <dd className="mt-1 text-xs text-secondary">
                   {activeRuns[0]?.pairs_skipped ?? 0} pairs skipped · {splitLabel}
-                </p>
+                </dd>
               </div>
 
-              <div className="halite-card p-4">
+              <div className="halite-card halite-tint-orange p-4">
                 <dt className="text-xs text-secondary">Top method ({METRICS.find((m) => m.id === metric)?.label})</dt>
                 <dd className="mt-1 font-brand text-xl text-primary">
                   {bestRun ? percentage(bestRun[metric]) : '—'}
                 </dd>
-                <p className="mt-1 text-xs text-secondary">
+                <dd className="mt-1 text-xs text-secondary">
                   {bestRun ? bestRun.label || shortMethodLabel(bestRun) : '—'}
-                </p>
+                </dd>
               </div>
 
-              <div className="halite-card p-4">
+              <div className="halite-card halite-tint-violet p-4">
                 <dt className="text-xs text-secondary">Embedding model</dt>
                 <dd className="mt-1 truncate font-mono text-sm text-primary">
                   {activeRuns.find((r) => r.embedding_model)?.embedding_model || 'N/A'}
                 </dd>
-                <p className="mt-1 text-xs text-secondary">
+                <dd className="mt-1 text-xs text-secondary">
                   Latest artifact:{' '}
                   {bestRun?.generated_at ? formatDate(bestRun.generated_at) : 'committed'}
-                </p>
+                </dd>
               </div>
 
-              <div className="halite-card p-4">
+              <div className="halite-card halite-tint-emerald p-4">
                 <dt className="text-xs text-secondary">Serving latency (NFR-02)</dt>
                 <dd className="mt-1 font-brand text-xl text-primary">
                   {overview.latency?.p95_ms != null ? `${overview.latency.p95_ms} ms p95` : '—'}
                 </dd>
-                <p className="mt-1 text-xs text-secondary">
+                <dd className="mt-1 text-xs text-secondary">
                   {overview.latency
                     ? `p50 ${overview.latency.p50_ms} ms · target ≤ ${overview.latency.target_p95_ms} ms (n=${overview.latency.n})`
                     : 'No latency artifact'}
-                </p>
+                </dd>
               </div>
             </dl>
 
@@ -631,6 +726,8 @@ export default function EvaluationLabPage() {
               splitYear={splitYear}
               metric={metric}
             />
+
+            <LiveSmokeSection liveSmoke={overview.live_smoke} />
 
             <Card title={`Suite B comparison & ablation table (${splitYear} ${splitLabel})`}>
               <div className="overflow-x-auto">
@@ -653,7 +750,7 @@ export default function EvaluationLabPage() {
                       return (
                         <tr
                           key={`${run.method_key || run.ranker}-${run.source_file}`}
-                          className={`border-b border-theme ${isBest ? 'bg-accent/5' : ''}`}
+                          className={`border-b border-theme ${isBest ? 'bg-accent/10' : ''}`}
                         >
                           <th scope="row" className="py-2.5 pr-3 font-medium text-primary">
                             {run.label || shortMethodLabel(run)}
@@ -682,7 +779,7 @@ export default function EvaluationLabPage() {
               </div>
 
               {overview.b6_weights?.weights && (
-                <div className="mt-4 rounded-lg border border-theme p-3 text-xs text-secondary">
+                <div className="mt-4 rounded-lg border border-theme bg-page/40 p-3 text-xs text-secondary">
                   <p className="font-medium text-primary">
                     B6 2024 coordinate-ascent weights ({overview.b6_weights.source_file})
                   </p>

@@ -65,11 +65,18 @@ export default function ConfidenceBar({
       <div className="text-[10px] leading-tight text-secondary">
         Conflict-check score (heuristic, not a probability)
       </div>
-      <div className="h-1.5 w-full bg-surface-dark/10 rounded-full overflow-hidden">
-        <div 
+      <div
+        role="progressbar"
+        aria-label={classificationText || classification || 'Conflict check'}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Number(percent)}
+        className="h-1.5 w-full rounded-full overflow-hidden bg-black/10 dark:bg-white/15"
+      >
+        <div
           className={`h-full bg-accent transition-all ${belowThreshold ? 'opacity-40' : ''}`}
           style={{ width: `${percent}%` }}
-        ></div>
+        />
       </div>
     </div>
   );

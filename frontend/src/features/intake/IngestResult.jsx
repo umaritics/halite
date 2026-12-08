@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 
-// The backend's own counts, labelled for what they actually count (backend/agents/maintenance_agent.py).
 const FIELDS = [
   ['records_created', 'New records', 'ServiceRecord nodes created by this run.'],
   ['duplicates_skipped', 'Already in graph', 'Rows whose record ID was already stored; skipped, not changed.'],
@@ -19,7 +18,6 @@ const FIELDS = [
 
 const show = (v) => (v === undefined || v === null ? '—' : v);
 
-// Says nothing the counts do not support.
 function summary(result) {
   const created = result.records_created;
   const dupes = result.duplicates_skipped;
@@ -35,24 +33,24 @@ function summary(result) {
 export default function IngestResult({ result }) {
   const note = summary(result);
   return (
-    <div id="ingest-result" className="mt-6 rounded border border-theme bg-surface-dark/5 p-4">
+    <div id="ingest-result" className="mt-6 rounded-xl border border-theme bg-black/5 p-4 dark:bg-white/5">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {FIELDS.map(([key, label, hint]) => (
           <div key={key} className="flex flex-col" title={hint}>
             <span className="font-sans text-xs text-secondary">{label}</span>
             <span
-              className={`font-mono text-lg ${key.startsWith('rows_skipped') ? 'text-amber-500' : 'text-primary'}`}
+              className={`font-mono text-lg ${key.startsWith('rows_skipped') ? 'text-amber-700 dark:text-amber-400' : 'text-primary'}`}
             >
               {show(result[key])}
             </span>
           </div>
         ))}
       </div>
-      {note && <p role="status" className="mt-4 font-sans text-sm text-amber-500">{note}</p>}
+      {note && <p role="status" className="mt-4 font-sans text-sm text-amber-800 dark:text-amber-400">{note}</p>}
       {result.records_created > 0 && (
         <p className="mt-4 font-sans text-sm text-secondary">
           New records are not analysed yet.{' '}
-          <Link to="/app/records?analysis_state=unscored" className="text-accent hover:underline">
+          <Link to="/app/records?analysis_state=unscored" className="font-medium text-accent-ink dark:text-accent hover:underline">
             View them in Service Records →
           </Link>
         </p>

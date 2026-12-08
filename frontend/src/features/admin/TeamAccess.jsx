@@ -147,8 +147,10 @@ export default function TeamAccess() {
     try {
       await navigator.clipboard.writeText(createdInviteLink);
       setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);
+      setActionError('Clipboard access was denied. Copy the link text manually.');
     }
   };
 
@@ -213,15 +215,15 @@ export default function TeamAccess() {
         {actionError && (
           <div
             role="alert"
-            className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 font-sans text-sm text-red-400"
+            className="rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 font-sans text-sm text-red-700 dark:text-red-400"
           >
             {actionError}
           </div>
         )}
 
         {/* Issue single-use invite */}
-        <section className="halite-card p-6">
-          <h3 className="font-brand text-lg text-primary">Invite a team member</h3>
+        <section className="halite-card halite-tint-orange p-6">
+          <h2 className="font-brand text-lg text-primary">Invite a team member</h2>
           <p className="mt-1 font-sans text-xs text-secondary">
             Generates a single-use 72-hour activation link. Public self-registration is disabled.
           </p>
@@ -276,7 +278,7 @@ export default function TeamAccess() {
 
           {createdInviteLink && (
             <div className="mt-4 rounded-lg border border-accent/40 bg-accent/10 p-4">
-              <p className="font-sans text-xs font-medium text-accent">
+              <p className="font-sans text-xs font-medium text-accent-ink dark:text-accent">
                 Single-use activation link (shown once — share securely with the recipient):
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -292,16 +294,16 @@ export default function TeamAccess() {
 
           {pendingInvites.length > 0 && (
             <div className="mt-5 border-t border-theme pt-4">
-              <h4 className="font-sans text-xs font-medium text-secondary mb-2">
+              <h3 className="font-sans text-xs font-medium text-secondary mb-2">
                 Pending invitations ({pendingInvites.length})
-              </h4>
-              <div className="divide-y divide-border-dark/40">
+              </h3>
+              <div className="divide-y divide-theme">
                 {pendingInvites.map((inv) => (
                   <div key={inv.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm font-sans">
                     <div>
                       <span className="font-medium text-primary">{inv.full_name}</span>{' '}
                       <span className="font-mono text-xs text-secondary">{inv.email}</span>
-                      <span className="ml-2 rounded bg-surface px-2 py-0.5 font-mono text-xs text-accent border border-theme">
+                      <span className="ml-2 rounded bg-surface-alt/60 px-2 py-0.5 font-mono text-xs text-accent-ink border border-theme dark:bg-surface dark:text-accent">
                         {inv.role}
                       </span>
                     </div>
@@ -316,8 +318,8 @@ export default function TeamAccess() {
         </section>
 
         {/* Workspace Members */}
-        <section className="halite-card p-6">
-          <h3 className="font-brand text-lg text-primary">Workspace members</h3>
+        <section className="halite-card halite-tint-sky p-6">
+          <h2 className="font-brand text-lg text-primary">Workspace members</h2>
           {loading ? (
             <Skeleton className="mt-4" lines={3} />
           ) : loadError ? (
@@ -325,7 +327,7 @@ export default function TeamAccess() {
               <ErrorCard message={loadError} onRetry={retryPeople} />
             </div>
           ) : (
-            <div className="mt-4 divide-y divide-border-dark/40">
+            <div className="mt-4 divide-y divide-theme">
               {users
                 .slice((membersPage - 1) * TEAM_PAGE_SIZE, membersPage * TEAM_PAGE_SIZE)
                 .map((member) => {
@@ -339,10 +341,10 @@ export default function TeamAccess() {
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-primary">{member.full_name}</span>
                         {isSelf && (
-                          <span className="rounded bg-accent/15 px-2 py-0.5 text-[11px] text-accent">You</span>
+                          <span className="rounded bg-accent/15 px-2 py-0.5 text-[11px] font-medium text-accent-ink dark:text-accent">You</span>
                         )}
                         {!member.is_active && (
-                          <span className="rounded bg-red-500/15 px-2 py-0.5 text-[11px] text-red-400">
+                          <span className="rounded bg-red-500/15 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:text-red-400">
                             Deactivated
                           </span>
                         )}
@@ -392,8 +394,8 @@ export default function TeamAccess() {
         </section>
 
         {/* Audit Log */}
-        <section className="halite-card p-6">
-          <h3 className="font-brand text-lg text-primary">Recent security &amp; review audit log</h3>
+        <section className="halite-card halite-tint-violet p-6">
+          <h2 className="font-brand text-lg text-primary">Recent security &amp; review audit log</h2>
           <p className="mt-1 font-sans text-xs text-secondary">
             Append-only record of sign-ins, invitations, role changes, and conflict-queue adjudications.
           </p>
@@ -418,7 +420,7 @@ export default function TeamAccess() {
                     <th className="py-2 font-medium">IP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-dark/30">
+                <tbody className="divide-y divide-theme">
                   {auditEvents
                     .slice((auditPage - 1) * TEAM_PAGE_SIZE, auditPage * TEAM_PAGE_SIZE)
                     .map((ev) => (
@@ -457,7 +459,7 @@ export default function TeamAccess() {
         open={Boolean(pending)}
         title={confirmTitle(pending)}
         confirmLabel={confirmLabel(pending)}
-        tone={pending?.kind === 'role' ? 'default' : 'danger'}
+        tone={pending?.kind === 'role' || pending?.kind === 'reactivate' ? 'default' : 'danger'}
         loading={confirming}
         onConfirm={runConfirmedAction}
         onCancel={() => setPending(null)}
