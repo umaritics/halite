@@ -536,12 +536,14 @@ function Workspace({ sessionId, user }) {
                             reply={turn.response.reply}
                             grounding={turn.response.grounding}
                             onCitationFocus={(id) => {
+                              if (!id) return;
                               setSelectedTurnId(turn.id);
                               setHighlighted(id);
                             }}
-                            onSentenceFocus={(id, sentence) =>
-                              setSourceSelection({ turnId: turn.id, recordId: id, sentence })
-                            }
+                            onSentenceFocus={(id, sentence) => {
+                              if (!id) return;
+                              setSourceSelection({ turnId: turn.id, recordId: id, sentence });
+                            }}
                           />
 
                           {(turn.response.warnings || []).length > 0 && (

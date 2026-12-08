@@ -95,11 +95,11 @@ function QuickContents({ user }) {
   }, [assets, assetSearch]);
 
   const handleCitationFocus = useCallback((id) => {
-    setGroundingFocus(id);
+    if (id) setGroundingFocus(id);
   }, []);
 
-  const handleSentenceFocus = useCallback((_, sentence) => {
-    setGroundingSentence(sentence);
+  const handleSentenceFocus = useCallback((id, sentence) => {
+    if (id) setGroundingSentence(sentence);
   }, []);
 
   const runDiagnostic = async (asset, symptomText, useInstant = instantMode) => {
