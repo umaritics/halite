@@ -177,37 +177,9 @@ jobs:
             git fetch --all --prune
             git checkout --force "$DEPLOY_SHA"
             git reset --hard "$DEPLOY_SHA"
-            if [ -n "${GEMINI_API_KEY:-}" ]; then
-              python3 - <<'PY'
-            import os
-            from pathlib import Path
-
-            env_file = Path("backend/.env")
-            lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
-            updates = {
-                "GEMINI_API_KEY": os.environ["GEMINI_API_KEY"].strip(),
-                "GEMINI_MODEL": "gemini-2.5-flash",
-            }
-            seen = set()
-            out = []
-            for line in lines:
-                key = line.split("=", 1)[0].strip() if "=" in line and not line.lstrip().startswith("#") else ""
-                if key in updates:
-                    out.append(f"{key}={updates[key]}")
-                    seen.add(key)
-                else:
-                    out.append(line)
-            for key, val in updates.items():
-                if key not in seen:
-                    out.append(f"{key}={val}")
-            env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
-            print("Synced GEMINI_API_KEY and GEMINI_MODEL into backend/.env (value redacted)")
-            PY
-            fi
             if [ -f scripts/vm/remote_deploy.sh ]; then
               chmod +x scripts/vm/remote_deploy.sh
-              DEPLOY_PATH="$DEPLOY_PATH" DEPLOY_SHA="$DEPLOY_SHA" DEPLOYED_AT="$DEPLOYED_AT" \
-                bash scripts/vm/remote_deploy.sh
+              DEPLOY_PATH="$DEPLOY_PATH" DEPLOY_SHA="$DEPLOY_SHA" DEPLOYED_AT="$DEPLOYED_AT" GEMINI_API_KEY="${GEMINI_API_KEY:-}" bash scripts/vm/remote_deploy.sh
             else
               export GIT_SHA="$DEPLOY_SHA" DEPLOYED_AT="$DEPLOYED_AT"
               docker compose -f docker-compose.vm.yml build \
