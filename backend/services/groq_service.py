@@ -7,12 +7,13 @@ import httpx
 logger = logging.getLogger(__name__)
 
 _GEMINI_PREFERRED_MODELS = (
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
     "gemini-3.8-flash",
     "gemini-3.5-flash",
     "gemini-3-flash",
     "gemini-3.0-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
     "gemini-2.0-flash",
@@ -198,13 +199,15 @@ class GroqService:
             "temperature": 0.3,
             "stream": False,
         }
-        # Ollama OpenAI-compat uses "none" to disable thinking; Google Gemini 3.8 Flash rejects
-        # both "none" and "minimal" and requires "low" for fast bounded reasoning.
+        # Ollama OpenAI-compat uses "none" to disable thinking; Google Gemini 3.x rejects
+        # "none" and uses "low" for bounded fast reasoning. Skip response_format=json_object
+        # on Gemini because strict JSON schema mode causes 30-80s latency stalls on Flash 3.x;
+        # prompt-instructed JSON parses cleanly via _parse_json_object().
         if is_gemini:
             payload["reasoning_effort"] = "low"
         else:
             payload["reasoning_effort"] = "none"
-        if json_mode:
+        if json_mode and not is_gemini:
             payload["response_format"] = {"type": "json_object"}
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -212,6 +215,11 @@ class GroqService:
         }
         client = self._get_http_client()
         response = client.post(url, json=payload, headers=headers)
+        if is_gemini and getattr(response, "status_code", 200) == 400:
+            err_low = str(getattr(response, "text", "") or "").lower()
+            if "thinking" in err_low or "reasoning_effort" in err_low:
+                payload.pop("reasoning_effort", None)
+                response = client.post(url, json=payload, headers=headers)
         if is_gemini and getattr(response, "status_code", 200) == 404:
             fallback_model = self._discover_gemini_model(client, headers)
             if fallback_model and fallback_model != self.model:
