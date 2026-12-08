@@ -174,6 +174,7 @@ def test_rich_copilot_dossier_and_gemini_compat_payload(monkeypatch):
 
     svc.chat([{"role": "user", "content": "extract"}], json_mode=True)
     assert captured["payload"]["reasoning_effort"] == "low"
+    assert "response_format" not in captured["payload"]
 
 
 def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):
@@ -181,9 +182,9 @@ def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):
     from services.groq_service import GroqService, select_best_gemini_model
 
     assert select_best_gemini_model(
-        ["models/text-embedding-004", "models/gemini-2.5-flash", "models/gemini-3.8-flash"],
+        ["models/text-embedding-004", "models/gemini-2.5-flash", "models/gemini-3.6-flash"],
         current_model="gemini-2.5-flash",
-    ) == "gemini-3.8-flash"
+    ) == "gemini-3.6-flash"
 
     calls = []
 
@@ -245,7 +246,7 @@ def test_gemini_404_auto_discovers_live_flash_model(monkeypatch):
     )
     out = svc.chat([{"role": "user", "content": "diagnose"}])
     assert out == "Auto-switched OK."
-    assert svc.model == "gemini-3.8-flash"
+    assert svc.model == "gemini-3.5-flash-lite"
     assert calls[0] == ("POST", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-2.5-flash")
     assert calls[1][0] == "GET"
-    assert calls[2] == ("POST", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.8-flash")
+    assert calls[2] == ("POST", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.5-flash-lite")

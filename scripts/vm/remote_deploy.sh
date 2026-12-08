@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 
 api_key = os.environ["GEMINI_API_KEY"].strip()
-chosen_model = "gemini-3.8-flash"
+chosen_model = "gemini-3.6-flash"
 
 env_file = Path("backend/.env")
 lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
@@ -141,32 +141,68 @@ print("VM security & authenticated smoke checks PASSED (unauth=401, docs=404, gi
 PY
 
 if [ -n "${GEMINI_API_KEY:-}" ]; then
-  echo "==> Verifying live Gemini chat inside halite-api container"
-  docker exec halite-api python -c '
+  echo "==> Verifying and pinning fastest live Gemini chat model inside halite-api container"
+  PINNED_MODEL=$(docker exec halite-api python -c '
 import time
 from config import settings
 from services.groq_service import GroqService
 
-svc = GroqService(
-    settings.GEMINI_API_KEY,
-    settings.GEMINI_MODEL,
-    demo_mode=False,
-    provider="openai_compatible",
-    openai_compat_base_url=settings.GEMINI_BASE_URL,
-    request_timeout_s=30.0,
-    is_rich_chat=True,
-)
-try:
-    t0 = time.monotonic()
-    j = svc.chat([{"role": "user", "content": "Return JSON {\"status\":\"ok\"}"}], max_tokens=512, json_mode=True)
-    dt1 = round(time.monotonic() - t0, 2)
-    t1 = time.monotonic()
-    c = svc.chat([{"role": "user", "content": "Say ready in 3 words."}], max_tokens=512, json_mode=False)
-    dt2 = round(time.monotonic() - t1, 2)
-    print(f"Gemini container smoke PASSED: model={svc.model} json_s={dt1} chat_s={dt2} reply={c[:80]!r}")
-except Exception as exc:
-    print(f"WARNING: Gemini container smoke failed: {exc}")
-finally:
-    svc.close()
-' || true
+candidates = [
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+]
+winner = ""
+for cand in candidates:
+    svc = GroqService(
+        settings.GEMINI_API_KEY,
+        cand,
+        demo_mode=False,
+        provider="openai_compatible",
+        openai_compat_base_url=settings.GEMINI_BASE_URL,
+        request_timeout_s=15.0,
+        is_rich_chat=True,
+    )
+    try:
+        t0 = time.monotonic()
+        j = svc.chat([{"role": "user", "content": "Return JSON {\"status\":\"ok\"}"}], max_tokens=512, json_mode=True)
+        dt1 = round(time.monotonic() - t0, 2)
+        t1 = time.monotonic()
+        c = svc.chat([{"role": "user", "content": "Say ready in 3 words."}], max_tokens=512, json_mode=False)
+        dt2 = round(time.monotonic() - t1, 2)
+        print(f"Gemini container smoke PASSED: model={svc.model} json_s={dt1} chat_s={dt2} reply={c[:80]!r}", flush=True)
+        winner = svc.model
+        break
+    except Exception as exc:
+        print(f"Gemini candidate {cand} failed: {exc}", flush=True)
+    finally:
+        svc.close()
+if winner:
+    print(f"PINNED_GEMINI_MODEL={winner}", flush=True)
+' | tee /dev/stderr | awk -F= '/^PINNED_GEMINI_MODEL=/{print $2}' | tail -n1) || true
+  if [ -n "${PINNED_MODEL:-}" ] && [ "$PINNED_MODEL" != "gemini-3.6-flash" ]; then
+    echo "==> Updating backend/.env GEMINI_MODEL=$PINNED_MODEL and restarting halite-api"
+    PINNED_MODEL="$PINNED_MODEL" python3 - <<'GEMINI_PIN'
+import os
+from pathlib import Path
+
+model = os.environ["PINNED_MODEL"].strip()
+env_file = Path("backend/.env")
+lines = env_file.read_text(encoding="utf-8").splitlines()
+out = [f"GEMINI_MODEL={model}" if l.startswith("GEMINI_MODEL=") else l for l in lines]
+env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
+GEMINI_PIN
+    docker compose -f docker-compose.vm.yml up -d --force-recreate api
+    for attempt in $(seq 1 20); do
+      if curl -fsS "http://127.0.0.1:8002/api/health" >/tmp/halite-health.json; then
+        cat /tmp/halite-health.json
+        echo
+        break
+      fi
+      sleep 2
+    done
+  fi
 fi

@@ -743,8 +743,13 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
                 "ruled_out": [],
                 "open_questions": [],
             }
-            warnings.append(f"Language model unavailable during case extraction: {exc}")
-            llm_status = "unavailable"
+            if getattr(groq_service, "is_rich_chat", False):
+                warnings.append(
+                    "Raw technician message retained directly in case state; proceeding to Knowledge Graph explanation."
+                )
+            else:
+                warnings.append(f"Language model unavailable during case extraction: {exc}")
+                llm_status = "unavailable"
 
     case_state = _merge_case_state(previous_state, additions)
     rank_result = rank_via_port(
