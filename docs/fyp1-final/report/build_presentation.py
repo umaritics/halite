@@ -2,9 +2,15 @@
 """Build the FYP-1 Final Evaluation Presentation Deck for Halite (F26-131).
 
 Generates: docs/fyp1-final/FYP1-FinalPresentation-F26-131-Halite.pptx
-Format:    16:9 widescreen (13.333" x 7.5"), 12 clean, scannable pitch slides (~6 min + Live Demo)
+Format:    16:9 widescreen (13.333" x 7.5"), 12 scannable pitch slides (~6 min + Live Demo)
 Alignment: FAST-NUCES Fall-2026 FYP-1 Final Presentation Evaluation Rubric (100% Marks)
            + Committee Guidelines (6 required sections) + Handbook Forms 4, 5, 10, 13.
+
+Design system (2026 remake):
+  - Unified Halite brand accent (#E8650A) + FAST navy structure (#16498C)
+  - Soft rounded cards, hairline borders, gentle outer shadows
+  - Bahnschrift headings + Segoe UI body (modern, panel-readable)
+  - One light canvas theme across all content slides (no per-slide color chaos)
 """
 
 from __future__ import annotations
@@ -38,37 +44,49 @@ FIG_V3_P1 = ASSETS_DIR / "fig_v3_frozen_2025_p1.png"
 FIG_V3_P2 = ASSETS_DIR / "fig_v3_frozen_2025_p2.png"
 
 # ---------------------------------------------------------------------------
-# Brand Palette (Clean Executive Aviation-Blueprint + Volcanic Halite Accent)
+# Brand Palette — Halite product + FAST academic structure (2–3 colors)
+# Research basis: light academic canvas, single accent, ≥4.5:1 contrast,
+# soft rounded cards, consistent theme across the whole deck.
 # ---------------------------------------------------------------------------
-C_OBSIDIAN = RGBColor(0x0F, 0x17, 0x2A)   # Deep slate navy (hero / primary ink)
-C_CHARCOAL = RGBColor(0x1E, 0x29, 0x3B)   # Dark elevated card
-C_NAVY = RGBColor(0x1B, 0x36, 0x5D)       # Academic navy
-C_NAVY_SOFT = RGBColor(0xEF, 0xF6, 0xFF)  # Soft sky tint
-C_BLUE = RGBColor(0x1D, 0x4E, 0xD8)       # Blueprint royal blue
-C_ORANGE = RGBColor(0xE6, 0x5C, 0x00)     # Signature Halite volcanic orange
-C_ORANGE_SOFT = RGBColor(0xFF, 0xF4, 0xEC)
-C_ORANGE_DARK = RGBColor(0xB8, 0x47, 0x00)
-C_BG_LIGHT = RGBColor(0xF8, 0xFA, 0xFC)   # Crisp airy canvas
+C_INK = RGBColor(0x0B, 0x12, 0x20)          # Near-black ink (titles)
+C_INK_SOFT = RGBColor(0x1A, 0x23, 0x36)     # Elevated dark surface
+C_NAVY = RGBColor(0x16, 0x49, 0x8C)         # FAST NUCES primary blue
+C_NAVY_DEEP = RGBColor(0x0F, 0x2F, 0x5C)    # Darker navy for cover/panels
+C_SKY = RGBColor(0xEF, 0xF5, 0xFB)          # Soft navy-tint wash
+C_ACCENT = RGBColor(0xE8, 0x65, 0x0A)       # Halite volcanic orange
+C_ACCENT_SOFT = RGBColor(0xFF, 0xF1, 0xE6)  # Warm wash
+C_ACCENT_DARK = RGBColor(0xB8, 0x4A, 0x00)  # Orange on soft fills
+C_TEAL = RGBColor(0x0B, 0x7A, 0x9E)         # Cool secondary (charts / AI)
+C_TEAL_SOFT = RGBColor(0xE8, 0xF6, 0xFB)
+C_BG = RGBColor(0xF5, 0xF7, 0xFA)           # Soft cool canvas (not flat white)
 C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 C_BORDER = RGBColor(0xE2, 0xE8, 0xF0)
-C_BORDER_DARK = RGBColor(0x33, 0x41, 0x55)
-C_SLATE = RGBColor(0x33, 0x41, 0x55)      # Clean body ink
-C_MUTED = RGBColor(0x64, 0x74, 0x8B)      # Subtle captions / footers
-C_GREEN = RGBColor(0x15, 0x80, 0x3D)      # Verified / Done
-C_GREEN_BG = RGBColor(0xEC, 0xFD, 0xF5)
-C_AMBER = RGBColor(0xB4, 0x53, 0x09)      # Warning / Next
-C_AMBER_BG = RGBColor(0xFF, 0xFB, 0xEB)
-C_PURPLE = RGBColor(0x6D, 0x28, 0xD9)     # AI / Gemini accent
-C_PURPLE_BG = RGBColor(0xF5, 0xF3, 0xFF)
+C_BORDER_SOFT = RGBColor(0xEE, 0xF2, 0xF7)
+C_BODY = RGBColor(0x33, 0x41, 0x55)         # Body ink
+C_MUTED = RGBColor(0x64, 0x74, 0x8B)        # Captions / footers
+C_GREEN = RGBColor(0x0F, 0x7A, 0x4A)        # Status: done / safe
+C_GREEN_BG = RGBColor(0xEC, 0xF8, 0xF2)
+C_AMBER = RGBColor(0xA1, 0x62, 0x07)        # Status: next / open
+C_AMBER_BG = RGBColor(0xFF, 0xF8, 0xEB)
 C_ROW_ALT = RGBColor(0xF8, 0xFA, 0xFC)
+C_ON_DARK = RGBColor(0xF1, 0xF5, 0xF9)
+C_ON_DARK_MUTED = RGBColor(0x94, 0xA3, 0xB8)
+C_ACCENT_GLOW = RGBColor(0xFF, 0xB3, 0x80)
 
-FONT_HEAD = "Arial"
-FONT_BODY = "Calibri"
-FONT_MONO = "Consolas"
+# Role accents stay restrained — same family, used only as thin bars / KPI tops
+ROLE_V1 = C_NAVY
+ROLE_V2 = C_ACCENT
+ROLE_V3 = C_TEAL
+
+FONT_HEAD = "Bahnschrift"
+FONT_BODY = "Segoe UI"
+FONT_MONO = "Cascadia Code"
 
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 TOTAL_SLIDES = 12
+CARD_RADIUS = 0.12
+SOFT_RADIUS = 0.16
 
 
 # ---------------------------------------------------------------------------
@@ -80,7 +98,43 @@ def set_slide_bg(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
-def set_cell_border(cell, color_hex: str = "CBD5E1", width_emu: int = 6350) -> None:
+def _rgb_hex(color: RGBColor) -> str:
+    return f"{color[0]:02X}{color[1]:02X}{color[2]:02X}"
+
+
+def set_soft_shadow(
+    shape,
+    *,
+    blur_pt: float = 14.0,
+    dist_pt: float = 2.5,
+    alpha: int = 16000,
+    direction: int = 2700000,
+) -> None:
+    """Gentle outer shadow via DrawingML (soft elevation, not harsh drop)."""
+    try:
+        spPr = shape._element.spPr
+        for el in spPr.findall(qn("a:effectLst")):
+            spPr.remove(el)
+        effect = OxmlElement("a:effectLst")
+        shadow = OxmlElement("a:outerShdw")
+        shadow.set("blurRad", str(int(blur_pt * 12700)))
+        shadow.set("dist", str(int(dist_pt * 12700)))
+        shadow.set("dir", str(direction))
+        shadow.set("algn", "tl")
+        shadow.set("rotWithShape", "0")
+        clr = OxmlElement("a:srgbClr")
+        clr.set("val", "0B1220")
+        a = OxmlElement("a:alpha")
+        a.set("val", str(alpha))
+        clr.append(a)
+        shadow.append(clr)
+        effect.append(shadow)
+        spPr.append(effect)
+    except Exception:
+        pass
+
+
+def set_cell_border(cell, color_hex: str = "E2E8F0", width_emu: int = 6350) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
     for edge in ("lnL", "lnR", "lnT", "lnB"):
         for existing in tcPr.findall(qn(f"a:{edge}")):
@@ -113,9 +167,10 @@ def add_rect(
     height: float,
     fill_color: RGBColor | None = C_WHITE,
     border_color: RGBColor | None = C_BORDER,
-    border_pt: float = 0.9,
+    border_pt: float = 0.75,
     rounded: bool = False,
-    radius: float = 0.05,
+    radius: float = CARD_RADIUS,
+    shadow: bool = False,
 ):
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(shape_type, Inches(left), Inches(top), Inches(width), Inches(height))
@@ -132,10 +187,30 @@ def add_rect(
         shape.line.color.rgb = border_color
         shape.line.width = Pt(border_pt)
     shape.shadow.inherit = False
+    if shadow:
+        set_soft_shadow(shape)
     return shape
 
 
-def add_arrow_badge(slide, left: float, top: float, width: float, height: float, direction: str = "right", color: RGBColor = C_ORANGE):
+def add_ellipse(slide, left: float, top: float, width: float, height: float, fill_color: RGBColor) -> None:
+    sh = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(left), Inches(top), Inches(width), Inches(height))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = fill_color
+    sh.line.fill.background()
+    sh.shadow.inherit = False
+    # Soften via transparency on fill
+    try:
+        solidFill = sh.fill._xPr.solidFill
+        srgb = solidFill.find(qn("a:srgbClr"))
+        if srgb is not None:
+            alpha = OxmlElement("a:alpha")
+            alpha.set("val", "12000")  # ~12% opacity wash
+            srgb.append(alpha)
+    except Exception:
+        pass
+
+
+def add_arrow_badge(slide, left: float, top: float, width: float, height: float, direction: str = "right", color: RGBColor = C_ACCENT):
     mapping = {
         "right": MSO_SHAPE.RIGHT_ARROW,
         "down": MSO_SHAPE.DOWN_ARROW,
@@ -161,7 +236,7 @@ def add_textbox(
     font_size: float = 12,
     bold: bool = False,
     italic: bool = False,
-    color: RGBColor = C_OBSIDIAN,
+    color: RGBColor = C_INK,
     align: PP_ALIGN = PP_ALIGN.LEFT,
     valign: MSO_ANCHOR = MSO_ANCHOR.TOP,
     line_spacing: float = 1.15,
@@ -197,9 +272,9 @@ def add_bullets(
     items: Sequence[tuple[str, str]],
     font_size: float = 12.0,
     space_after: float = 6.5,
-    text_color: RGBColor = C_SLATE,
-    lead_color: RGBColor = C_OBSIDIAN,
-    bullet_color: RGBColor = C_ORANGE,
+    text_color: RGBColor = C_BODY,
+    lead_color: RGBColor = C_INK,
+    bullet_color: RGBColor = C_ACCENT,
     bullet_char: str = "• ",
     line_spacing: float = 1.15,
 ):
@@ -277,12 +352,12 @@ def add_pill(
     font_size: float = 9.5,
     bold: bool = True,
 ):
-    sh = add_rect(slide, left, top, width, height, fill_color=bg_color, border_color=None, rounded=True, radius=0.4)
+    sh = add_rect(slide, left, top, width, height, fill_color=bg_color, border_color=None, rounded=True, radius=0.45)
     tf = sh.text_frame
     tf.word_wrap = False
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.margin_left = Inches(0.05)
-    tf.margin_right = Inches(0.05)
+    tf.margin_left = Inches(0.06)
+    tf.margin_right = Inches(0.06)
     tf.margin_top = Inches(0.01)
     tf.margin_bottom = Inches(0.01)
     p = tf.paragraphs[0]
@@ -305,15 +380,20 @@ def add_kpi_card(
     value: str,
     label: str,
     sub: str = "",
-    accent: RGBColor = C_ORANGE,
+    accent: RGBColor = C_ACCENT,
     value_size: float = 24.0,
 ):
-    add_rect(slide, left, top, width, height, fill_color=C_WHITE, border_color=C_BORDER, border_pt=0.9, rounded=True, radius=0.08)
-    add_rect(slide, left, top, width, 0.07, fill_color=accent, border_color=None)
-    add_textbox(slide, left + 0.14, top + 0.12, width - 0.28, 0.44, value, font_name=FONT_HEAD, font_size=value_size, bold=True, color=accent)
-    add_textbox(slide, left + 0.14, top + 0.54, width - 0.28, 0.26, label, font_name=FONT_HEAD, font_size=10.5, bold=True, color=C_OBSIDIAN)
+    add_rect(
+        slide, left, top, width, height,
+        fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.75,
+        rounded=True, radius=CARD_RADIUS, shadow=True,
+    )
+    # Soft top accent strip inside the card
+    add_rect(slide, left + 0.10, top + 0.10, width - 0.20, 0.055, fill_color=accent, border_color=None, rounded=True, radius=0.4)
+    add_textbox(slide, left + 0.16, top + 0.22, width - 0.32, 0.42, value, font_name=FONT_HEAD, font_size=value_size, bold=True, color=accent)
+    add_textbox(slide, left + 0.16, top + 0.64, width - 0.32, 0.24, label, font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_INK)
     if sub:
-        add_textbox(slide, left + 0.14, top + 0.78, width - 0.28, max(0.24, height - 0.82), sub, font_name=FONT_BODY, font_size=9.5, color=C_MUTED, line_spacing=1.1)
+        add_textbox(slide, left + 0.16, top + 0.88, width - 0.32, max(0.22, height - 0.94), sub, font_name=FONT_BODY, font_size=9.5, color=C_MUTED, line_spacing=1.1)
 
 
 def add_accent_card(
@@ -324,16 +404,46 @@ def add_accent_card(
     height: float,
     title: str,
     body_items: Sequence[tuple[str, str]],
-    accent: RGBColor = C_ORANGE,
+    accent: RGBColor = C_ACCENT,
     fill: RGBColor = C_WHITE,
     title_size: float = 12.5,
     body_size: float = 11.2,
     space_after: float = 5.5,
 ):
-    add_rect(slide, left, top, width, height, fill_color=fill, border_color=C_BORDER, border_pt=0.9, rounded=True, radius=0.05)
-    add_rect(slide, left, top + 0.08, 0.07, height - 0.16, fill_color=accent, border_color=None)
-    add_textbox(slide, left + 0.18, top + 0.10, width - 0.26, 0.32, title, font_name=FONT_HEAD, font_size=title_size, bold=True, color=C_OBSIDIAN)
-    add_bullets(slide, left + 0.18, top + 0.44, width - 0.26, height - 0.50, body_items, font_size=body_size, space_after=space_after, bullet_color=accent, line_spacing=1.14)
+    add_rect(
+        slide, left, top, width, height,
+        fill_color=fill, border_color=C_BORDER_SOFT, border_pt=0.75,
+        rounded=True, radius=CARD_RADIUS, shadow=True,
+    )
+    add_rect(slide, left + 0.12, top + 0.14, 0.06, height - 0.28, fill_color=accent, border_color=None, rounded=True, radius=0.4)
+    add_textbox(slide, left + 0.28, top + 0.14, width - 0.40, 0.30, title, font_name=FONT_HEAD, font_size=title_size, bold=True, color=C_INK)
+    add_bullets(slide, left + 0.28, top + 0.48, width - 0.40, height - 0.56, body_items, font_size=body_size, space_after=space_after, bullet_color=accent, line_spacing=1.14)
+
+
+def add_callout_bar(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    pill_text: str,
+    body: str,
+    *,
+    accent: RGBColor = C_ACCENT,
+    soft: RGBColor = C_ACCENT_SOFT,
+    pill_fg: RGBColor = C_WHITE,
+):
+    add_rect(
+        slide, left, top, width, height,
+        fill_color=soft, border_color=accent, border_pt=0.9,
+        rounded=True, radius=SOFT_RADIUS, shadow=False,
+    )
+    add_pill(slide, left + 0.18, top + (height - 0.34) / 2, min(2.35, width * 0.22), 0.34, pill_text, accent, pill_fg, font_size=9.2)
+    add_textbox(
+        slide, left + 2.70, top + 0.10, width - 2.95, height - 0.20,
+        body, font_name=FONT_BODY, font_size=10.8, bold=True, color=C_INK,
+        valign=MSO_ANCHOR.MIDDLE, line_spacing=1.2,
+    )
 
 
 def add_chrome(
@@ -342,22 +452,33 @@ def add_chrome(
     section_tag: str,
     title: str,
     subtitle: str,
-    speaker_badge: str,
 ) -> None:
-    set_slide_bg(slide, C_BG_LIGHT)
-    add_rect(slide, 0.0, 0.0, SLIDE_W, 0.07, fill_color=C_ORANGE, border_color=None)
-    add_rect(slide, 0.0, 0.07, SLIDE_W, 0.96, fill_color=C_WHITE, border_color=None)
-    add_rect(slide, 0.0, 1.03, SLIDE_W, 0.015, fill_color=C_BORDER, border_color=None)
+    set_slide_bg(slide, C_BG)
+    # Soft atmospheric washes (same family on every content slide)
+    add_ellipse(slide, 11.2, -1.4, 3.6, 3.6, C_SKY)
+    add_ellipse(slide, -1.6, 5.6, 3.2, 3.2, C_ACCENT_SOFT)
 
-    add_picture_fit(slide, LOGO_HALITE, 0.36, 0.17, 0.56, 0.68)
-    add_textbox(slide, 1.00, 0.13, 9.2, 0.22, section_tag.upper(), font_name=FONT_HEAD, font_size=8.8, bold=True, color=C_ORANGE)
-    add_textbox(slide, 1.00, 0.33, 9.4, 0.38, title, font_name=FONT_HEAD, font_size=21.0, bold=True, color=C_OBSIDIAN)
-    add_textbox(slide, 1.00, 0.71, 9.6, 0.25, subtitle, font_name=FONT_BODY, font_size=11.0, color=C_MUTED)
-    add_pill(slide, 10.65, 0.34, 2.32, 0.34, speaker_badge, C_ORANGE_SOFT, C_ORANGE_DARK, font_size=9.2)
+    # Soft white header band
+    add_rect(slide, 0.0, 0.0, SLIDE_W, 1.08, fill_color=C_WHITE, border_color=None)
+    add_rect(slide, 0.0, 0.0, SLIDE_W, 0.06, fill_color=C_ACCENT, border_color=None)
+    add_rect(slide, 0.0, 1.08, SLIDE_W, 0.012, fill_color=C_BORDER_SOFT, border_color=None)
 
-    add_rect(slide, 0.45, 7.08, SLIDE_W - 0.90, 0.012, fill_color=C_BORDER, border_color=None)
-    add_textbox(slide, 0.45, 7.13, 9.5, 0.28, "Halite (F26-131)  |  FAST-NUCES Islamabad BS CS  |  FYP-1 Final Presentation", font_name=FONT_BODY, font_size=8.8, color=C_MUTED)
-    add_textbox(slide, 11.60, 7.13, 1.28, 0.28, f"{slide_num:02d} / {TOTAL_SLIDES:02d}", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_NAVY, align=PP_ALIGN.RIGHT)
+    add_picture_fit(slide, LOGO_HALITE, 0.38, 0.18, 0.52, 0.68)
+    add_textbox(slide, 1.00, 0.14, 11.8, 0.20, section_tag.upper(), font_name=FONT_HEAD, font_size=8.6, bold=True, color=C_ACCENT)
+    add_textbox(slide, 1.00, 0.34, 11.8, 0.36, title, font_name=FONT_HEAD, font_size=20.0, bold=True, color=C_INK)
+    add_textbox(slide, 1.00, 0.72, 11.8, 0.26, subtitle, font_name=FONT_BODY, font_size=11.0, color=C_MUTED)
+
+    add_rect(slide, 0.42, 7.10, SLIDE_W - 0.84, 0.010, fill_color=C_BORDER_SOFT, border_color=None)
+    add_textbox(
+        slide, 0.42, 7.14, 9.6, 0.26,
+        "Halite (F26-131)  ·  FAST-NUCES Islamabad BS CS  ·  FYP-1 Final Presentation",
+        font_name=FONT_BODY, font_size=8.8, color=C_MUTED,
+    )
+    add_textbox(
+        slide, 11.45, 7.14, 1.40, 0.26,
+        f"{slide_num:02d}  /  {TOTAL_SLIDES:02d}",
+        font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_NAVY, align=PP_ALIGN.RIGHT,
+    )
 
 
 def set_notes(slide, notes_text: str) -> None:
@@ -381,10 +502,10 @@ def style_table(
     for c_idx, text in enumerate(headers):
         cell = table.cell(0, c_idx)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = C_NAVY
+        cell.fill.fore_color.rgb = C_NAVY_DEEP
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         set_cell_margins(cell, 0.08, 0.08, 0.06, 0.06)
-        set_cell_border(cell, "1B365D", 6350)
+        set_cell_border(cell, _rgb_hex(C_NAVY_DEEP), 6350)
         p = cell.text_frame.paragraphs[0]
         r = p.add_run()
         r.text = text
@@ -399,10 +520,10 @@ def style_table(
             cell = table.cell(r_idx, c_idx)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             set_cell_margins(cell, 0.08, 0.08, 0.05, 0.05)
-            set_cell_border(cell, "E2E8F0", 6350)
+            set_cell_border(cell, "E8EDF5", 6350)
 
             cell_bg = bg
-            text_color = C_OBSIDIAN if c_idx in bold_set else C_SLATE
+            text_color = C_INK if c_idx in bold_set else C_BODY
             is_bold = c_idx in bold_set
 
             if status_col is not None and c_idx == status_col:
@@ -429,30 +550,35 @@ def style_table(
 
 
 # ---------------------------------------------------------------------------
-# Slide 1: Clean Executive Cover
+# Slide 1: Cover
 # ---------------------------------------------------------------------------
 def build_slide_01_cover(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, C_OBSIDIAN)
+    set_slide_bg(slide, C_BG)
 
-    add_rect(slide, 0.0, 0.0, SLIDE_W, 0.12, fill_color=C_ORANGE, border_color=None)
-    add_rect(slide, 8.95, 0.12, 4.383, 7.38, fill_color=C_CHARCOAL, border_color=None)
-    add_rect(slide, 8.95, 0.12, 0.05, 7.38, fill_color=C_ORANGE, border_color=None)
+    # Soft geometry atmosphere (same light family as content slides)
+    add_ellipse(slide, 9.8, -1.6, 4.8, 4.8, C_SKY)
+    add_ellipse(slide, -2.0, 5.0, 4.6, 4.6, C_ACCENT_SOFT)
+    add_rect(slide, 0.0, 0.0, SLIDE_W, 0.08, fill_color=C_ACCENT, border_color=None)
 
-    add_pill(slide, 0.70, 0.65, 3.45, 0.38, "FYP-1 FINAL PRESENTATION  |  F26-131", C_ORANGE, C_WHITE, font_size=10.0)
-    add_textbox(slide, 0.70, 1.25, 7.80, 1.00, "HALITE", font_name=FONT_HEAD, font_size=56.0, bold=True, color=C_WHITE)
+    # Right brand panel — light, not dark
+    add_rect(slide, 8.85, 0.08, 4.483, 7.42, fill_color=C_WHITE, border_color=None)
+    add_rect(slide, 8.85, 0.08, 0.06, 7.42, fill_color=C_ACCENT, border_color=None)
+
+    add_pill(slide, 0.70, 0.68, 3.55, 0.36, "FYP-1 FINAL PRESENTATION  ·  F26-131", C_ACCENT, C_WHITE, font_size=10.0)
+    add_textbox(slide, 0.70, 1.28, 7.70, 0.92, "HALITE", font_name=FONT_HEAD, font_size=58.0, bold=True, color=C_INK)
     add_textbox(
-        slide, 0.70, 2.25, 7.80, 1.05,
+        slide, 0.70, 2.28, 7.70, 1.00,
         "AI Maintenance Copilot with a\nSelf-Correcting Knowledge Graph",
-        font_name=FONT_HEAD, font_size=26.0, bold=True, color=RGBColor(0xFF, 0xB3, 0x80), line_spacing=1.18,
+        font_name=FONT_HEAD, font_size=24.0, bold=True, color=C_ACCENT, line_spacing=1.16,
     )
     add_textbox(
-        slide, 0.70, 3.40, 7.60, 0.55,
-        "Real FAA aircraft repair history  •  Zero false-lead repeats  •  Verified citations",
-        font_name=FONT_BODY, font_size=14.5, color=RGBColor(0xCB, 0xD5, 0xE1),
+        slide, 0.70, 3.42, 7.50, 0.48,
+        "Real FAA aircraft repair history  ·  Zero false-lead repeats  ·  Verified citations",
+        font_name=FONT_BODY, font_size=14.0, color=C_MUTED,
     )
 
-    add_rect(slide, 0.70, 4.18, 7.60, 0.02, fill_color=C_BORDER_DARK, border_color=None)
+    add_rect(slide, 0.70, 4.10, 1.10, 0.045, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
 
     members = [
         ("Muhammad Umar", "23I-0782", "Search & Knowledge Graph"),
@@ -461,18 +587,34 @@ def build_slide_01_cover(prs: Presentation) -> None:
     ]
     for i, (name, roll, role) in enumerate(members):
         x = 0.70 + i * 2.62
-        add_rect(slide, x, 4.42, 2.46, 1.22, fill_color=C_CHARCOAL, border_color=C_BORDER_DARK, border_pt=0.9, rounded=True, radius=0.08)
-        add_rect(slide, x, 4.42, 2.46, 0.06, fill_color=C_ORANGE, border_color=None)
-        add_textbox(slide, x + 0.14, 4.56, 2.20, 0.34, name, font_name=FONT_HEAD, font_size=10.8, bold=True, color=C_WHITE)
-        add_textbox(slide, x + 0.14, 4.92, 2.20, 0.24, roll, font_name=FONT_MONO, font_size=10.0, bold=True, color=RGBColor(0xFF, 0x9F, 0x5A))
-        add_textbox(slide, x + 0.14, 5.20, 2.20, 0.34, role, font_name=FONT_BODY, font_size=10.0, color=RGBColor(0xCB, 0xD5, 0xE1))
+        add_rect(
+            slide, x, 4.40, 2.46, 1.20,
+            fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.8,
+            rounded=True, radius=CARD_RADIUS, shadow=True,
+        )
+        add_rect(slide, x + 0.14, 4.52, 0.55, 0.045, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, x + 0.14, 4.64, 2.18, 0.30, name, font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_INK)
+        add_textbox(slide, x + 0.14, 4.96, 2.18, 0.22, roll, font_name=FONT_MONO, font_size=10.0, bold=True, color=C_ACCENT)
+        add_textbox(slide, x + 0.14, 5.22, 2.18, 0.28, role, font_name=FONT_BODY, font_size=10.0, color=C_MUTED)
 
-    add_textbox(slide, 0.70, 5.88, 7.80, 0.32, "Supervisor: Syed Muhammad Saad Salman  |  FAST-NUCES Islamabad", font_name=FONT_HEAD, font_size=11.5, bold=True, color=C_WHITE)
-    add_textbox(slide, 0.70, 6.26, 7.80, 0.45, "Live App: https://halite-mu.vercel.app   |   December 2026", font_name=FONT_MONO, font_size=10.0, color=RGBColor(0x94, 0xA3, 0xB8))
+    add_textbox(
+        slide, 0.70, 5.86, 7.70, 0.30,
+        "Supervisor: Syed Muhammad Saad Salman  ·  FAST-NUCES Islamabad",
+        font_name=FONT_HEAD, font_size=12.0, bold=True, color=C_INK,
+    )
+    add_textbox(
+        slide, 0.70, 6.24, 7.70, 0.40,
+        "Live App: https://halite-mu.vercel.app   ·   December 2026",
+        font_name=FONT_MONO, font_size=10.0, color=C_MUTED,
+    )
 
-    add_picture_fit(slide, LOGO_HALITE, 9.72, 0.75, 2.80, 2.40)
-    add_rect(slide, 10.42, 3.45, 1.40, 1.40, fill_color=C_WHITE, border_color=C_ORANGE, border_pt=1.5, rounded=True, radius=0.14)
-    add_picture_fit(slide, LOGO_FAST, 10.50, 3.53, 1.24, 1.24)
+    add_picture_fit(slide, LOGO_HALITE, 9.70, 0.70, 2.70, 2.30)
+    add_rect(
+        slide, 10.35, 3.30, 1.50, 1.50,
+        fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=1.0,
+        rounded=True, radius=SOFT_RADIUS, shadow=True,
+    )
+    add_picture_fit(slide, LOGO_FAST, 10.45, 3.40, 1.30, 1.30)
 
     hero_stats = [
         ("8 / 9 Modules Live", "89% proposal scope delivered"),
@@ -480,11 +622,15 @@ def build_slide_01_cover(prs: Presentation) -> None:
         ("1,420+ Automated Tests", "81.4% backend coverage gate"),
     ]
     for idx, (head, desc) in enumerate(hero_stats):
-        y = 5.14 + idx * 0.68
-        add_rect(slide, 9.28, y, 3.68, 0.56, fill_color=C_OBSIDIAN, border_color=C_BORDER_DARK, border_pt=0.8, rounded=True, radius=0.10)
-        add_rect(slide, 9.28, y + 0.08, 0.06, 0.40, fill_color=C_ORANGE, border_color=None)
-        add_textbox(slide, 9.46, y + 0.05, 3.38, 0.25, head, font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_WHITE)
-        add_textbox(slide, 9.46, y + 0.29, 3.38, 0.22, desc, font_name=FONT_BODY, font_size=9.2, color=RGBColor(0x94, 0xA3, 0xB8))
+        y = 5.10 + idx * 0.68
+        add_rect(
+            slide, 9.20, y, 3.80, 0.56,
+            fill_color=C_BG, border_color=C_BORDER_SOFT, border_pt=0.75,
+            rounded=True, radius=SOFT_RADIUS,
+        )
+        add_rect(slide, 9.34, y + 0.12, 0.055, 0.32, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, 9.52, y + 0.05, 3.35, 0.24, head, font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_INK)
+        add_textbox(slide, 9.52, y + 0.29, 3.35, 0.22, desc, font_name=FONT_BODY, font_size=9.2, color=C_MUTED)
 
     set_notes(
         slide,
@@ -505,11 +651,14 @@ def build_slide_02_poster(prs: Presentation) -> None:
         "1. Project Poster  |  CLO6: Poster (10% Marks)",
         "Halite Project Poster — Problem & 3-Part Solution",
         "One-page summary of the aviation problem, Knowledge Graph solution, and verified impact",
-        "Speaker: Usman (0:35)",
     )
 
-    add_rect(slide, 0.45, 1.22, 4.10, 5.68, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.1, rounded=True, radius=0.03)
-    add_picture_fit(slide, FIG_POSTER, 0.52, 1.28, 3.96, 5.56)
+    add_rect(
+        slide, 0.45, 1.26, 4.10, 5.60,
+        fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85,
+        rounded=False, shadow=True,
+    )
+    add_picture_fit(slide, FIG_POSTER, 0.55, 1.36, 3.90, 5.40)
 
     cards = [
         (
@@ -519,7 +668,7 @@ def build_slide_02_poster(prs: Presentation) -> None:
                 ("Outdated wrong fixes:", "Corrected reports stay active — future mechanics repeat mistakes."),
                 ("Generic AI guesses:", "Standard chatbots don't know fleet history and invent report IDs."),
             ],
-            C_ORANGE,
+            C_ACCENT,
             1.78,
         ),
         (
@@ -543,7 +692,7 @@ def build_slide_02_poster(prs: Presentation) -> None:
         ),
     ]
 
-    y = 1.22
+    y = 1.26
     for title, items, accent, h in cards:
         add_accent_card(slide, 4.82, y, 8.06, h, title, items, accent=accent, title_size=13.0, body_size=11.5, space_after=6.0)
         y += h + 0.16
@@ -568,7 +717,6 @@ def build_slide_03_feedback(prs: Presentation) -> None:
         "2. Mid Evaluation Feedback & Actions  |  CLO6: Mid/Proposal Actions Addressed (10% Marks)",
         "Verbal Mid-I Feedback → Verified Final Fixes",
         "Six verbal improvement points from Mid-I directly resolved and proven in our live Final build",
-        "Speaker: Usman (0:45)",
     )
 
     headers = ["#", "Verbal Mid-I Feedback", "Action Taken in Final", "Owner", "Verified Result"]
@@ -582,15 +730,14 @@ def build_slide_03_feedback(prs: Presentation) -> None:
     ]
     col_widths = [0.52, 3.45, 3.70, 1.18, 3.58]
 
-    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.24), Inches(sum(col_widths)), Inches(4.88)).table
+    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.28), Inches(sum(col_widths)), Inches(4.80)).table
     style_table(tbl, headers, rows, col_widths, header_font_size=10.2, body_font_size=9.8, status_col=4, bold_cols=(0, 3))
 
-    add_rect(slide, 0.45, 6.28, 12.43, 0.62, fill_color=C_GREEN_BG, border_color=C_GREEN, border_pt=1.0, rounded=True, radius=0.06)
-    add_pill(slide, 0.62, 6.42, 2.05, 0.34, "ALL 6 AREAS CLOSED", C_GREEN, C_WHITE, font_size=9.2)
-    add_textbox(
-        slide, 2.82, 6.35, 9.90, 0.48,
+    add_callout_bar(
+        slide, 0.45, 6.28, 12.43, 0.62,
+        "ALL 6 AREAS CLOSED",
         "Proposal approved (24.83/30). Every verbal Mid-I action above is backed by automated tests, 2025 benchmarks, and live deployment.",
-        font_name=FONT_BODY, font_size=10.8, bold=True, color=C_OBSIDIAN, valign=MSO_ANCHOR.MIDDLE,
+        accent=C_GREEN, soft=C_GREEN_BG,
     )
 
     set_notes(
@@ -614,52 +761,57 @@ def build_slide_04_iteration_plan(prs: Presentation) -> None:
         "3. Iteration Plan & Scope  |  CLO4: Implementation Progress vs Scope (25% Marks)",
         "Four-Iteration Roadmap & Vertical Ownership",
         "8 of 9 proposal modules delivered live (89%) — well ahead of the 60% FYP-1 milestone",
-        "Speaker: Shahmeer (0:40)",
     )
 
     stages = [
         ("Proposal", "Sep 2026", "• Approved 24.83 / 30\n• 9-module blueprint", C_MUTED, C_WHITE, "DONE"),
         ("Iter 1 (Mid-I)", "Oct 2026", "• Live Neo4j + React\n• First working stack", C_NAVY, C_WHITE, "DONE"),
-        ("Iter 2 (Final)", "Dec 2026", "• 8/9 modules live\n• 2025 benches + Gemini", C_ORANGE, C_ORANGE_SOFT, "CURRENT"),
-        ("Iter 3–4 (FYP-2)", "Spring 2027", "• M07 Academy\n• Causal links (>70% Top-5)", C_SLATE, C_WHITE, "NEXT"),
+        ("Iter 2 (Final)", "Dec 2026", "• 8/9 modules live\n• 2025 benches + Gemini", C_ACCENT, C_ACCENT_SOFT, "CURRENT"),
+        ("Iter 3–4 (FYP-2)", "Spring 2027", "• M07 Academy\n• Causal links (>70% Top-5)", C_BODY, C_WHITE, "NEXT"),
     ]
     for idx, (st, dt, desc, accent, bg, badge) in enumerate(stages):
         x = 0.45 + idx * 3.16
         w = 2.94
-        add_rect(slide, x, 1.24, w, 1.84, fill_color=bg, border_color=accent, border_pt=1.8 if idx == 2 else 0.9, rounded=True, radius=0.06)
-        add_rect(slide, x, 1.24, w, 0.08, fill_color=accent, border_color=None)
-        add_textbox(slide, x + 0.14, 1.38, 1.75, 0.30, st, font_name=FONT_HEAD, font_size=12.0, bold=True, color=C_OBSIDIAN)
-        p_bg = C_ORANGE if idx == 2 else (C_GREEN if badge == "DONE" else C_BORDER)
-        p_fg = C_WHITE if idx <= 2 else C_SLATE
-        add_pill(slide, x + 1.94, 1.39, 0.86, 0.26, badge, p_bg, p_fg, font_size=8.2)
-        add_textbox(slide, x + 0.14, 1.72, w - 0.28, 0.24, dt, font_name=FONT_MONO, font_size=9.5, bold=True, color=accent)
-        add_textbox(slide, x + 0.14, 2.02, w - 0.28, 0.96, desc, font_name=FONT_BODY, font_size=11.0, color=C_SLATE, line_spacing=1.28)
+        add_rect(
+            slide, x, 1.28, w, 1.80,
+            fill_color=bg, border_color=accent, border_pt=1.6 if idx == 2 else 0.85,
+            rounded=True, radius=CARD_RADIUS, shadow=True,
+        )
+        add_rect(slide, x + 0.14, 1.40, 0.55, 0.045, fill_color=accent, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, x + 0.14, 1.52, 1.70, 0.28, st, font_name=FONT_HEAD, font_size=12.0, bold=True, color=C_INK)
+        p_bg = C_ACCENT if idx == 2 else (C_GREEN if badge == "DONE" else C_BORDER)
+        p_fg = C_WHITE if idx <= 2 else C_BODY
+        add_pill(slide, x + 1.92, 1.50, 0.88, 0.26, badge, p_bg, p_fg, font_size=8.2)
+        add_textbox(slide, x + 0.14, 1.88, w - 0.28, 0.22, dt, font_name=FONT_MONO, font_size=9.5, bold=True, color=accent)
+        add_textbox(slide, x + 0.14, 2.16, w - 0.28, 0.80, desc, font_name=FONT_BODY, font_size=11.0, color=C_BODY, line_spacing=1.28)
         if idx < 3:
-            add_arrow_badge(slide, x + w + 0.03, 2.02, 0.16, 0.24, "right", C_ORANGE)
+            add_arrow_badge(slide, x + w + 0.03, 2.00, 0.16, 0.24, "right", C_ACCENT)
 
-    # Bold visual scope bar
-    add_rect(slide, 0.45, 3.28, 12.43, 0.96, fill_color=C_WHITE, border_color=C_BORDER, border_pt=0.9, rounded=True, radius=0.06)
-    add_rect(slide, 0.45, 3.28, 0.08, 0.96, fill_color=C_GREEN, border_color=None)
-    add_pill(slide, 0.68, 3.55, 2.15, 0.40, "8 / 9 MODULES (89%)", C_GREEN, C_WHITE, font_size=10.5)
+    add_rect(
+        slide, 0.45, 3.28, 12.43, 0.92,
+        fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.75,
+        rounded=True, radius=CARD_RADIUS, shadow=True,
+    )
+    add_rect(slide, 0.57, 3.42, 0.06, 0.64, fill_color=C_GREEN, border_color=None, rounded=True, radius=0.5)
+    add_pill(slide, 0.78, 3.52, 2.20, 0.40, "8 / 9 MODULES (89%)", C_GREEN, C_WHITE, font_size=10.5)
     add_textbox(
-        slide, 3.02, 3.38, 9.65, 0.76,
-        "Full (5):  Asset Graph  •  Smart Search  •  AI Investigations  •  Conflict Guard  •  Eval Lab\nLive Slices (3):  Document Intake  •  Fleet Insights  •  Role Admin    |    FYP-2 (1):  M07 Academy",
-        font_name=FONT_BODY, font_size=11.2, bold=False, color=C_OBSIDIAN, line_spacing=1.32, valign=MSO_ANCHOR.MIDDLE,
+        slide, 3.18, 3.40, 9.50, 0.70,
+        "Full (5):  Asset Graph  ·  Smart Search  ·  AI Investigations  ·  Conflict Guard  ·  Eval Lab\nLive Slices (3):  Document Intake  ·  Fleet Insights  ·  Role Admin    |    FYP-2 (1):  M07 Academy",
+        font_name=FONT_BODY, font_size=11.2, color=C_INK, line_spacing=1.32, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # 3 Clean Vertical Ownership Cards
     verticals = [
-        ("V1: Search & Graph", "Muhammad Umar", C_NAVY, [
+        ("V1: Search & Graph", "Muhammad Umar", ROLE_V1, [
             ("Owns:", "Search engine, Graph Explorer & Eval Lab."),
             ("Delivered:", "33% Top-1 / 52% Top-5 (<300 ms)."),
             ("FYP-2:", "Symptom-to-part graph links."),
         ]),
-        ("V2: Integrity & UI", "Shahmeer Atif", C_ORANGE, [
+        ("V2: Integrity & UI", "Shahmeer Atif", ROLE_V2, [
             ("Owns:", "Conflict guard, Review Queue & App UI."),
             ("Delivered:", "85% auto (<1% err) & Light Mode."),
             ("FYP-2:", "Push review load below 10%."),
         ]),
-        ("V3: AI Copilot & CI/CD", "Muhammad Usman", C_GREEN, [
+        ("V3: AI Copilot & CI/CD", "Muhammad Usman", ROLE_V3, [
             ("Owns:", "Live Copilot, safety gate & CI/CD."),
             ("Delivered:", "Live Gemini 3.5 + 58× safer gate."),
             ("FYP-2:", "Raise safe answer rate to 35–50%."),
@@ -668,11 +820,15 @@ def build_slide_04_iteration_plan(prs: Presentation) -> None:
     for idx, (vt, owner, accent, items) in enumerate(verticals):
         x = 0.45 + idx * 4.21
         w = 4.01
-        add_rect(slide, x, 4.46, w, 2.44, fill_color=C_WHITE, border_color=C_BORDER, border_pt=0.9, rounded=True, radius=0.06)
-        add_rect(slide, x, 4.46, w, 0.44, fill_color=accent, border_color=None)
-        add_textbox(slide, x + 0.16, 4.53, w - 0.32, 0.30, vt, font_name=FONT_HEAD, font_size=12.0, bold=True, color=C_WHITE)
-        add_textbox(slide, x + 0.16, 4.98, w - 0.32, 0.26, owner, font_name=FONT_MONO, font_size=10.0, bold=True, color=accent)
-        add_bullets(slide, x + 0.16, 5.30, w - 0.32, 1.50, items, font_size=11.0, space_after=6.5, bullet_color=accent)
+        add_rect(
+            slide, x, 4.42, w, 2.48,
+            fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.75,
+            rounded=True, radius=CARD_RADIUS, shadow=True,
+        )
+        add_rect(slide, x + 0.16, 4.56, 0.55, 0.05, fill_color=accent, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, x + 0.16, 4.68, w - 0.32, 0.28, vt, font_name=FONT_HEAD, font_size=12.5, bold=True, color=C_INK)
+        add_textbox(slide, x + 0.16, 4.98, w - 0.32, 0.24, owner, font_name=FONT_MONO, font_size=10.0, bold=True, color=accent)
+        add_bullets(slide, x + 0.16, 5.30, w - 0.32, 1.48, items, font_size=11.0, space_after=6.5, bullet_color=accent)
 
     set_notes(
         slide,
@@ -683,7 +839,7 @@ Every member owns one full vertical end-to-end — database, backend, UI, tests,
 
 
 # ---------------------------------------------------------------------------
-# Slide 5: SURPRISE! Custom Vector Architecture Diagram (CLO3: 10%)
+# Slide 5: Architecture (CLO3: 10%)
 # ---------------------------------------------------------------------------
 def build_slide_05_architecture(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -692,73 +848,66 @@ def build_slide_05_architecture(prs: Presentation) -> None:
         "4. Design Evolution & Architecture  |  CLO3: Design Evolution & Artefacts (10% Marks)",
         "Clean Four-Layer Architecture — Built for Speed & Safety",
         "Visual blueprint showing how Halite separates deterministic rules, dual AI models, and dual databases",
-        "Speaker: Shahmeer (0:40)",
     )
 
-    # --- TIER 1: USER INTERFACE (Left-to-Right Flow, 4 crisp vertical columns!) ---
-    # Column 1: Frontend (React on Vercel)
     c1_x, c1_w = 0.45, 2.55
-    add_rect(slide, c1_x, 1.24, c1_w, 4.35, fill_color=C_WHITE, border_color=C_BLUE, border_pt=1.4, rounded=True, radius=0.05)
-    add_rect(slide, c1_x, 1.24, c1_w, 0.46, fill_color=C_BLUE, border_color=None)
-    add_textbox(slide, c1_x + 0.10, 1.32, c1_w - 0.20, 0.30, "1. WEB APP (VERCEL)", font_name=FONT_HEAD, font_size=10.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c1_x, 1.24, c1_w, 4.30, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, c1_x + 0.16, 1.38, 0.55, 0.05, fill_color=C_NAVY, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, c1_x + 0.16, 1.50, c1_w - 0.32, 0.28, "1. WEB APP (VERCEL)", font_name=FONT_HEAD, font_size=10.5, bold=True, color=C_NAVY, align=PP_ALIGN.LEFT)
 
     ui_boxes = [
-        ("AI Investigation Studio", "Multi-turn chat + citations", C_NAVY_SOFT, C_BLUE),
-        ("Review Queue & Intake", "Supervisor conflict checks", C_ORANGE_SOFT, C_ORANGE),
+        ("AI Investigation Studio", "Multi-turn chat + citations", C_SKY, C_NAVY),
+        ("Review Queue & Intake", "Supervisor conflict checks", C_ACCENT_SOFT, C_ACCENT),
         ("Graph & Eval Lab", "Interactive 3D fleet map", C_GREEN_BG, C_GREEN),
-        ("Role-Based Access", "Tech / Supervisor / Admin", C_BG_LIGHT, C_SLATE),
+        ("Role-Based Access", "Tech / Supervisor / Admin", C_BG, C_BODY),
     ]
     for i, (t, s, bg, col) in enumerate(ui_boxes):
-        by = 1.84 + i * 0.89
-        add_rect(slide, c1_x + 0.14, by, c1_w - 0.28, 0.76, fill_color=bg, border_color=col, border_pt=0.9, rounded=True, radius=0.08)
-        add_textbox(slide, c1_x + 0.22, by + 0.09, c1_w - 0.44, 0.28, t, font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_OBSIDIAN, align=PP_ALIGN.CENTER)
-        add_textbox(slide, c1_x + 0.22, by + 0.39, c1_w - 0.44, 0.26, s, font_name=FONT_BODY, font_size=9.0, color=C_SLATE, align=PP_ALIGN.CENTER)
+        by = 1.90 + i * 0.86
+        add_rect(slide, c1_x + 0.14, by, c1_w - 0.28, 0.72, fill_color=bg, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+        add_rect(slide, c1_x + 0.22, by + 0.14, 0.045, 0.44, fill_color=col, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, c1_x + 0.34, by + 0.08, c1_w - 0.56, 0.26, t, font_name=FONT_HEAD, font_size=9.8, bold=True, color=C_INK, align=PP_ALIGN.LEFT)
+        add_textbox(slide, c1_x + 0.34, by + 0.36, c1_w - 0.56, 0.26, s, font_name=FONT_BODY, font_size=8.8, color=C_BODY, align=PP_ALIGN.LEFT)
 
-    # Arrow 1 -> 2
-    add_arrow_badge(slide, 3.08, 3.24, 0.30, 0.34, "right", C_ORANGE)
+    add_arrow_badge(slide, 3.08, 3.20, 0.30, 0.32, "right", C_ACCENT)
 
-    # Column 2: Deterministic Core Engine (FastAPI on Docker VM)
     c2_x, c2_w = 3.46, 3.35
-    add_rect(slide, c2_x, 1.24, c2_w, 4.35, fill_color=C_WHITE, border_color=C_NAVY, border_pt=1.5, rounded=True, radius=0.05)
-    add_rect(slide, c2_x, 1.24, c2_w, 0.46, fill_color=C_NAVY, border_color=None)
-    add_textbox(slide, c2_x + 0.10, 1.32, c2_w - 0.20, 0.30, "2. DETERMINISTIC CORE (FASTAPI)", font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c2_x, 1.24, c2_w, 4.30, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, c2_x + 0.16, 1.38, 0.55, 0.05, fill_color=C_NAVY_DEEP, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, c2_x + 0.16, 1.50, c2_w - 0.32, 0.28, "2. DETERMINISTIC CORE (FASTAPI)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY_DEEP, align=PP_ALIGN.LEFT)
 
     core_boxes = [
-        ("V1  Smart Search (hybrid_v2)", "Shorthand expansion + Top-50 reranker\nNever delegates ranking to an LLM", C_NAVY),
-        ("V2  Record Integrity Guard", "Supersede rules + calibrated risk gate\nPartial / contradicts → human review", C_ORANGE),
-        ("V3  Copilot Safety Engine", "Answer / Ask / Abstain + ID verifier\nFlags mistyped citations [UNVERIFIED]", C_GREEN),
+        ("V1  Smart Search (hybrid_v2)", "Shorthand expansion + Top-50 reranker\nNever delegates ranking to an LLM", ROLE_V1),
+        ("V2  Record Integrity Guard", "Supersede rules + calibrated risk gate\nPartial / contradicts → human review", ROLE_V2),
+        ("V3  Copilot Safety Engine", "Answer / Ask / Abstain + ID verifier\nFlags mistyped citations [UNVERIFIED]", ROLE_V3),
     ]
     for i, (t, s, col) in enumerate(core_boxes):
-        by = 1.86 + i * 1.19
-        add_rect(slide, c2_x + 0.16, by, c2_w - 0.32, 1.04, fill_color=C_BG_LIGHT, border_color=C_BORDER, border_pt=0.9, rounded=True, radius=0.07)
-        add_rect(slide, c2_x + 0.16, by + 0.08, 0.08, 0.88, fill_color=col, border_color=None)
-        add_textbox(slide, c2_x + 0.32, by + 0.08, c2_w - 0.54, 0.28, t, font_name=FONT_HEAD, font_size=10.2, bold=True, color=col)
-        add_textbox(slide, c2_x + 0.32, by + 0.38, c2_w - 0.54, 0.60, s, font_name=FONT_BODY, font_size=9.2, color=C_SLATE, line_spacing=1.2)
+        by = 1.90 + i * 1.16
+        add_rect(slide, c2_x + 0.16, by, c2_w - 0.32, 1.00, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+        add_rect(slide, c2_x + 0.26, by + 0.14, 0.055, 0.72, fill_color=col, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, c2_x + 0.40, by + 0.10, c2_w - 0.60, 0.26, t, font_name=FONT_HEAD, font_size=10.2, bold=True, color=col)
+        add_textbox(slide, c2_x + 0.40, by + 0.40, c2_w - 0.60, 0.56, s, font_name=FONT_BODY, font_size=9.2, color=C_BODY, line_spacing=1.2)
 
-    # Arrows 2 -> 3
-    add_arrow_badge(slide, 6.89, 2.35, 0.30, 0.30, "right", C_PURPLE)
-    add_arrow_badge(slide, 6.89, 4.18, 0.30, 0.30, "right", C_NAVY)
+    add_arrow_badge(slide, 6.89, 2.30, 0.30, 0.28, "right", C_TEAL)
+    add_arrow_badge(slide, 6.89, 4.10, 0.30, 0.28, "right", C_NAVY)
 
-    # Column 3 (Top): Dual AI Runtime
     c3_x, c3_w = 7.28, 2.65
-    add_rect(slide, c3_x, 1.24, c3_w, 2.15, fill_color=C_WHITE, border_color=C_PURPLE, border_pt=1.4, rounded=True, radius=0.05)
-    add_rect(slide, c3_x, 1.24, c3_w, 0.44, fill_color=C_PURPLE, border_color=None)
-    add_textbox(slide, c3_x + 0.08, 1.31, c3_w - 0.16, 0.28, "3A. DUAL AI RUNTIME", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c3_x, 1.24, c3_w, 2.10, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, c3_x + 0.16, 1.38, 0.55, 0.05, fill_color=C_TEAL, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, c3_x + 0.16, 1.50, c3_w - 0.32, 0.26, "3A. DUAL AI RUNTIME", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_TEAL, align=PP_ALIGN.LEFT)
 
-    add_rect(slide, c3_x + 0.14, 1.80, c3_w - 0.28, 0.68, fill_color=C_PURPLE_BG, border_color=C_PURPLE, border_pt=0.8, rounded=True, radius=0.08)
-    add_textbox(slide, c3_x + 0.22, 1.86, c3_w - 0.44, 0.26, "Gemini 3.5 Flash-Lite", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_PURPLE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, c3_x + 0.22, 2.13, c3_w - 0.44, 0.28, "Fast live chat + auto-failover", font_name=FONT_BODY, font_size=8.8, color=C_SLATE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c3_x + 0.14, 1.84, c3_w - 0.28, 0.62, fill_color=C_TEAL_SOFT, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+    add_textbox(slide, c3_x + 0.22, 1.90, c3_w - 0.44, 0.24, "Gemini 3.5 Flash-Lite", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_TEAL, align=PP_ALIGN.CENTER)
+    add_textbox(slide, c3_x + 0.22, 2.14, c3_w - 0.44, 0.24, "Fast live chat + auto-failover", font_name=FONT_BODY, font_size=8.8, color=C_BODY, align=PP_ALIGN.CENTER)
 
-    add_rect(slide, c3_x + 0.14, 2.58, c3_w - 0.28, 0.68, fill_color=C_BG_LIGHT, border_color=C_MUTED, border_pt=0.8, rounded=True, radius=0.08)
-    add_textbox(slide, c3_x + 0.22, 2.64, c3_w - 0.44, 0.26, "Local Ollama (phi4-mini)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_OBSIDIAN, align=PP_ALIGN.CENTER)
-    add_textbox(slide, c3_x + 0.22, 2.91, c3_w - 0.44, 0.28, "Background conflict scans", font_name=FONT_BODY, font_size=8.8, color=C_SLATE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c3_x + 0.14, 2.54, c3_w - 0.28, 0.62, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+    add_textbox(slide, c3_x + 0.22, 2.60, c3_w - 0.44, 0.24, "Local Ollama (phi4-mini)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_INK, align=PP_ALIGN.CENTER)
+    add_textbox(slide, c3_x + 0.22, 2.84, c3_w - 0.44, 0.24, "Background conflict scans", font_name=FONT_BODY, font_size=8.8, color=C_BODY, align=PP_ALIGN.CENTER)
 
-    # Column 3 (Bottom): Resilience / Backup Layer
-    add_rect(slide, c3_x, 3.54, c3_w, 2.05, fill_color=C_WHITE, border_color=C_GREEN, border_pt=1.4, rounded=True, radius=0.05)
-    add_rect(slide, c3_x, 3.54, c3_w, 0.44, fill_color=C_GREEN, border_color=None)
-    add_textbox(slide, c3_x + 0.08, 3.61, c3_w - 0.16, 0.28, "3B. SAFETY & BACKUP", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c3_x, 3.50, c3_w, 2.04, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, c3_x + 0.16, 3.64, 0.55, 0.05, fill_color=C_GREEN, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, c3_x + 0.16, 3.76, c3_w - 0.32, 0.26, "3B. SAFETY & BACKUP", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_GREEN, align=PP_ALIGN.LEFT)
     add_bullets(
-        slide, c3_x + 0.14, 4.08, c3_w - 0.28, 1.40,
+        slide, c3_x + 0.14, 4.10, c3_w - 0.28, 1.30,
         [
             ("Instant Graph Mode:", "<0.5s backup if AI offline."),
             ("Zero Leakage:", "Strict 2023/24/25 cutoff."),
@@ -767,29 +916,24 @@ def build_slide_05_architecture(prs: Presentation) -> None:
         font_size=9.5, space_after=5.0, bullet_color=C_GREEN,
     )
 
-    # Arrow 3 -> 4 (and 2 -> 4 visual tie)
-    add_arrow_badge(slide, 10.01, 3.24, 0.28, 0.34, "right", C_ORANGE)
+    add_arrow_badge(slide, 10.01, 3.20, 0.28, 0.32, "right", C_ACCENT)
 
-    # Column 4: Dual Data Stores
     c4_x, c4_w = 10.37, 2.51
-    add_rect(slide, c4_x, 1.24, c4_w, 4.35, fill_color=C_OBSIDIAN, border_color=C_ORANGE, border_pt=1.5, rounded=True, radius=0.05)
-    add_rect(slide, c4_x, 1.24, c4_w, 0.46, fill_color=C_ORANGE, border_color=None)
-    add_textbox(slide, c4_x + 0.08, 1.32, c4_w - 0.16, 0.30, "4. DUAL DATA STORES", font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
+    add_rect(slide, c4_x, 1.24, c4_w, 4.30, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, c4_x + 0.16, 1.38, 0.55, 0.05, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, c4_x + 0.16, 1.50, c4_w - 0.32, 0.28, "4. DUAL DATA STORES", font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_ACCENT, align=PP_ALIGN.LEFT)
 
-    # Neo4j card
-    add_rect(slide, c4_x + 0.14, 1.88, c4_w - 0.28, 1.66, fill_color=C_CHARCOAL, border_color=C_ORANGE, border_pt=1.0, rounded=True, radius=0.08)
-    add_textbox(slide, c4_x + 0.20, 1.98, c4_w - 0.40, 0.30, "Neo4j Aura Graph", font_name=FONT_HEAD, font_size=11.0, bold=True, color=RGBColor(0xFF, 0xB3, 0x80), align=PP_ALIGN.CENTER)
-    add_textbox(slide, c4_x + 0.20, 2.32, c4_w - 0.40, 1.12, "• 2,079 FAA Reports\n• 300 Parts & 159 Systems\n• SUPERSEDES chains\n• 8,316 coded FAA fields", font_name=FONT_BODY, font_size=9.5, color=C_WHITE, line_spacing=1.22)
+    add_rect(slide, c4_x + 0.14, 1.84, c4_w - 0.28, 1.62, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+    add_textbox(slide, c4_x + 0.20, 1.94, c4_w - 0.40, 0.28, "Neo4j Aura Graph", font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_ACCENT, align=PP_ALIGN.CENTER)
+    add_textbox(slide, c4_x + 0.20, 2.28, c4_w - 0.40, 1.08, "• 2,079 FAA Reports\n• 300 Parts & 159 Systems\n• SUPERSEDES chains\n• 8,316 coded FAA fields", font_name=FONT_BODY, font_size=9.5, color=C_BODY, line_spacing=1.22)
 
-    # Postgres card
-    add_rect(slide, c4_x + 0.14, 3.74, c4_w - 0.28, 1.66, fill_color=C_CHARCOAL, border_color=C_BLUE, border_pt=1.0, rounded=True, radius=0.08)
-    add_textbox(slide, c4_x + 0.20, 3.84, c4_w - 0.40, 0.30, "PostgreSQL DB", font_name=FONT_HEAD, font_size=11.0, bold=True, color=RGBColor(0x93, 0xC5, 0xFD), align=PP_ALIGN.CENTER)
-    add_textbox(slide, c4_x + 0.20, 4.18, c4_w - 0.40, 1.12, "• Users & RBAC Roles\n• Saved Investigations\n• Review Queue Audit\n• Turn Snapshots", font_name=FONT_BODY, font_size=9.5, color=C_WHITE, line_spacing=1.22)
+    add_rect(slide, c4_x + 0.14, 3.66, c4_w - 0.28, 1.66, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+    add_textbox(slide, c4_x + 0.20, 3.76, c4_w - 0.40, 0.28, "PostgreSQL DB", font_name=FONT_HEAD, font_size=11.0, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER)
+    add_textbox(slide, c4_x + 0.20, 4.10, c4_w - 0.40, 1.12, "• Users & RBAC Roles\n• Saved Investigations\n• Review Queue Audit\n• Turn Snapshots", font_name=FONT_BODY, font_size=9.5, color=C_BODY, line_spacing=1.22)
 
-    # Bottom Evolution Strip (explicitly hits CLO3: Design Evolution!)
-    add_rect(slide, 0.45, 5.78, 12.43, 1.14, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.06)
-    add_rect(slide, 0.45, 5.78, 0.08, 1.14, fill_color=C_ORANGE, border_color=None)
-    add_textbox(slide, 0.68, 5.86, 3.20, 0.26, "KEY DESIGN EVOLUTION (MID-I → FINAL)", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_ORANGE)
+    add_rect(slide, 0.45, 5.72, 12.43, 1.18, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, 0.57, 5.86, 0.06, 0.90, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
+    add_textbox(slide, 0.78, 5.82, 5.0, 0.24, "KEY DESIGN EVOLUTION (MID-I → FINAL)", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_ACCENT)
 
     evolutions = [
         ("1. Single LLM → Dual AI Split", "Fast Gemini for chat; local Ollama for background scans"),
@@ -797,9 +941,9 @@ def build_slide_05_architecture(prs: Presentation) -> None:
         ("3. Flat Logs → Self-Correcting Graph", "SUPERSEDES links hide outdated wrong diagnoses"),
     ]
     for idx, (eh, eb) in enumerate(evolutions):
-        ex = 0.68 + idx * 4.08
-        add_textbox(slide, ex, 6.16, 3.92, 0.26, eh, font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_OBSIDIAN)
-        add_textbox(slide, ex, 6.44, 3.92, 0.36, eb, font_name=FONT_BODY, font_size=9.5, color=C_SLATE)
+        ex = 0.78 + idx * 4.00
+        add_textbox(slide, ex, 6.12, 3.85, 0.24, eh, font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_INK)
+        add_textbox(slide, ex, 6.40, 3.85, 0.36, eb, font_name=FONT_BODY, font_size=9.5, color=C_BODY)
 
     set_notes(
         slide,
@@ -823,41 +967,38 @@ def build_slide_06_v1_retrieval(prs: Presentation) -> None:
         "4. Current Iteration: Vertical 1 (Umar)  |  CLO4: Scope & Search (25% Marks)",
         "V1: Upgraded Search — Finding the Right Part Faster",
         "Tested once on unseen 2025 FAA reports (n = 141) — zero training leakage",
-        "Speaker: Umar (0:50)",
     )
 
     kpis = [
-        ("33.3%", "Upgraded Top-1 (2025)", "Up from 20.6% (+12.8 pp jump)", C_ORANGE),
-        ("51.8%", "Upgraded Top-5 (2025)", "53.2% when grouping synonyms", C_NAVY),
+        ("33.3%", "Upgraded Top-1 (2025)", "Up from 20.6% (+12.8 pp jump)", ROLE_V1),
+        ("51.8%", "Upgraded Top-5 (2025)", "53.2% when grouping synonyms", C_ACCENT),
         ("< 300 ms", "Live Search Speed", "276 ms p95 (500 ms target)", C_GREEN),
     ]
     for i, (val, lbl, sub, col) in enumerate(kpis):
-        add_kpi_card(slide, 0.45 + i * 4.21, 1.20, 4.01, 1.12, val, lbl, sub, accent=col, value_size=26.0)
+        add_kpi_card(slide, 0.45 + i * 4.21, 1.24, 4.01, 1.12, val, lbl, sub, accent=col, value_size=26.0)
 
-    # Left: Real 2025 Chart
-    add_rect(slide, 0.45, 2.48, 8.05, 4.44, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 0.62, 2.56, 7.70, 0.26, "Baseline Progression on Unseen 2025 Data (Before Our B7 Upgrade to 33.3% / 51.8%)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V1, 0.55, 2.86, 7.85, 3.96)
+    add_rect(slide, 0.45, 2.52, 8.05, 4.38, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 0.62, 2.60, 7.70, 0.26, "Baseline Progression on Unseen 2025 Data (Before Our B7 Upgrade to 33.3% / 51.8%)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
+    add_picture_fit(slide, FIG_V1, 0.55, 2.90, 7.85, 3.90)
 
-    # Right: Ultra-clean, pitchable bullets
     add_accent_card(
-        slide, 8.70, 2.48, 4.18, 2.28,
+        slide, 8.70, 2.52, 4.18, 2.24,
         "What Drove the +12.8 pp Jump",
         [
             ("Shorthand Dictionary:", "Expands HYD, INOP, XMTR, APU before search."),
             ("Wider Net + Reranker:", "Grabs Top-50 matches and scores them side-by-side."),
             ("Active First:", "Demotes superseded false leads automatically."),
         ],
-        accent=C_NAVY, title_size=12.0, body_size=11.0, space_after=6.0,
+        accent=ROLE_V1, title_size=12.0, body_size=11.0, space_after=6.0,
     )
     add_accent_card(
-        slide, 8.70, 4.90, 4.18, 2.02,
+        slide, 8.70, 4.90, 4.18, 2.00,
         "Honest Gap & FYP-2 Goal (>70% Top-5)",
         [
             ("Why not 80% yet?", "57% of misses are symptom vs. root-cause wording."),
             ("FYP-2 Upgrade:", "Merge part synonyms + add symptom→part graph links."),
         ],
-        accent=C_ORANGE, title_size=12.0, body_size=11.0, space_after=6.5,
+        accent=C_ACCENT, title_size=12.0, body_size=11.0, space_after=6.5,
     )
 
     set_notes(
@@ -880,29 +1021,26 @@ def build_slide_07_v2_integrity(prs: Presentation) -> None:
         "4. Current Iteration: Vertical 2 (Shahmeer)  |  CLO4: Scope & Record Integrity",
         "V2: Keeping Aircraft History Honest Automatically",
         "Calibrated conflict guard automates 85% of reports safely and protects human oversight",
-        "Speaker: Shahmeer (0:50)",
     )
 
     kpis = [
-        ("85.2%", "Auto-Handled Safely", "Only 14.8% need human review", C_ORANGE),
+        ("85.2%", "Auto-Handled Safely", "Only 14.8% need human review", ROLE_V2),
         ("0.8%", "False-Link Error Rate", "Under 1% on unseen 2025 data", C_GREEN),
-        ("-81.2%", "Live Queue Workload Cut", "446 → 84 items on staging", C_NAVY),
+        ("-81.2%", "Live Queue Workload Cut", "446 → 84 items on staging", ROLE_V1),
     ]
     for i, (val, lbl, sub, col) in enumerate(kpis):
-        add_kpi_card(slide, 0.45 + i * 4.21, 1.20, 4.01, 1.12, val, lbl, sub, accent=col, value_size=26.0)
+        add_kpi_card(slide, 0.45 + i * 4.21, 1.24, 4.01, 1.12, val, lbl, sub, accent=col, value_size=26.0)
 
-    # Charts preserved clearly
-    add_rect(slide, 0.45, 2.48, 4.95, 3.40, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 0.60, 2.55, 4.65, 0.24, "2025 Test (n=520): Rules Beat Local LLM", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V2_SYS, 0.55, 2.82, 4.75, 2.98)
+    add_rect(slide, 0.45, 2.52, 4.95, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 0.60, 2.58, 4.65, 0.24, "2025 Test (n=520): Rules Beat Local LLM", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
+    add_picture_fit(slide, FIG_V2_SYS, 0.55, 2.86, 4.75, 2.92)
 
-    add_rect(slide, 5.56, 2.48, 3.55, 3.40, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 5.70, 2.55, 3.30, 0.24, "Calibrated Confidence (ECE 4.6%)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V2_REL, 5.66, 2.82, 3.35, 2.98)
+    add_rect(slide, 5.56, 2.52, 3.55, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 5.70, 2.58, 3.30, 0.24, "Calibrated Confidence (ECE 4.6%)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
+    add_picture_fit(slide, FIG_V2_REL, 5.66, 2.86, 3.35, 2.92)
 
-    # Right: Crisp, plain-English rules
     add_accent_card(
-        slide, 9.28, 2.48, 3.60, 3.40,
+        slide, 9.28, 2.52, 3.60, 3.36,
         "How Safety Works",
         [
             ("Rules Beat Raw AI:", "96.6% precision vs. 62.9% for local LLM."),
@@ -910,16 +1048,14 @@ def build_slide_07_v2_integrity(prs: Presentation) -> None:
             ("Audit-Proof:", "Reject decisions lock permanently with full audit log."),
             ("FYP-2 Goal:", "Cut review load below 10%."),
         ],
-        accent=C_ORANGE, title_size=12.0, body_size=10.6, space_after=6.5,
+        accent=ROLE_V2, title_size=12.0, body_size=10.6, space_after=6.5,
     )
 
-    # Bottom clean summary bar
-    add_rect(slide, 0.45, 6.02, 12.43, 0.90, fill_color=C_ORANGE_SOFT, border_color=C_ORANGE, border_pt=1.0, rounded=True, radius=0.06)
-    add_pill(slide, 0.64, 6.29, 2.05, 0.36, "LIVE PROOF (2,079)", C_ORANGE, C_WHITE, font_size=9.5)
-    add_textbox(
-        slide, 2.86, 6.10, 9.85, 0.74,
+    add_callout_bar(
+        slide, 0.45, 6.04, 12.43, 0.86,
+        "LIVE PROOF (2,079)",
         "Live Staging Re-Triage:  Manual Review Queue dropped 446 → 84 (-81.2%) while auto-linking 139 verified corrections — zero unsafe auto-links in blinded 2025 audit.",
-        font_name=FONT_BODY, font_size=11.0, bold=True, color=C_OBSIDIAN, valign=MSO_ANCHOR.MIDDLE,
+        accent=C_ACCENT, soft=C_ACCENT_SOFT,
     )
 
     set_notes(
@@ -942,29 +1078,26 @@ def build_slide_08_v3_investigation(prs: Presentation) -> None:
         "4. Current Iteration: Vertical 3 (Usman)  |  CLO4: Scope & AI Copilot",
         "V3: Grounded AI Copilot That Refuses to Guess",
         "Combines strict 2025 safety proof with fast live Gemini 3.5 + Knowledge Graph chat",
-        "Speaker: Usman (0:50)",
     )
 
     kpis = [
-        ("58× Safer", "Wrong Suggestions Cut", "74.5% → 1.3% on unseen 2025", C_ORANGE),
+        ("58× Safer", "Wrong Suggestions Cut", "74.5% → 1.3% on unseen 2025", ROLE_V3),
         ("71.4%", "Accuracy When Answering", "Admits uncertainty when weak", C_GREEN),
-        ("Live Gemini 3.5", "Interactive Graph Chat", "Fast replies + 503 auto-failover", C_PURPLE),
+        ("Live Gemini 3.5", "Interactive Graph Chat", "Fast replies + 503 auto-failover", C_ACCENT),
     ]
     for i, (val, lbl, sub, col) in enumerate(kpis):
-        add_kpi_card(slide, 0.45 + i * 4.21, 1.20, 4.01, 1.12, val, lbl, sub, accent=col, value_size=25.0)
+        add_kpi_card(slide, 0.45 + i * 4.21, 1.24, 4.01, 1.12, val, lbl, sub, accent=col, value_size=25.0)
 
-    # Charts preserved clearly
-    add_rect(slide, 0.45, 2.48, 4.45, 3.40, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 0.60, 2.55, 4.15, 0.24, "2025 Safety Gate: Answer vs. Abstain", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V3_P1, 0.53, 2.82, 4.29, 2.98)
+    add_rect(slide, 0.45, 2.52, 4.45, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 0.60, 2.58, 4.15, 0.24, "2025 Safety Gate: Answer vs. Abstain", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
+    add_picture_fit(slide, FIG_V3_P1, 0.53, 2.86, 4.29, 2.92)
 
-    add_rect(slide, 5.06, 2.48, 4.45, 3.40, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 5.21, 2.55, 4.15, 0.24, "Smart Follow-Up Questions (+8.9 pp)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V3_P2, 5.14, 2.82, 4.29, 2.98)
+    add_rect(slide, 5.06, 2.52, 4.45, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 5.21, 2.58, 4.15, 0.24, "Smart Follow-Up Questions (+8.9 pp)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
+    add_picture_fit(slide, FIG_V3_P2, 5.14, 2.86, 4.29, 2.92)
 
-    # Right: Crisp live UX highlights
     add_accent_card(
-        slide, 9.68, 2.48, 3.20, 3.40,
+        slide, 9.68, 2.52, 3.20, 3.36,
         "Live Copilot Features",
         [
             ("Clickable Proof:", "Every FAA ID opens highlighted source text."),
@@ -972,16 +1105,14 @@ def build_slide_08_v3_investigation(prs: Presentation) -> None:
             ("Zero Fake IDs:", "Mistyped IDs auto-stamped Unverified."),
             ("Instant Backup:", "<0.5s offline Graph Mode."),
         ],
-        accent=C_GREEN, title_size=12.0, body_size=10.6, space_after=6.5,
+        accent=ROLE_V3, title_size=12.0, body_size=10.6, space_after=6.5,
     )
 
-    # Bottom clean FYP-2 bridge bar
-    add_rect(slide, 0.45, 6.02, 12.43, 0.90, fill_color=C_NAVY_SOFT, border_color=C_NAVY, border_pt=1.0, rounded=True, radius=0.06)
-    add_pill(slide, 0.64, 6.29, 2.05, 0.36, "LIVE + FYP-2 GOAL", C_NAVY, C_WHITE, font_size=9.5)
-    add_textbox(
-        slide, 2.86, 6.10, 9.85, 0.74,
+    add_callout_bar(
+        slide, 0.45, 6.04, 12.43, 0.86,
+        "LIVE + FYP-2 GOAL",
         "Live Today:  All 2,079 records backfilled (8,316 coded fields) + verified 3-turn Gemini chat on 813SK.\nFYP-2 Goal:  Connect upgraded B7 search into the safety gate to raise confident answer coverage from 4.5% → 35–50%.",
-        font_name=FONT_BODY, font_size=10.6, bold=True, color=C_OBSIDIAN, line_spacing=1.22, valign=MSO_ANCHOR.MIDDLE,
+        accent=C_NAVY, soft=C_SKY, pill_fg=C_WHITE,
     )
 
     set_notes(
@@ -995,7 +1126,7 @@ In the live app today, Gemini 3.5 Flash-Lite gives fast multi-turn answers backe
 
 
 # ---------------------------------------------------------------------------
-# Slide 9: Testing, Code Quality & Modularity (CLO4: 10% + 10% = 20%!)
+# Slide 9: Testing, Code Quality & Modularity
 # ---------------------------------------------------------------------------
 def build_slide_09_cicd_testing(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -1004,43 +1135,39 @@ def build_slide_09_cicd_testing(prs: Presentation) -> None:
         "4. Testing, Quality & Modularity  |  CLO4: Testing (10%) + Code Quality & Modularity (10%)",
         "Automated Testing, Modular Design & Live CI/CD",
         "Every code change passes automated quality, coverage, and real-database checks before going live",
-        "Speaker: Usman (0:35)",
     )
 
-    # Top: Clean Vector 5-Step CI/CD Flow (replaces dense image!)
-    add_rect(slide, 0.45, 1.22, 12.43, 1.72, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.05)
-    add_textbox(slide, 0.65, 1.30, 8.0, 0.26, "AUTOMATED GITHUB ACTIONS PIPELINE  (LIVE ON EVERY PULL REQUEST)", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_NAVY)
+    add_rect(slide, 0.45, 1.24, 12.43, 1.68, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 0.65, 1.32, 10.0, 0.24, "AUTOMATED GITHUB ACTIONS PIPELINE  (LIVE ON EVERY PULL REQUEST)", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_NAVY)
 
     steps = [
-        ("1. Pull Request", "Vertical review\n& Ruff lint", C_SLATE),
+        ("1. Pull Request", "Vertical review\n& Ruff lint", C_BODY),
         ("2. Backend Tests", "1,065+ Pytest\n>= 80% cov gate", C_NAVY),
-        ("3. Frontend Build", "359 Vitest tests\n+ Vite bundle", C_BLUE),
-        ("4. Real-DB Smoke", "Docker Neo4j + PG\n+ Playwright E2E", C_ORANGE),
+        ("3. Frontend Build", "359 Vitest tests\n+ Vite bundle", C_TEAL),
+        ("4. Real-DB Smoke", "Docker Neo4j + PG\n+ Playwright E2E", C_ACCENT),
         ("5. Auto-Deploy", "Staging VM + Vercel\n+ /health check", C_GREEN),
     ]
     for i, (st, sd, col) in enumerate(steps):
         sx = 0.65 + i * 2.46
         sw = 2.18
-        add_rect(slide, sx, 1.66, sw, 1.10, fill_color=C_BG_LIGHT, border_color=col, border_pt=1.3, rounded=True, radius=0.08)
-        add_rect(slide, sx, 1.66, sw, 0.34, fill_color=col, border_color=None)
-        add_textbox(slide, sx + 0.08, 1.70, sw - 0.16, 0.26, st, font_name=FONT_HEAD, font_size=9.8, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
-        add_textbox(slide, sx + 0.08, 2.08, sw - 0.16, 0.60, sd, font_name=FONT_BODY, font_size=9.6, color=C_OBSIDIAN, align=PP_ALIGN.CENTER, line_spacing=1.2)
+        add_rect(slide, sx, 1.66, sw, 1.08, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
+        add_rect(slide, sx + 0.14, 1.76, 0.45, 0.045, fill_color=col, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, sx + 0.14, 1.86, sw - 0.28, 0.24, st, font_name=FONT_HEAD, font_size=10.0, bold=True, color=col, align=PP_ALIGN.LEFT)
+        add_textbox(slide, sx + 0.14, 2.14, sw - 0.28, 0.50, sd, font_name=FONT_BODY, font_size=9.6, color=C_INK, align=PP_ALIGN.LEFT, line_spacing=1.2)
         if i < 4:
-            add_arrow_badge(slide, sx + sw + 0.05, 2.12, 0.18, 0.22, "right", C_ORANGE)
+            add_arrow_badge(slide, sx + sw + 0.05, 2.08, 0.18, 0.22, "right", C_ACCENT)
 
-    # Middle: 4 Big Clean KPI Cards
     kpis = [
         ("1,065+", "Backend Tests", "81.4% coverage (CI fails <80%)", C_GREEN),
         ("359", "Frontend Tests", "44 UI suites + Chromium E2E", C_NAVY),
-        ("339", "Verified Commits", "Balanced across all 3 owners", C_ORANGE),
-        ("Zero-Leak", "Automated Guards", "Blocks test-year & pkg drift", C_PURPLE),
+        ("339", "Verified Commits", "Balanced across all 3 owners", C_ACCENT),
+        ("Zero-Leak", "Automated Guards", "Blocks test-year & pkg drift", C_TEAL),
     ]
     for i, (val, lbl, sub, col) in enumerate(kpis):
-        add_kpi_card(slide, 0.45 + i * 3.16, 3.14, 2.95, 1.18, val, lbl, sub, accent=col, value_size=24.0)
+        add_kpi_card(slide, 0.45 + i * 3.16, 3.12, 2.95, 1.18, val, lbl, sub, accent=col, value_size=24.0)
 
-    # Bottom: 2 Clean Cards matching the exact 2 CLO4 criteria (Testing 10% + Code Quality/Modularity 10%)
     add_accent_card(
-        slide, 0.45, 4.52, 6.08, 2.38,
+        slide, 0.45, 4.50, 6.08, 2.40,
         "Module Testing Rigor (CLO4 — 10% Marks)",
         [
             ("All 9 Modules Covered:", "Unit, API, database, and UI tests run on every PR."),
@@ -1050,7 +1177,7 @@ def build_slide_09_cicd_testing(prs: Presentation) -> None:
         accent=C_GREEN, title_size=12.0, body_size=11.0, space_after=7.0,
     )
     add_accent_card(
-        slide, 6.80, 4.52, 6.08, 2.38,
+        slide, 6.80, 4.50, 6.08, 2.40,
         "Code Quality, Modularity & Integration (CLO4 — 10% Marks)",
         [
             ("Clean Vertical Ports:", "Search, Integrity, and Copilot stay isolated — zero spaghetti coupling."),
@@ -1079,7 +1206,6 @@ def build_slide_10_form10(prs: Presentation) -> None:
         "5. Official Handbook Form 10  |  Panel Action Register",
         "Form 10: Action Register & Resolution Status",
         "Supervisor-signed register tracking every proposal, verbal Mid-I, and FYP-2 carry-forward action",
-        "Speaker: Umar (0:25)",
     )
 
     headers = ["ID", "Source", "Action Summary", "Owner", "Status"]
@@ -1094,14 +1220,14 @@ def build_slide_10_form10(prs: Presentation) -> None:
     ]
     col_widths = [2.05, 1.55, 5.95, 1.38, 1.50]
 
-    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.24), Inches(sum(col_widths)), Inches(4.85)).table
+    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.28), Inches(sum(col_widths)), Inches(4.80)).table
     style_table(tbl, headers, rows, col_widths, header_font_size=10.2, body_font_size=10.0, status_col=4, bold_cols=(0,))
 
-    add_rect(slide, 0.45, 6.26, 12.43, 0.64, fill_color=C_GREEN_BG, border_color=C_GREEN, border_pt=1.0, rounded=True, radius=0.06)
-    add_textbox(
-        slide, 0.68, 6.34, 12.00, 0.48,
-        "14 of 17 register items DONE  •  2 transparent FYP-2 targets (causal graph links & human spot-checks)  •  Supervisor-signed in Report Appendix A.",
-        font_name=FONT_BODY, font_size=10.8, bold=True, color=C_OBSIDIAN, valign=MSO_ANCHOR.MIDDLE,
+    add_callout_bar(
+        slide, 0.45, 6.28, 12.43, 0.62,
+        "14 OF 17 DONE",
+        "14 of 17 register items DONE  ·  2 transparent FYP-2 targets (causal graph links & human spot-checks)  ·  Supervisor-signed in Report Appendix A.",
+        accent=C_GREEN, soft=C_GREEN_BG,
     )
 
     set_notes(
@@ -1122,7 +1248,6 @@ def build_slide_11_form13(prs: Presentation) -> None:
         "5. Official Handbook Form 13  |  CLO5: Responsible Tool / API / GenAI Defense (5% Marks)",
         "Form 13: Tool & GenAI Disclosure + Live Ownership Defense",
         "Zero Core-replacement tools — AI assists phrasing & dev speed while deterministic student code owns every decision",
-        "Speaker: Umar (0:30)",
     )
 
     headers = ["Tool / API", "Role in Halite", "Category", "How We Control & Verify It"]
@@ -1135,23 +1260,23 @@ def build_slide_11_form13(prs: Presentation) -> None:
     ]
     col_widths = [2.45, 3.10, 1.45, 5.43]
 
-    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.22), Inches(sum(col_widths)), Inches(4.10)).table
+    tbl = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(0.45), Inches(1.26), Inches(sum(col_widths)), Inches(4.05)).table
     style_table(tbl, headers, rows, col_widths, header_font_size=10.0, body_font_size=9.6, status_col=None, bold_cols=(0, 2))
 
-    # Bottom 3-column ownership strip
-    add_rect(slide, 0.45, 5.50, 12.43, 1.40, fill_color=C_ORANGE_SOFT, border_color=C_ORANGE, border_pt=1.0, rounded=True, radius=0.06)
-    add_textbox(slide, 0.68, 5.58, 11.95, 0.28, "LIVE OWNERSHIP DEFENSE — WHAT EACH STUDENT CAN EXPLAIN OR MODIFY LIVE IN Q&A:", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_ORANGE_DARK)
+    add_rect(slide, 0.45, 5.48, 12.43, 1.42, fill_color=C_ACCENT_SOFT, border_color=C_ACCENT, border_pt=0.9, rounded=True, radius=CARD_RADIUS)
+    add_textbox(slide, 0.68, 5.56, 11.95, 0.26, "LIVE OWNERSHIP DEFENSE — WHAT EACH STUDENT CAN EXPLAIN OR MODIFY LIVE IN Q&A:", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_ACCENT_DARK)
 
     owners = [
-        ("Umar (V1)", "Shorthand dictionary, Top-50 reranker weights & Neo4j queries"),
-        ("Shahmeer (V2)", "0.50 checklist vs calibrated cutoffs, partial-supersede lock & UI"),
-        ("Usman (V3)", "Safety gate thresholds, Gemini retry/failover, ID check & CI/CD"),
+        ("Umar (V1)", "Shorthand dictionary, Top-50 reranker weights & Neo4j queries", ROLE_V1),
+        ("Shahmeer (V2)", "0.50 checklist vs calibrated cutoffs, partial-supersede lock & UI", ROLE_V2),
+        ("Usman (V3)", "Safety gate thresholds, Gemini retry/failover, ID check & CI/CD", ROLE_V3),
     ]
-    for i, (who, what) in enumerate(owners):
+    for i, (who, what, accent) in enumerate(owners):
         ox = 0.68 + i * 4.05
-        add_rect(slide, ox, 5.92, 3.85, 0.84, fill_color=C_WHITE, border_color=C_BORDER, border_pt=0.8, rounded=True, radius=0.08)
-        add_textbox(slide, ox + 0.12, 5.98, 3.60, 0.26, who, font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_OBSIDIAN)
-        add_textbox(slide, ox + 0.12, 6.26, 3.60, 0.46, what, font_name=FONT_BODY, font_size=9.4, color=C_SLATE, line_spacing=1.12)
+        add_rect(slide, ox, 5.90, 3.85, 0.84, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.75, rounded=True, radius=SOFT_RADIUS, shadow=True)
+        add_rect(slide, ox + 0.14, 6.02, 0.45, 0.045, fill_color=accent, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, ox + 0.14, 6.12, 3.55, 0.22, who, font_name=FONT_HEAD, font_size=10.2, bold=True, color=C_INK)
+        add_textbox(slide, ox + 0.14, 6.36, 3.55, 0.34, what, font_name=FONT_BODY, font_size=9.4, color=C_BODY, line_spacing=1.12)
 
     set_notes(
         slide,
@@ -1163,7 +1288,7 @@ All three signatures and our supervisor's countersignature are in Report Appendi
 
 
 # ---------------------------------------------------------------------------
-# Slide 12: Live Demonstration & Backup Plan (CLO4: 15% + CLO6: 5%)
+# Slide 12: Live Demonstration & Backup Plan
 # ---------------------------------------------------------------------------
 def build_slide_12_live_demo(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -1172,21 +1297,20 @@ def build_slide_12_live_demo(prs: Presentation) -> None:
         "6. Live Demonstration  |  CLO4: Live Demo (15%) & CLO6: Presentation / Q&A (5%)",
         "Live Product Walkthrough — 3 Quick Acts",
         "Real FAA aircraft cases (813SK / 508AE / 860NW) running live on https://halite-mu.vercel.app",
-        "All Speakers (Live Demo)",
     )
 
     acts = [
-        ("ACT 1  •  Search & Graph", "Lead: Muhammad Umar", C_NAVY, [
+        ("ACT 1  ·  Search & Graph", "Lead: Muhammad Umar", ROLE_V1, [
             ("1. Live Health:", "Show Neo4j (2,079) + Gemini 3.5 live badges."),
             ("2. Asset 813SK:", "View timeline & filter Knowledge Graph."),
             ("3. Search & Eval:", "Run shorthand query + show B7 52% Top-5."),
         ]),
-        ("ACT 2  •  Integrity & Review", "Lead: Shahmeer Atif", C_ORANGE, [
+        ("ACT 2  ·  Integrity & Review", "Lead: Shahmeer Atif", ROLE_V2, [
             ("1. Intake & Guard:", "Show new report conflict screening."),
             ("2. Review Queue:", "Compare Old vs. New + partial safety lock."),
             ("3. Atomic Action:", "Resolve conflict + check Fleet Insights."),
         ]),
-        ("ACT 3  •  Live AI Copilot", "Lead: Muhammad Usman", C_GREEN, [
+        ("ACT 3  ·  Live AI Copilot", "Lead: Muhammad Usman", ROLE_V3, [
             ("1. 813SK 3-Turn Chat:", "Show live Gemini + Graph multi-turn case."),
             ("2. Click Citations:", "Open highlighted FAA text + superseded alert."),
             ("3. Backup & Print:", "Show <0.5s Instant Graph Mode + PDF export."),
@@ -1196,20 +1320,20 @@ def build_slide_12_live_demo(prs: Presentation) -> None:
     for idx, (at, lead, accent, items) in enumerate(acts):
         x = 0.45 + idx * 4.21
         w = 4.01
-        add_rect(slide, x, 1.26, w, 3.86, fill_color=C_WHITE, border_color=C_BORDER, border_pt=1.0, rounded=True, radius=0.06)
-        add_rect(slide, x, 1.26, w, 0.48, fill_color=accent, border_color=None)
-        add_textbox(slide, x + 0.16, 1.34, w - 0.32, 0.32, at, font_name=FONT_HEAD, font_size=12.5, bold=True, color=C_WHITE)
-        add_textbox(slide, x + 0.16, 1.84, w - 0.32, 0.28, lead, font_name=FONT_MONO, font_size=10.2, bold=True, color=accent)
-        add_bullets(slide, x + 0.16, 2.22, w - 0.32, 2.75, items, font_size=11.5, space_after=11.0, bullet_color=accent, line_spacing=1.20)
+        add_rect(slide, x, 1.28, w, 3.82, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+        add_rect(slide, x + 0.18, 1.44, 0.55, 0.05, fill_color=accent, border_color=None, rounded=True, radius=0.5)
+        add_textbox(slide, x + 0.18, 1.56, w - 0.36, 0.32, at, font_name=FONT_HEAD, font_size=13.0, bold=True, color=C_INK)
+        add_textbox(slide, x + 0.18, 1.92, w - 0.36, 0.26, lead, font_name=FONT_MONO, font_size=10.2, bold=True, color=accent)
+        add_bullets(slide, x + 0.18, 2.28, w - 0.36, 2.60, items, font_size=11.5, space_after=11.0, bullet_color=accent, line_spacing=1.20)
 
-    # Sleek Dark Demo & Contingency Strip
-    add_rect(slide, 0.45, 5.34, 12.43, 1.56, fill_color=C_OBSIDIAN, border_color=C_ORANGE, border_pt=1.4, rounded=True, radius=0.06)
-    add_pill(slide, 0.68, 5.56, 2.20, 0.36, "LIVE + BACKUP READY", C_ORANGE, C_WHITE, font_size=9.5)
-    add_textbox(slide, 3.06, 5.54, 9.55, 0.38, "Thank You! Switching Now to the Live Demo — Questions Welcome", font_name=FONT_HEAD, font_size=14.0, bold=True, color=C_WHITE)
+    add_rect(slide, 0.45, 5.32, 12.43, 1.58, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_rect(slide, 0.57, 5.46, 0.06, 1.30, fill_color=C_ACCENT, border_color=None, rounded=True, radius=0.5)
+    add_pill(slide, 0.80, 5.52, 2.30, 0.34, "LIVE + BACKUP READY", C_ACCENT, C_WHITE, font_size=9.5)
+    add_textbox(slide, 3.28, 5.50, 9.30, 0.36, "Thank You! Switching Now to the Live Demo — Questions Welcome", font_name=FONT_HEAD, font_size=14.0, bold=True, color=C_INK)
     add_textbox(
-        slide, 0.68, 6.04, 11.95, 0.76,
+        slide, 0.80, 6.00, 11.80, 0.76,
         "• Live App: https://halite-mu.vercel.app    |    Saved 3-Turn Case Ready on Aircraft 813SK\n• Double Contingency:  One-click Instant Graph Mode (<0.5s if Wi-Fi/API blips)  +  Pre-recorded offline demo video ready",
-        font_name=FONT_MONO, font_size=9.5, color=RGBColor(0xE2, 0xE8, 0xF0), line_spacing=1.30,
+        font_name=FONT_MONO, font_size=9.5, color=C_BODY, line_spacing=1.30,
     )
 
     set_notes(
