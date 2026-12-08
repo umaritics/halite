@@ -66,8 +66,13 @@ function SystemStatusStripImpl({ health }) {
     },
     {
       label: 'Model',
-      value: health.llm_mode === 'live' ? (health.model || 'Live') : 'Fallback mode',
-      ok: health.llm_mode === 'live',
+      value:
+        health.chat_llm_mode === 'live' && health.chat_llm_model
+          ? health.chat_llm_model
+          : health.llm_mode === 'live'
+            ? (health.model || 'Live')
+            : 'Fallback mode',
+      ok: health.chat_llm_mode === 'live' || health.llm_mode === 'live',
     },
     {
       label: 'Corpus',

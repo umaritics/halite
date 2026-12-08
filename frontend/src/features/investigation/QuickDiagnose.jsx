@@ -251,7 +251,9 @@ function QuickContents({ user }) {
               <p className="eyebrow">Live presentation presets (real FAA SDR fleet)</p>
             </div>
             <span className="text-xs text-secondary">
-              Runs hybrid_v2 + Neo4j Instant Graph Mode
+              {chatLlmLive
+                ? 'Runs hybrid_v2 + Neo4j with live Gemini reasoning'
+                : 'Runs hybrid_v2 + Neo4j Instant Graph Mode'}
             </span>
           </div>
           <div className="grid gap-2.5 md:grid-cols-3">

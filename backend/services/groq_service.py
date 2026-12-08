@@ -1,15 +1,25 @@
 import json
 import logging
+import os
 import threading
+import time
 
 import httpx
 
 logger = logging.getLogger(__name__)
 
-_GEMINI_PREFERRED_MODELS = (
-    "gemini-3.6-flash",
+_TRANSIENT_HTTP_STATUS = {429, 500, 502, 503, 504}
+_GEMINI_FAILOVER_MODELS = (
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+)
+
+_GEMINI_PREFERRED_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
     "gemini-3.8-flash",
     "gemini-3.5-flash",
     "gemini-3-flash",
@@ -214,23 +224,72 @@ class GroqService:
             "Content-Type": "application/json",
         }
         client = self._get_http_client()
-        response = client.post(url, json=payload, headers=headers)
-        if is_gemini and getattr(response, "status_code", 200) == 400:
-            err_low = str(getattr(response, "text", "") or "").lower()
-            if "thinking" in err_low or "reasoning_effort" in err_low:
-                payload.pop("reasoning_effort", None)
+        max_attempts = 3 if is_gemini else 1
+        in_test = "PYTEST_CURRENT_TEST" in os.environ
+        alternate_models = [m for m in _GEMINI_FAILOVER_MODELS if m != self.model]
+        response = None
+        last_exc = None
+
+        for attempt in range(max_attempts):
+            try:
                 response = client.post(url, json=payload, headers=headers)
-        if is_gemini and getattr(response, "status_code", 200) == 404:
-            fallback_model = self._discover_gemini_model(client, headers)
-            if fallback_model and fallback_model != self.model:
+            except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:
+                last_exc = exc
+                if attempt + 1 >= max_attempts:
+                    raise
                 logger.warning(
-                    "Gemini model '%s' returned 404; auto-switched to live model '%s'",
-                    self.model,
-                    fallback_model,
+                    "Transient network/timeout error for model=%s (attempt %d/%d): %s",
+                    payload["model"],
+                    attempt + 1,
+                    max_attempts,
+                    exc,
                 )
-                self.model = fallback_model
-                payload["model"] = fallback_model
-                response = client.post(url, json=payload, headers=headers)
+                if not in_test:
+                    time.sleep(0.8 * (attempt + 1))
+                if is_gemini and attempt + 1 == max_attempts - 1 and alternate_models:
+                    payload["model"] = alternate_models[0]
+                    logger.warning("Failing over Gemini request to sibling model '%s'", payload["model"])
+                continue
+
+            status_code = getattr(response, "status_code", 200)
+            if is_gemini and status_code == 400:
+                err_low = str(getattr(response, "text", "") or "").lower()
+                if "thinking" in err_low or "reasoning_effort" in err_low:
+                    payload.pop("reasoning_effort", None)
+                    response = client.post(url, json=payload, headers=headers)
+                    status_code = getattr(response, "status_code", 200)
+            if is_gemini and status_code == 404:
+                fallback_model = self._discover_gemini_model(client, headers)
+                if fallback_model and fallback_model != payload["model"]:
+                    logger.warning(
+                        "Gemini model '%s' returned 404; auto-switched to live model '%s'",
+                        payload["model"],
+                        fallback_model,
+                    )
+                    self.model = fallback_model
+                    payload["model"] = fallback_model
+                    response = client.post(url, json=payload, headers=headers)
+                    status_code = getattr(response, "status_code", 200)
+
+            if is_gemini and status_code in _TRANSIENT_HTTP_STATUS and attempt + 1 < max_attempts:
+                logger.warning(
+                    "Transient Gemini HTTP %s for model=%s (attempt %d/%d); retrying",
+                    status_code,
+                    payload["model"],
+                    attempt + 1,
+                    max_attempts,
+                )
+                if not in_test:
+                    time.sleep(0.8 * (attempt + 1))
+                # On final retry, fail over to a sibling fast Flash model if the primary is still overloaded.
+                if attempt + 1 == max_attempts - 1 and alternate_models:
+                    payload["model"] = alternate_models[0]
+                    logger.warning("Failing over overloaded Gemini request to '%s'", payload["model"])
+                continue
+            break
+
+        if response is None and last_exc is not None:
+            raise last_exc
         status_code = getattr(response, "status_code", 200)
         if isinstance(status_code, int) and status_code >= 400:
             err_snippet = str(getattr(response, "text", "") or "")[:400]

@@ -689,8 +689,17 @@ function HomeContents({ user }) {
                   </div>
                   <div className="rounded-lg border border-theme p-3">
                     <dt className="text-secondary">Pinned model</dt>
-                    <dd className="mt-1 truncate font-mono text-sm text-primary" title={health.model}>
-                      {health.model || 'unknown'}
+                    <dd
+                      className="mt-1 truncate font-mono text-sm text-primary"
+                      title={
+                        health.chat_llm_mode === 'live' && health.chat_llm_model
+                          ? `${health.chat_llm_model} (chat) · ${health.model || 'local'} (conflicts)`
+                          : health.model
+                      }
+                    >
+                      {health.chat_llm_mode === 'live' && health.chat_llm_model
+                        ? health.chat_llm_model
+                        : (health.model || 'unknown')}
                     </dd>
                   </div>
                   <div className="rounded-lg border border-theme p-3">

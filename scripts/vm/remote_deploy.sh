@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 
 api_key = os.environ["GEMINI_API_KEY"].strip()
-chosen_model = "gemini-3.6-flash"
+chosen_model = "gemini-3.5-flash-lite"
 
 env_file = Path("backend/.env")
 lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
@@ -148,12 +148,12 @@ from config import settings
 from services.groq_service import GroqService
 
 candidates = [
-    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
-    "gemini-3.8-flash",
-    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
     "gemini-2.0-flash",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
 ]
 winner = ""
 for cand in candidates:
@@ -183,7 +183,7 @@ for cand in candidates:
 if winner:
     print(f"PINNED_GEMINI_MODEL={winner}", flush=True)
 ' | tee /dev/stderr | awk -F= '/^PINNED_GEMINI_MODEL=/{print $2}' | tail -n1) || true
-  if [ -n "${PINNED_MODEL:-}" ] && [ "$PINNED_MODEL" != "gemini-3.6-flash" ]; then
+  if [ -n "${PINNED_MODEL:-}" ] && [ "$PINNED_MODEL" != "gemini-3.5-flash-lite" ]; then
     echo "==> Updating backend/.env GEMINI_MODEL=$PINNED_MODEL and restarting halite-api"
     PINNED_MODEL="$PINNED_MODEL" python3 - <<'GEMINI_PIN'
 import os
