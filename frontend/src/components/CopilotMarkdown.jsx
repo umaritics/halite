@@ -15,7 +15,7 @@ function renderUnverified(children) {
         key={`${segment.text}-${index}`}
         data-unverified="true"
         title="Not verified against current evidence"
-        className="mx-0.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-300"
+        className="mx-0.5 inline-flex max-w-full flex-wrap items-baseline gap-x-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-800 dark:text-amber-300"
       >
         <span className="break-all font-mono text-[0.78em]">{segment.text}</span>
         <span className="font-sans text-[0.72em] font-medium">Not verified against current evidence</span>
@@ -66,7 +66,7 @@ const textComponents = {
   td: ({ children }) => <td className="max-w-md break-words px-3 py-2 align-top">{renderUnverified(children)}</td>,
   pre: ({ children }) => <pre className="my-3 max-w-full overflow-x-auto rounded-lg border border-theme bg-page/70 p-3 font-mono text-xs leading-5 text-primary">{children}</pre>,
   code: ({ children, className }) => (
-    <code className={`${className ?? ''} break-all rounded bg-page/70 px-1 py-0.5 font-mono text-[0.9em] text-accent`}>
+    <code className={`${className ?? ''} break-all rounded bg-page/70 px-1 py-0.5 font-mono text-[0.9em] text-accent-ink dark:text-accent`}>
       {renderUnverified(children)}
     </code>
   ),
@@ -80,7 +80,7 @@ const textComponents = {
       <a
         href={href}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        className="break-all font-medium text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="break-all font-medium text-accent-ink underline decoration-accent/50 underline-offset-2 hover:decoration-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-accent"
       >
         {content}
       </a>

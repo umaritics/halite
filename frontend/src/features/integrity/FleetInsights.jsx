@@ -25,15 +25,17 @@ function Body({ state }) {
 export default function FleetInsights() {
   const state = useFleetInsights();
   return (
-    <div className="space-y-6 p-4 sm:p-6">
-      <PageHeader
-        title="Fleet insights"
-        description="Counts of past fault records across the fleet, read from the record graph."
-      />
-      <p role="note" className="halite-card p-3 text-sm text-primary">
-        {DESCRIPTIVE}. These figures describe what was recorded; they do not forecast what will fail.
-      </p>
-      <Body state={state} />
+    <div className="h-full overflow-y-auto p-4 sm:p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <PageHeader
+          title="Fleet insights"
+          description="Counts of past fault records across the fleet, read from the record graph."
+        />
+        <p role="note" className="halite-card halite-tint-sky p-3.5 text-sm text-primary">
+          {DESCRIPTIVE}. These figures describe what was recorded; they do not forecast what will fail.
+        </p>
+        <Body state={state} />
+      </div>
     </div>
   );
 }

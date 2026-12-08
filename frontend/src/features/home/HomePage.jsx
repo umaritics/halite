@@ -243,13 +243,15 @@ function HomeContents({ user }) {
     : { hit: false, value: undefined };
   const initialEvalOverview = getCached(scope, 'home:evalOverview', STATIC_TTL_MS);
   const initialPublication = getCached(scope, 'home:experimentsSummary', STATIC_TTL_MS);
-  const initialHealth = role === 'admin'
-    ? getCached(scope, 'home:health', SUMMARY_TTL_MS)
-    : { hit: false, value: undefined };
+  const initialHealth = getCached(scope, 'home:health', SUMMARY_TTL_MS);
 
   const [widgets, setWidgets] = useState(() => (initialWidgets.hit ? initialWidgets.value : []));
   const [recent, setRecent] = useState(() => (initialRecent.hit ? initialRecent.value : []));
   const [teamOpen, setTeamOpen] = useState(() => (initialTeamOpen.hit ? initialTeamOpen.value : []));
+  const [teamOpenLoading, setTeamOpenLoading] = useState(
+    () => isSupervisorOrAdmin && !initialTeamOpen.hit,
+  );
+  const [teamOpenFailed, setTeamOpenFailed] = useState(false);
   const [evalSummary, setEvalSummary] = useState(() => (initialEvalSummary.hit ? initialEvalSummary.value : null));
   const [evalOverview, setEvalOverview] = useState(() => (initialEvalOverview.hit ? initialEvalOverview.value : null));
   const [publication, setPublication] = useState(() => (initialPublication.hit ? initialPublication.value : null));
@@ -280,9 +282,12 @@ function HomeContents({ user }) {
       const warmRecent = getCached(scope, 'home:recent', SUMMARY_TTL_MS);
       setLoading(!warmWidgets.hit);
       setRecentLoading(!warmRecent.hit);
+      setTeamOpenLoading(isSupervisorOrAdmin && !getCached(scope, 'home:teamOpen', SUMMARY_TTL_MS).hit);
     }
+    if (isExplicitReload) setTeamOpenLoading(isSupervisorOrAdmin);
     setAllFailed(false);
     setRecentFailed(false);
+    setTeamOpenFailed(false);
     setInsights(null);
 
     Promise.allSettled(
@@ -328,20 +333,29 @@ function HomeContents({ user }) {
     }
 
     if (isSupervisorOrAdmin) {
-      safeCall(sessionsAPI?.list, { status: 'open', mine: false, limit: 6 }, abort.signal)
-        ?.then((res) => {
-          if (abort.signal.aborted) return;
-          if (res?.data?.items) {
-            setTeamOpen(res.data.items);
-            setCached(scope, 'home:teamOpen', res.data.items);
-          }
-        })
-        .catch(() => {
-          if (!abort.signal.aborted) {
-            deleteCached(scope, 'home:teamOpen');
-            setTeamOpen([]);
-          }
-        });
+      const teamReq = safeCall(sessionsAPI?.list, { status: 'open', mine: false, limit: 6 }, abort.signal);
+      if (teamReq) {
+        teamReq
+          .then((res) => {
+            if (abort.signal.aborted) return;
+            if (res?.data?.items) {
+              setTeamOpen(res.data.items);
+              setCached(scope, 'home:teamOpen', res.data.items);
+            }
+          })
+          .catch(() => {
+            if (!abort.signal.aborted) {
+              deleteCached(scope, 'home:teamOpen');
+              setTeamOpen([]);
+              setTeamOpenFailed(true);
+            }
+          })
+          .finally(() => {
+            if (!abort.signal.aborted) setTeamOpenLoading(false);
+          });
+      } else {
+        setTeamOpenLoading(false);
+      }
 
       safeCall(evaluationAPI?.summary, abort.signal)
         ?.then((res) => {
@@ -357,6 +371,8 @@ function HomeContents({ user }) {
             setEvalSummary(null);
           }
         });
+    } else {
+      setTeamOpenLoading(false);
     }
 
     if (Object.prototype.hasOwnProperty.call(evaluationAPI || {}, 'overview')) {
@@ -398,22 +414,20 @@ function HomeContents({ user }) {
         });
     }
 
-    if (role === 'admin') {
-      safeCall(healthAPI?.check)
-        ?.then((res) => {
-          if (abort.signal.aborted) return;
-          if (res?.data) {
-            setHealth(res.data);
-            setCached(scope, 'home:health', res.data);
-          }
-        })
-        .catch(() => {
-          if (!abort.signal.aborted) {
-            deleteCached(scope, 'home:health');
-            setHealth(null);
-          }
-        });
-    }
+    safeCall(healthAPI?.check, { signal: abort.signal })
+      ?.then((res) => {
+        if (abort.signal.aborted) return;
+        if (res?.data) {
+          setHealth(res.data);
+          setCached(scope, 'home:health', res.data);
+        }
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) {
+          deleteCached(scope, 'home:health');
+          setHealth(null);
+        }
+      });
 
     if (Object.prototype.hasOwnProperty.call(integrityAPI || {}, 'insights')) {
       safeCall(integrityAPI?.insights)
@@ -506,8 +520,8 @@ function HomeContents({ user }) {
 
         {/* Three-Vertical Live Summary Cards with Interactive Donuts & Benchmarks */}
         {loading && (
-          <div role="status" className="space-y-2">
-            <p className="text-sm text-secondary">Loading workspace summaries…</p>
+          <div className="space-y-2">
+            <p className="text-sm text-secondary" role="status">Loading workspace summaries…</p>
             <div className="grid gap-4 lg:grid-cols-3">
               <Skeleton variant="card" lines={4} />
               <Skeleton variant="card" lines={4} />
@@ -540,10 +554,17 @@ function HomeContents({ user }) {
               const isIntegrity = lower.includes('integrity');
               const isSessions = lower.includes('session');
               const isRetrieval = lower.includes('retrieval');
+              const tintClass = isIntegrity
+                ? 'halite-tint-orange'
+                : isSessions
+                  ? 'halite-tint-emerald'
+                  : isRetrieval
+                    ? 'halite-tint-sky'
+                    : '';
               return (
-                <section
+                <article
                   key={widget.title}
-                  className="halite-card halite-card-interactive flex min-w-0 flex-col justify-between p-5"
+                  className={`halite-card ${tintClass} halite-card-interactive flex min-w-0 flex-col justify-between p-5`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -568,8 +589,8 @@ function HomeContents({ user }) {
                               )}
                             </dt>
                             <dd
-                              className={`shrink-0 font-brand tabular-nums text-primary ${
-                                idx === 0 ? 'text-2xl text-accent' : 'text-lg'
+                              className={`shrink-0 font-brand tabular-nums ${
+                                idx === 0 ? 'text-2xl text-accent-ink dark:text-accent' : 'text-lg text-primary'
                               }`}
                             >
                               {stat.value}
@@ -587,7 +608,7 @@ function HomeContents({ user }) {
                   </div>
 
                   {widgetFooterLink(widget)}
-                </section>
+                </article>
               );
             })}
           </section>
@@ -615,12 +636,21 @@ function HomeContents({ user }) {
               </Link>
             </div>
             {recentLoading ? (
-              <div role="status" className="mt-4 space-y-2">
-                <p className="text-sm text-secondary">Loading recent investigations…</p>
+              <div className="mt-4 space-y-2">
+                <p className="text-sm text-secondary" role="status">Loading recent investigations…</p>
                 <Skeleton variant="card" lines={3} />
               </div>
             ) : recentFailed ? (
-              <p className="mt-4 text-sm text-secondary">Recent investigations could not be loaded.</p>
+              <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-sm text-primary">
+                <span>Recent investigations could not be loaded.</span>
+                <button
+                  type="button"
+                  onClick={() => setReload((n) => n + 1)}
+                  className="halite-btn-outline text-xs"
+                >
+                  Try again
+                </button>
+              </div>
             ) : recent.length === 0 ? (
               <div className="mt-4 rounded-xl border border-dashed border-theme p-5 text-center">
                 <p className="text-sm text-secondary">
@@ -682,7 +712,15 @@ function HomeContents({ user }) {
                     Inspect queue →
                   </Link>
                 </div>
-                {teamOpen.length === 0 ? (
+                {teamOpenLoading ? (
+                  <p role="status" className="mt-4 text-sm text-secondary">
+                    Loading team investigations…
+                  </p>
+                ) : teamOpenFailed ? (
+                  <p role="alert" className="mt-4 text-sm text-red-700 dark:text-red-400">
+                    Open team investigations could not be loaded.
+                  </p>
+                ) : teamOpen.length === 0 ? (
                   <p className="mt-4 text-sm text-secondary">No open team investigations found.</p>
                 ) : (
                   <ul className="mt-3">
@@ -754,7 +792,7 @@ function HomeContents({ user }) {
                 >
                   <div>
                     <div className="mb-2.5 inline-flex rounded-lg bg-accent/10 p-2 text-accent">
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <h3 className="font-brand text-base text-primary group-hover:text-accent">
                       {task.title}

@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-01T18:34:07.286799+00:00",
+  "config": {
+    "raw_dir": "data/raw",
+    "pairs": "data/processed/correction_pairs.csv",
+    "split": "tune",
+    "max_pairs": null
+  },
+  "runs": [
+    {
+      "suite": "B",
+      "ranker": "b0",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2,
+      "top3_accuracy": 0.3014,
+      "top5_accuracy": 0.3246,
+      "top1_ci_95": [
+        0.1594,
+        0.2464
+      ]
+    },
+    {
+      "suite": "B",
+      "ranker": "b1",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2116,
+      "top3_accuracy": 0.3101,
+      "top5_accuracy": 0.3246,
+      "top1_ci_95": [
+        0.1681,
+        0.2551
+      ]
+    },
+    {
+      "suite": "B",
+      "ranker": "b2",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2638,
+      "top3_accuracy": 0.3884,
+      "top5_accuracy": 0.4551,
+      "top1_ci_95": [
+        0.2203,
+        0.313
+      ]
+    },
+    {
+      "suite": "B",
+      "ranker": "b3",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2609,
+      "top3_accuracy": 0.4058,
+      "top5_accuracy": 0.4609,
+      "top1_ci_95": [
+        0.2203,
+        0.3101
+      ],
+      "embedding_backend": "fastembed",
+      "embedding_model": "BAAI/bge-small-en-v1.5"
+    },
+    {
+      "suite": "B",
+      "ranker": "b4",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.0638,
+      "top3_accuracy": 0.1507,
+      "top5_accuracy": 0.1739,
+      "top1_ci_95": [
+        0.0406,
+        0.0899
+      ]
+    },
+    {
+      "suite": "B",
+      "ranker": "b5",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2696,
+      "top3_accuracy": 0.4058,
+      "top5_accuracy": 0.4696,
+      "top1_ci_95": [
+        0.2232,
+        0.3188
+      ],
+      "embedding_backend": "fastembed",
+      "embedding_model": "BAAI/bge-small-en-v1.5"
+    },
+    {
+      "suite": "B",
+      "ranker": "b6",
+      "split": "tune",
+      "pairs_evaluated": 345,
+      "pairs_skipped": 7,
+      "top1_accuracy": 0.2435,
+      "top3_accuracy": 0.3913,
+      "top5_accuracy": 0.4754,
+      "top1_ci_95": [
+        0.2,
+        0.2899
+      ],
+      "embedding_backend": "fastembed",
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "weights": {
+        "a_bm25": 1.0,
+        "b_dense": 0.0,
+        "c_scope": 0.0,
+        "e_recency": 0.0,
+        "same_aircraft": 1.0,
+        "same_model": 0.5,
+        "tau_days": 365.0
+      }
+    }
+  ]
+}

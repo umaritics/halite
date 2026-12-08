@@ -22,7 +22,7 @@ The software-domain screens still exist in the repo but are **not reachable** (s
 | Domain lock | `frontend/src/context/DomainContext.jsx` (fixed to `maintenance`) |
 | Navigation | `frontend/src/components/Sidebar.jsx` (maintenance destinations + admin `Team & Access` + user/sign-out footer) |
 | API adapter | `frontend/src/api/client.js` (`authAPI`, `adminAPI`, `maintenanceAPI`, single-flight 401 refresh interceptor) |
-| Pages | `features/auth/Login.jsx`, `features/auth/AcceptInvite.jsx`, `features/admin/TeamAccess.jsx`, `features/assets/Assets.jsx`, `AssetHistory.jsx`, `ServiceRecords.jsx`, `Diagnostics.jsx`, `ReviewQueue.jsx`, `MaintenanceIngest.jsx`, `Graph.jsx`, `Settings.jsx`, `Landing.jsx`, `features/retrieval/EvidenceSearchPage.jsx`, `features/evaluation/EvaluationLabPage.jsx`; Copilot evidence details are rendered by `components/DiagnosticEvidenceInspector.jsx (removed 2026-11-24)` |
+| Pages | `features/auth/Login.jsx`, `features/auth/AcceptInvite.jsx`, `features/admin/TeamAccess.jsx`, `features/assets/Assets.jsx`, `AssetHistory.jsx`, `ServiceRecords.jsx`, `Diagnostics.jsx`, `ReviewQueue.jsx`, `MaintenanceIngest.jsx`, `Graph.jsx`, `Settings.jsx`, `Landing.jsx`, `features/retrieval/EvidenceSearchPage.jsx`, `features/evaluation/EvaluationLabPage.jsx`, `features/investigation/scenarios.js` |
 | Pure helpers | `frontend/src/utils/diagnostics.js` (error mapping, explanation recovery, `[UNVERIFIED]` split), `diagnosticEvidence.js` (exact aircraft provenance, discrepancy labels, deterministic evidence grouping), `diagnosticWorkspace.js` (versioned active-workspace persistence), `format.js` (dates), `loadError.js` |
 | Tests | `frontend/src/test/*` (Vitest, API mocked) |
 | Runtime target | `frontend/.env.development` (staging) · override with local `.env.local` |
@@ -138,4 +138,10 @@ registration, home defaults and AuthContext legacy-key clearing, following the
 user's explicit preparation authorization. Shahmeer review remains pending.
 256 tests and a real BrowserRouter/API/PostgreSQL/Neo4j browser flow passed,
 including global logout/deep-link/account isolation. See
-`docs/work/usman/FRONTEND_INTEGRATION.md` and its integration evidence.
+`256` tests -> updated to `359` Vitest tests (`44` files) after Light Mode & full-app QA fixes (`DEC-20261208`).
+
+## Light Mode & Showcase QA Extension (2026-12-08)
+
+- **Theme architecture (`frontend/src/index.css`, `frontend/tailwind.config.js`):** Theme color tokens use space-separated RGB CSS variables (`rgb(var(--...) / <alpha-value>)`) so Tailwind opacity modifiers (`bg-surface/60`, `bg-page/40`) work in both themes. Dark Mode (`html.dark`) retains its OLED palette; Light Mode uses an Aviation Blueprint & Warm Alabaster palette with `.halite-tint-{orange,sky,emerald,violet}` cards and high-contrast slate/burnt-orange inks.
+- **Showcase presets (`frontend/src/features/investigation/scenarios.js`):** Curated real FAA SDR presets (`813SK`, `508AE`, `860NW`) launch Instant Graph Mode (`skip_llm: true`) investigations, Quick Diagnose checks, Evidence Search queries, Evaluation Lab Case Replay presets, and 3D Graph guided views without fabricating mock data.
+- **UI/UX fixes:** `Sidebar.jsx` passes `exact={hasChildNav}` so `/app/integrity/insights` / `review` / `open-cases` do not double-highlight `Integrity`; `DashboardWidgets.jsx` starts `.halite-dash-rise` at `0.92` opacity over `180 ms` and adds `B7-lite` / `B7 (v2)` benchmark bars + ATA table details; scroll locks removed across `IntegrityDashboard`, `FleetInsights`, `OpenCases`, `Assets`, `ServiceRecords`, and `ReviewWorkbench`.

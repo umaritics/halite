@@ -106,7 +106,7 @@ export default function AcceptInvite() {
             <div className="mt-4 space-y-4">
               <div
                 role="alert"
-                className="rounded-md border border-red-500/30 bg-red-500/10 p-4 font-sans text-sm text-red-400"
+                className="rounded-md border border-red-500/30 bg-red-500/10 p-4 font-sans text-sm text-red-700 dark:text-red-400"
               >
                 {inviteError}
               </div>
@@ -127,14 +127,14 @@ export default function AcceptInvite() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-secondary">Assigned role</span>
-                  <span className="font-mono text-accent">{inviteInfo.role}</span>
+                  <span className="font-mono text-accent-ink dark:text-accent">{inviteInfo.role}</span>
                 </div>
               </div>
 
               {submitError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 font-sans text-sm text-red-400"
+                  className="mt-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 font-sans text-sm text-red-700 dark:text-red-400"
                 >
                   {submitError}
                 </div>
@@ -170,10 +170,10 @@ export default function AcceptInvite() {
                     className="halite-input"
                   />
                   <ul className="mt-2 space-y-1 font-sans text-xs">
-                    <li className={hasMinLen ? 'text-accent' : 'text-secondary'}>
+                    <li className={hasMinLen ? 'text-accent-ink dark:text-accent font-medium' : 'text-secondary'}>
                       {hasMinLen ? '✓' : '·'} 10 or more characters
                     </li>
-                    <li className={hasLetterAndNumber ? 'text-accent' : 'text-secondary'}>
+                    <li className={hasLetterAndNumber ? 'text-accent-ink dark:text-accent font-medium' : 'text-secondary'}>
                       {hasLetterAndNumber ? '✓' : '·'} Contains at least one letter and one number
                     </li>
                   </ul>

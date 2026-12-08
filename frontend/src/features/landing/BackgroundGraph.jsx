@@ -1,16 +1,22 @@
 import { useEffect, useRef } from 'react';
 
 const NODE_COUNT = 40;
-const ACCENT = '#E8650A';
 
 export default function BackgroundGraph() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let animationId;
     let nodes = [];
 
@@ -28,15 +34,8 @@ export default function BackgroundGraph() {
       }));
     };
 
-    const draw = () => {
+    const renderFrame = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      nodes.forEach((node) => {
-        node.x += node.vx;
-        node.y += node.vy;
-        if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
-        if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
-      });
 
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
@@ -47,8 +46,8 @@ export default function BackgroundGraph() {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = 'rgba(232, 101, 10, 0.06)';
-            ctx.lineWidth = 0.5;
+            ctx.strokeStyle = 'rgba(232, 101, 10, 0.08)';
+            ctx.lineWidth = 0.6;
             ctx.stroke();
           }
         }
@@ -57,25 +56,40 @@ export default function BackgroundGraph() {
       nodes.forEach((node) => {
         ctx.beginPath();
         ctx.arc(node.x, node.y, 2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(232, 101, 10, 0.15)';
+        ctx.fillStyle = 'rgba(232, 101, 10, 0.18)';
         ctx.fill();
       });
+    };
 
+    const draw = () => {
+      nodes.forEach((node) => {
+        node.x += node.vx;
+        node.y += node.vy;
+        if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
+        if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
+      });
+      renderFrame();
       animationId = requestAnimationFrame(draw);
+    };
+
+    const handleResize = () => {
+      resize();
+      initNodes();
+      if (reducedMotion) renderFrame();
     };
 
     resize();
     initNodes();
-    draw();
+    if (reducedMotion) {
+      renderFrame();
+    } else {
+      draw();
+    }
 
-    window.addEventListener('resize', () => {
-      resize();
-      initNodes();
-    });
-
+    window.addEventListener('resize', handleResize);
     return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener('resize', resize);
+      if (animationId) cancelAnimationFrame(animationId);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 

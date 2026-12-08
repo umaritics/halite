@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { Badge, Button, Card, EmptyState, ErrorCard, PageHeader, Pagination, Skeleton } from '../../components/ui';
 import { formatDate } from '../../utils/format';
 import { describeLoadError } from '../../utils/loadError';
@@ -9,10 +9,11 @@ import { retrievalAPI } from './api';
 const SEARCH_PAGE_SIZE = 10;
 
 const MODES = [
-  { id: 'mid_heuristic', label: 'Heuristic (B1)', hint: 'Live graph history + fleet lexical' },
+  { id: 'hybrid_v2', label: 'Hybrid v2 (B7)', hint: 'Aviation abbreviations + canonical parts + graph association' },
+  { id: 'hybrid_rrf', label: 'Hybrid · RRF (B5)', hint: 'Reciprocal rank fusion (B2 + B3)' },
   { id: 'bm25', label: 'Keyword · BM25 (B2)', hint: 'Okapi BM25 lexical scoring' },
   { id: 'dense', label: 'Semantic · Dense (B3)', hint: '384-d embedding cosine similarity' },
-  { id: 'hybrid_rrf', label: 'Hybrid · RRF (B5)', hint: 'Reciprocal rank fusion (B2 + B3)' },
+  { id: 'mid_heuristic', label: 'Heuristic (B1)', hint: 'Live graph history + fleet lexical' },
 ];
 
 const SCOPES = [
@@ -28,6 +29,44 @@ const SCOPE_LABELS = {
   fleet: 'Fleet',
 };
 
+const SHOWCASE_SEARCHES = [
+  {
+    id: '813sk-door',
+    label: '813SK · Door intercostal corrosion',
+    tailHint: '813SK',
+    query: 'PAX door surround intercostal corrosion near DD2 and DD4',
+    mode: 'hybrid_v2',
+  },
+  {
+    id: '508ae-seat',
+    label: '508AE · Seat track & trunnion',
+    tailHint: '508AE',
+    query: 'cabin floor seat track corrosion flap trunnion actuator',
+    mode: 'hybrid_v2',
+  },
+  {
+    id: '860nw-ecam',
+    label: '860NW · Door 2L ECAM / prox sensor',
+    tailHint: '860NW',
+    query: 'DOOR 2L ECAM indication proximity sensor out of rig',
+    mode: 'hybrid_v2',
+  },
+  {
+    id: 'fleet-abbr',
+    label: 'Fleet · HYD SYS B INOP (Abbrev)',
+    tailHint: '',
+    query: 'HYD SYS B INOP XMTR pressure drop',
+    mode: 'hybrid_v2',
+  },
+];
+
+function matchAssetByHint(assets, hint) {
+  if (!hint) return '';
+  const clean = (s) => String(s || '').toUpperCase().replace(/^N/, '');
+  const target = clean(hint);
+  return assets.find((a) => clean(a.tail_number) === target)?.id || '';
+}
+
 function ScoreBar({ label, value, max = 1 }) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
@@ -37,7 +76,14 @@ function ScoreBar({ label, value, max = 1 }) {
         <span>{label}</span>
         <span className="font-mono text-primary">{value.toFixed(3)}</span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-theme/20 bg-zinc-500/20">
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800"
+      >
         <div
           className="h-full rounded-full bg-accent transition-all"
           style={{ width: `${pct}%` }}
@@ -52,7 +98,7 @@ export default function EvidenceSearchPage() {
   const [assetsError, setAssetsError] = useState(null);
   const [query, setQuery] = useState('');
   const [assetId, setAssetId] = useState('');
-  const [mode, setMode] = useState('hybrid_rrf');
+  const [mode, setMode] = useState('hybrid_v2');
   const [scopeFilter, setScopeFilter] = useState('all');
   const [jascFilter, setJascFilter] = useState('');
   const [partFilter, setPartFilter] = useState('');
@@ -62,6 +108,7 @@ export default function EvidenceSearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const searchAbortRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,7 +122,10 @@ export default function EvidenceSearchPage() {
       .catch((err) => {
         if (!controller.signal.aborted) setAssetsError(describeLoadError(err).message);
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      searchAbortRef.current?.abort();
+    };
   }, []);
 
   const assetUuidByTail = useMemo(() => {
@@ -87,9 +137,19 @@ export default function EvidenceSearchPage() {
   }, [assets]);
 
   const executeSearch = useCallback(
-    async ({ targetQuery = query, targetMode = mode, targetScope = scopeFilter } = {}) => {
+    async ({
+      targetQuery = query,
+      targetMode = mode,
+      targetScope = scopeFilter,
+      targetAssetId = assetId,
+    } = {}) => {
       const trimmed = targetQuery.trim();
       if (!trimmed) return;
+
+      searchAbortRef.current?.abort();
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+
       setLoading(true);
       setError(null);
       setSubmittedQuery(trimmed);
@@ -100,19 +160,24 @@ export default function EvidenceSearchPage() {
       if (targetScope !== 'all') filters.scope = [targetScope];
 
       try {
-        const { data } = await retrievalAPI.search({
-          query: trimmed,
-          asset_id: assetId || undefined,
-          mode: targetMode,
-          k: 50,
-          ...(Object.keys(filters).length ? { filters } : {}),
-        });
+        const { data } = await retrievalAPI.search(
+          {
+            query: trimmed,
+            asset_id: targetAssetId || undefined,
+            mode: targetMode,
+            k: 50,
+            ...(Object.keys(filters).length ? { filters } : {}),
+          },
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
         setPage(1);
         setResult(data);
       } catch (err) {
+        if (controller.signal.aborted || err?.name === 'CanceledError') return;
         setError(describeLoadError(err).message);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     },
     [assetId, jascFilter, mode, partFilter, query, scopeFilter],
@@ -135,6 +200,22 @@ export default function EvidenceSearchPage() {
     if (submittedQuery) {
       executeSearch({ targetQuery: submittedQuery, targetMode: mode, targetScope: nextScope });
     }
+  };
+
+  const runShowcase = (preset) => {
+    const matchedAsset = matchAssetByHint(assets, preset.tailHint);
+    setQuery(preset.query);
+    setAssetId(matchedAsset);
+    setMode(preset.mode);
+    setScopeFilter('all');
+    setJascFilter('');
+    setPartFilter('');
+    executeSearch({
+      targetQuery: preset.query,
+      targetMode: preset.mode,
+      targetScope: 'all',
+      targetAssetId: matchedAsset,
+    });
   };
 
   const hits = useMemo(() => {
@@ -172,6 +253,39 @@ export default function EvidenceSearchPage() {
           }
         />
 
+        <section
+          aria-label="Showcase search presets"
+          className="halite-card halite-tint-orange p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <SparklesIcon className="h-4 w-4 text-accent-ink dark:text-accent" aria-hidden="true" />
+              <span className="eyebrow">Quick showcase scenarios (real FAA SDR records)</span>
+            </div>
+            {submittedQuery && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleModeSwitch(mode === 'mid_heuristic' ? 'hybrid_v2' : 'mid_heuristic')}
+              >
+                {mode === 'mid_heuristic' ? 'Switch to Hybrid v2 (B7)' : 'Compare vs Mid Heuristic (B1)'}
+              </Button>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {SHOWCASE_SEARCHES.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => runShowcase(preset)}
+                className="rounded-lg border border-theme bg-surface px-3 py-1.5 text-xs font-medium text-primary transition hover:border-accent hover:text-accent-ink dark:hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
         <form onSubmit={handleSubmit} className="halite-card space-y-4 p-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
             <div>
@@ -179,7 +293,10 @@ export default function EvidenceSearchPage() {
                 Symptom or fault description
               </label>
               <div className="relative">
-                <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary" />
+                <MagnifyingGlassIcon
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-secondary"
+                  aria-hidden="true"
+                />
                 <input
                   id="evidence-query"
                   type="text"
@@ -208,7 +325,7 @@ export default function EvidenceSearchPage() {
                   </option>
                 ))}
               </select>
-              {assetsError && <p className="mt-1 text-xs text-amber-500">{assetsError}</p>}
+              {assetsError && <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">{assetsError}</p>}
             </div>
           </div>
 
@@ -292,7 +409,7 @@ export default function EvidenceSearchPage() {
         {!loading && !error && !result && (
           <EmptyState
             title="Search historical service evidence"
-            body="Enter a symptom description and choose a retrieval mode to inspect matching records, per-signal score breakdowns, and supersession links."
+            body="Select a showcase scenario above or enter a symptom description to inspect matching records, per-signal score breakdowns, and supersession links."
           />
         )}
 
@@ -303,7 +420,7 @@ export default function EvidenceSearchPage() {
                 role="status"
                 className="halite-card border-amber-500/40 bg-amber-500/5 p-4 text-sm text-primary"
               >
-                <p className="font-medium text-amber-500">Retrieval notice</p>
+                <p className="font-medium text-amber-700 dark:text-amber-400">Retrieval notice</p>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-secondary">
                   {result.warnings.map((w) => (
                     <li key={w}>{w}</li>
@@ -314,7 +431,7 @@ export default function EvidenceSearchPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
               <p>
-                Active mode: <span className="font-mono text-primary">{result.mode}</span>
+                Active mode: <span className="font-mono font-medium text-primary">{result.mode}</span>
                 {result.ranker_version && (
                   <>
                     {' '}
@@ -332,6 +449,7 @@ export default function EvidenceSearchPage() {
             {hypotheses.length > 0 && (
               <Card
                 title="Ranked part hypotheses"
+                className="halite-tint-sky"
                 actions={
                   <span className="text-xs text-secondary">
                     Relative ranking score (not a calibrated probability)
@@ -352,16 +470,19 @@ export default function EvidenceSearchPage() {
                             {h.evidence_count === 1 ? '' : 's'} · {(h.sources || []).join(', ') || 'graph'}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-500/20">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
                           <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                         </div>
                         {h.breakdown && (
                           <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-secondary">
                             <span>BM25: {Number(h.breakdown.bm25 || 0).toFixed(3)}</span>
                             <span>· Dense: {Number(h.breakdown.dense || 0).toFixed(3)}</span>
+                            {h.breakdown.assoc != null && (
+                              <span>· Assoc: {Number(h.breakdown.assoc || 0).toFixed(3)}</span>
+                            )}
                             <span>· Graph: {Number(h.breakdown.graph || 0).toFixed(3)}</span>
                             {Number(h.breakdown.validity_penalty || 0) > 0 && (
-                              <span className="text-amber-500">
+                              <span className="text-amber-700 dark:text-amber-400">
                                 · Validity penalty: ×{h.breakdown.validity_penalty}
                               </span>
                             )}
@@ -395,16 +516,16 @@ export default function EvidenceSearchPage() {
                     <article
                       key={hit.record_id}
                       className={`halite-card p-4 ${
-                        hit.is_superseded ? 'border-amber-500/40 bg-amber-500/5' : ''
+                        hit.is_superseded ? 'border-amber-500/40 bg-amber-50/70 dark:bg-amber-500/5' : ''
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-sm font-semibold text-accent">
+                            <span className="font-mono text-sm font-semibold text-accent-ink dark:text-accent">
                               {hit.record_id}
                             </span>
-                            <Badge tone={hit.scope === 'same_aircraft' ? 'accent' : 'neutral'}>
+                            <Badge tone={hit.scope === 'same_aircraft' ? 'accent' : hit.scope === 'same_model' ? 'info' : 'neutral'}>
                               {SCOPE_LABELS[hit.scope] || hit.scope}
                             </Badge>
                             {hit.is_superseded && <Badge tone="warning">Superseded</Badge>}
@@ -427,7 +548,7 @@ export default function EvidenceSearchPage() {
                         </div>
 
                         {historyHref && (
-                          <Link to={historyHref} className="text-xs font-medium text-accent hover:underline">
+                          <Link to={historyHref} className="text-xs font-medium text-accent-ink dark:text-accent hover:underline">
                             Open in asset history →
                           </Link>
                         )}
@@ -438,7 +559,7 @@ export default function EvidenceSearchPage() {
                       )}
 
                       {hit.is_superseded && (
-                        <p className="mt-2 text-xs text-amber-500">
+                        <p className="mt-2 text-xs text-amber-800 dark:text-amber-400">
                           Superseded historical report
                           {hit.superseded_by && (
                             <>
@@ -457,7 +578,7 @@ export default function EvidenceSearchPage() {
                       )}
 
                       {hit.scores && (
-                        <div className="mt-4 grid gap-3 border-t border-theme pt-3 sm:grid-cols-4">
+                        <div className="mt-4 grid gap-3 border-t border-theme pt-3 sm:grid-cols-2 lg:grid-cols-5">
                           <ScoreBar label="Combined" value={hit.scores.combined} />
                           {typeof hit.scores.bm25 === 'number' && hit.scores.bm25 > 0 ? (
                             <ScoreBar label="BM25" value={hit.scores.bm25} max={Math.max(10, hit.scores.bm25)} />
@@ -465,6 +586,9 @@ export default function EvidenceSearchPage() {
                             <ScoreBar label="Part overlap" value={hit.scores.part_overlap} />
                           )}
                           <ScoreBar label="Text overlap" value={hit.scores.text_overlap} />
+                          {typeof hit.scores.dense === 'number' && hit.scores.dense > 0 && (
+                            <ScoreBar label="Dense cosine" value={hit.scores.dense} />
+                          )}
                           <ScoreBar
                             label={typeof hit.scores.graph === 'number' && hit.scores.graph > 0 ? 'Graph scope' : 'Fleet match'}
                             value={typeof hit.scores.graph === 'number' && hit.scores.graph > 0 ? hit.scores.graph : hit.scores.fleet_match}

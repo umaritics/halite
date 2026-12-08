@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -14,11 +15,18 @@ router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
-# Prefer packaged docs/mid1/logs (committed), then backend data/evaluation.
+# Prefer packaged docs/mid1/logs & retrieval_v2 (committed), then packaged backend artifacts, then data/evaluation.
 _CANDIDATE_DIRS = (
     _REPO_ROOT / "docs" / "mid1" / "logs",
+    _REPO_ROOT / "docs" / "work" / "umar" / "retrieval_v2",
+    _BACKEND_ROOT / "evaluation" / "artifacts",
     _BACKEND_ROOT / "data" / "evaluation",
 )
+
+_CSV_CACHE_LOCK = threading.Lock()
+_CSV_CACHE: dict[tuple[str, int, int], Any] = {}
+_BM25_CACHE_LOCK = threading.Lock()
+_BM25_CACHE: dict[tuple[str, int, str], Any] = {}
 
 _PAIR_PATHS = (
     _BACKEND_ROOT / "data" / "processed" / "correction_pairs.csv",
@@ -37,6 +45,9 @@ _RANKER_LABELS = {
     "b5": "B5 · Hybrid RRF (B2+B3)",
     "b5_triple": "B5 · Hybrid RRF (B2+B3+B4)",
     "b6": "B6 · Fitted hybrid (2024 fit)",
+    "b7_lite": "B7-lite · Retrieval v2 (abbrev + BM25)",
+    "b7_full": "B7 · Retrieval v2 (+ reranker)",
+    "b7": "B7 · Retrieval v2 (hybrid_v2)",
 }
 
 
@@ -48,6 +59,8 @@ def _list_run_files() -> list[Path]:
     files: list[Path] = []
     for folder in _result_dirs():
         files.extend(sorted(folder.glob("suite_b_*.json"), reverse=True))
+        files.extend(sorted(folder.glob("b7_*.json"), reverse=True))
+        files.extend(sorted(folder.glob("live_smoke.json"), reverse=True))
         files.extend(sorted(folder.glob("rq3_*.json"), reverse=True))
         files.extend(sorted(folder.glob("b6_weights*.json"), reverse=True))
         files.extend(sorted(folder.glob("latency_*.json"), reverse=True))
@@ -85,7 +98,7 @@ def _canonical_suite_b_test() -> list[dict[str, Any]]:
     files = {p.name: p for p in _list_run_files()}
     by_key: dict[str, dict[str, Any]] = {}
 
-    def _add_from(filename: str, *, variant_override: str | None = None) -> None:
+    def _add_from(filename: str, *, variant_override: str | None = None, by_label: bool = False) -> None:
         path = files.get(filename)
         if not path:
             return
@@ -96,7 +109,14 @@ def _canonical_suite_b_test() -> list[dict[str, Any]]:
             ranker = str(run.get("ranker") or "").lower()
             if not ranker:
                 continue
-            key = variant_override if (variant_override and ranker == "b5") else ranker
+            label_key = str(run.get("label") or "").lower()
+            if by_label and label_key in {"b7_lite", "b7_full"}:
+                key = label_key
+            elif by_label:
+                # Skip duplicate b2 reference row in b7_test_2025.json so suite_b_test_2025_with_b2 remains canonical.
+                continue
+            else:
+                key = variant_override if (variant_override and ranker == "b5") else ranker
             by_key[key] = {
                 **run,
                 "method_key": key,
@@ -113,32 +133,59 @@ def _canonical_suite_b_test() -> list[dict[str, Any]]:
     _add_from("suite_b_test_2025_b4.json")
     _add_from("suite_b_test_2025_b5_triple.json", variant_override="b5_triple")
     _add_from("suite_b_test_2025_b6.json")
+    _add_from("b7_test_2025.json", by_label=True)
 
-    order = ("b0", "b1", "b2", "b3", "b4", "b5", "b5_triple", "b6")
+    order = ("b0", "b1", "b2", "b3", "b4", "b5", "b5_triple", "b6", "b7_lite", "b7_full")
     return [by_key[k] for k in order if k in by_key]
 
 
 def _canonical_suite_b_tune() -> list[dict[str, Any]]:
     files = {p.name: p for p in _list_run_files()}
     path = files.get("suite_b_tune_2024_all.json") or files.get("suite_b_tune_2024_b5.json")
-    if not path:
-        return []
-    data = _read_json(path)
-    if not data:
-        return []
     out = []
-    for run in data.get("runs") or []:
-        ranker = str(run.get("ranker") or "").lower()
-        out.append(
-            {
-                **run,
-                "method_key": ranker,
-                "label": _RANKER_LABELS.get(ranker, ranker.upper()),
-                "split_year": _split_year_label(run.get("split")) or 2024,
-                "source_file": path.name,
-                "generated_at": data.get("generated_at") or run.get("generated_at"),
-            }
-        )
+    if path:
+        data = _read_json(path)
+        if data:
+            for run in data.get("runs") or []:
+                ranker = str(run.get("ranker") or "").lower()
+                out.append(
+                    {
+                        **run,
+                        "method_key": ranker,
+                        "label": _RANKER_LABELS.get(ranker, ranker.upper()),
+                        "split_year": _split_year_label(run.get("split")) or 2024,
+                        "source_file": path.name,
+                        "generated_at": data.get("generated_at") or run.get("generated_at"),
+                    }
+                )
+    b7_tune_path = files.get("b7_tune_2024.json")
+    if b7_tune_path:
+        b7_data = _read_json(b7_tune_path)
+        if b7_data:
+            for field, mkey in (("b7_lite_best", "b7_lite"), ("b7_best", "b7_full")):
+                best = b7_data.get(field)
+                if isinstance(best, dict) and best.get("top1_accuracy") is not None:
+                    out.append(
+                        {
+                            "suite": "B",
+                            "ranker": "b7",
+                            "split": "tune",
+                            "pairs_evaluated": best.get("n"),
+                            "pairs_skipped": 0,
+                            "top1_accuracy": best.get("top1_accuracy"),
+                            "top3_accuracy": best.get("top3_accuracy"),
+                            "top5_accuracy": best.get("top5_accuracy"),
+                            "top1_ci_95": best.get("top1_ci_95"),
+                            "canonical_top1_accuracy": best.get("canonical_top1_accuracy"),
+                            "canonical_top3_accuracy": best.get("canonical_top3_accuracy"),
+                            "canonical_top5_accuracy": best.get("canonical_top5_accuracy"),
+                            "method_key": mkey,
+                            "label": _RANKER_LABELS.get(mkey, mkey.upper()),
+                            "split_year": 2024,
+                            "source_file": b7_tune_path.name,
+                            "generated_at": b7_data.get("generated_at"),
+                        }
+                    )
     return out
 
 
@@ -311,6 +358,7 @@ def evaluation_overview():
         },
         "b6_weights": _named("b6_weights_2024.json"),
         "latency": _named("latency_mid_heuristic.json"),
+        "live_smoke": _named("live_smoke.json"),
         "artifacts": [
             {"id": p.stem, "path": p.name}
             for p in files.values()
@@ -330,6 +378,38 @@ def get_run(run_id: str):
     raise HTTPException(404, f"Unknown evaluation run id={run_id}")
 
 
+def _load_csv_cached(path: Path):
+    import pandas as pd
+
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    with _CSV_CACHE_LOCK:
+        cached = _CSV_CACHE.get(key)
+        if cached is not None:
+            return cached.copy()
+    df = pd.read_csv(path, dtype=str).fillna("")
+    with _CSV_CACHE_LOCK:
+        _CSV_CACHE[key] = df
+    return df.copy()
+
+
+def _get_bm25_cached(cache_tag: str, docs: list[str]):
+    from evaluation.bm25 import BM25Index
+
+    last_len = len(docs[-1]) if docs else 0
+    key = (cache_tag, len(docs), f"{docs[0][:32] if docs else ''}:{last_len}")
+    with _BM25_CACHE_LOCK:
+        cached = _BM25_CACHE.get(key)
+        if cached is not None:
+            return cached
+    index = BM25Index(docs)
+    with _BM25_CACHE_LOCK:
+        if len(_BM25_CACHE) > 8:
+            _BM25_CACHE.clear()
+        _BM25_CACHE[key] = index
+    return index
+
+
 @router.get("/pairs")
 def list_pairs(
     split: str | None = Query(default="test"),
@@ -340,9 +420,7 @@ def list_pairs(
     if pairs_path is None:
         return {"available": False, "source": None, "total": 0, "pairs": []}
 
-    import pandas as pd
-
-    df = pd.read_csv(pairs_path, dtype=str).fillna("")
+    df = _load_csv_cached(pairs_path)
     if split and split != "all" and "source_year" in df.columns:
         year = _split_year_label(split)
         if year is not None:
@@ -359,14 +437,18 @@ def list_pairs(
             "_prio", ascending=False
         )
 
+    dup_counts = df["superseded_record_id"].value_counts().to_dict() if "superseded_record_id" in df.columns else {}
     total = len(df)
     items = []
     for _, row in df.head(limit).iterrows():
+        old_id = row.get("superseded_record_id", "")
+        new_id = row.get("superseding_record_id", "")
+        pair_id = f"{old_id}__{new_id}" if (old_id and new_id and dup_counts.get(old_id, 0) > 1) else old_id
         items.append(
             {
-                "pair_id": row.get("superseded_record_id", ""),
-                "superseded_record_id": row.get("superseded_record_id", ""),
-                "superseding_record_id": row.get("superseding_record_id", ""),
+                "pair_id": pair_id,
+                "superseded_record_id": old_id,
+                "superseding_record_id": new_id,
                 "tail_number": row.get("tail_number", ""),
                 "superseded_part": row.get("superseded_part", ""),
                 "superseding_part": row.get("superseding_part", ""),
@@ -429,19 +511,21 @@ def replay_pair(
             503,
             "correction_pairs.csv not packaged in this image; use Evaluation Lab committed metrics.",
         )
-    import pandas as pd
-
-    df = pd.read_csv(pairs_path, dtype=str).fillna("")
-    row = df[
-        (df["superseded_record_id"] == pair_id) | (df["superseding_record_id"] == pair_id)
-    ]
+    df = _load_csv_cached(pairs_path)
+    if "__" in pair_id:
+        old_key, new_key = pair_id.split("__", 1)
+        row = df[
+            (df["superseded_record_id"] == old_key) & (df["superseding_record_id"] == new_key)
+        ]
+    else:
+        row = df[
+            (df["superseded_record_id"] == pair_id) | (df["superseding_record_id"] == pair_id)
+        ]
     if row.empty:
         raise HTTPException(404, f"No correction pair for id={pair_id}")
     pair = row.iloc[0].to_dict()
 
-    poc_df = None
-    if _POC_CORPUS_PATH.is_file():
-        poc_df = pd.read_csv(_POC_CORPUS_PATH, dtype=str).fillna("")
+    poc_df = _load_csv_cached(_POC_CORPUS_PATH) if _POC_CORPUS_PATH.is_file() else None
 
     old_id = pair.get("superseded_record_id", "")
     new_id = pair.get("superseding_record_id", "")
@@ -502,13 +586,14 @@ def replay_pair(
 
     if records_source and (original_record or pair.get("superseded_record_id")):
         from common.faa_text import normalise_part_name
-        from evaluation.bm25 import BM25Index
+        from common.part_canon import canonical_part
+        from evaluation.bm25_prefix import PrefixBM25
         from evaluation.rrf import reciprocal_rank_fusion
         from services.diagnostic_retrieval import RANK_SUPERSEDED_PENALTY, _text_similarity
 
         query_text = (original_record or {}).get("text") or f"{old_part} discrepancy"
         docs = [f"{r['part_name']} {r['text']}".strip() for r in records_source]
-        bm25_scores = BM25Index(docs).score(query_text) if docs else []
+        bm25_scores = _get_bm25_cached(f"{source_label}:{new_id}", docs).score(query_text) if docs else []
 
         def _score_bm25_with_penalty(lambda_penalty: float) -> list[dict[str, Any]]:
             buckets: dict[str, dict[str, Any]] = {}
@@ -616,6 +701,57 @@ def replay_pair(
                     }
                     for x in _prep(buckets_h)[:5]
                 ]
+            if method_id == "b7":
+                b7_scores = PrefixBM25(docs, expand=True).score_prefix(query_text, len(docs)) if docs else []
+                buckets_v2: dict[str, dict[str, Any]] = {}
+                target_canon = canonical_part(target_part)
+                for idx, rec in enumerate(records_source):
+                    part = normalise_part_name(rec["part_name"])
+                    if not part:
+                        continue
+                    rid = rec["record_id"]
+                    base = float(b7_scores[idx]) if idx < len(b7_scores) else 0.0
+                    if base <= 0:
+                        continue
+                    is_sup_rec = rid == old_id
+                    own = bool(tail_number and rec["tail"] == tail_number)
+                    val = RANK_SUPERSEDED_PENALTY if is_sup_rec else 1.0
+                    weight = base * val * (1.2 if own else 1.0)
+                    canon = canonical_part(part)
+                    b = buckets_v2.setdefault(
+                        part,
+                        {
+                            "part_name": part,
+                            "score": 0.0,
+                            "evidence_count": 0,
+                            "is_target": part == target_part or (bool(canon) and canon == target_canon),
+                            "_bm25": 0.0,
+                            "_graph": 0.0,
+                            "_penalised": False,
+                        },
+                    )
+                    b["score"] += weight
+                    b["evidence_count"] += 1
+                    b["_bm25"] += base * val
+                    b["_graph"] += 0.25 if own else 0.0
+                    if is_sup_rec:
+                        b["_penalised"] = True
+                ranked_v2 = sorted(buckets_v2.values(), key=lambda x: (-x["score"], -x["evidence_count"], x["part_name"]))
+                return [
+                    {
+                        "part_name": item["part_name"],
+                        "score": round(item["score"], 4),
+                        "evidence_count": item["evidence_count"],
+                        "is_target": item["is_target"],
+                        "rank": r_i,
+                        "breakdown": {
+                            "bm25": round(item["_bm25"], 4),
+                            "graph": round(item["_graph"], 4),
+                            "validity_penalty": round(RANK_SUPERSEDED_PENALTY if item["_penalised"] else 0.0, 2),
+                        },
+                    }
+                    for r_i, item in enumerate(ranked_v2[:5], start=1)
+                ]
             if method_id == "b4":
                 return [
                     {
@@ -676,7 +812,7 @@ def replay_pair(
             },
         ]
         for mid in requested:
-            if mid in {"b1", "b2", "b4", "b5"}:
+            if mid in {"b1", "b2", "b4", "b5", "b7"}:
                 method_comparisons.append(
                     {
                         "id": mid,

@@ -20,7 +20,7 @@ function Toast({ message, detail }) {
   return (
     <div
       role="status"
-      className="mb-4 rounded bg-accent px-4 py-2 text-center font-sans text-sm font-medium text-black"
+      className="mb-4 rounded-lg bg-accent px-4 py-2 text-center font-sans text-sm font-medium text-white dark:text-black"
     >
       {message}
       {detail && <span className="block text-xs font-normal">{detail}</span>}
@@ -39,12 +39,19 @@ function storedFinding(record) {
   };
 }
 
-// Left/right arrow keys move between records. Accepting or rejecting is never bound
-// to a bare key press, so a stray keystroke cannot change a record.
 function useArrowKeys(onPrev, onNext) {
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+      const target = event.target;
+      if (
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.getAttribute?.('role') === 'tab' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
       if (event.key === 'ArrowLeft') onPrev();
       if (event.key === 'ArrowRight') onNext();
     };

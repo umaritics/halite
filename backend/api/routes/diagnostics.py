@@ -44,7 +44,12 @@ from investigation.ranker_port import (
     rank as rank_via_port,
     ranking_delta,
 )
-from retrieval.service import normalize_mode, rank_checks_from_context, ranker_version
+from retrieval.service import (
+    normalize_mode,
+    rank as rank_service,
+    rank_checks_from_context,
+    ranker_version,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +68,7 @@ class DiagnoseRequest(BaseModel):
     asset_id: str
     symptom_text: str
     allow_degraded: bool = False
+    skip_llm: bool = False
 
 
 class ChatRequest(BaseModel):
@@ -84,6 +90,7 @@ class CopilotTurnRequest(BaseModel):
     asset_id: Optional[str] = None
     message: str = Field(min_length=1, max_length=4000)
     case_state: Optional[CaseState] = None
+    skip_llm: bool = False
 
     @field_validator("message")
     @classmethod
@@ -446,6 +453,34 @@ def diagnose(
     context = build_diagnostic_context(graph_repo, req.asset_id, req.symptom_text)
     mode = normalize_mode(settings.RETRIEVAL_MODE)
     ranked = rank_checks_from_context(context, mode)
+    if mode in {"hybrid_v2", "hybrid_rrf", "bm25", "graph"} and context["asset_history"]:
+        try:
+            service_rank = rank_service(
+                graph_repo,
+                asset_id=req.asset_id,
+                symptoms=[req.symptom_text],
+                mode=mode,
+                k=10,
+            )
+            if service_rank.get("hypotheses"):
+                ranked = service_rank["hypotheses"]
+                existing_ids = {
+                    str(r.get("record_id"))
+                    for r in [*context.get("asset_history", []), *context.get("fleet_matches", [])]
+                    if r.get("record_id")
+                }
+                extra_evidence = [
+                    rec
+                    for rec in (service_rank.get("evidence") or [])
+                    if rec.get("record_id") and str(rec["record_id"]) not in existing_ids
+                ]
+                if extra_evidence:
+                    context = {
+                        **context,
+                        "fleet_matches": [*context.get("fleet_matches", []), *extra_evidence],
+                    }
+        except Exception as exc:
+            logger.warning("Retrieval rank fallback to context heuristic (%s): %s", mode, exc)
     cache = _load_cache()
     ck = _cache_key(req.asset_id, req.symptom_text, groq_service.model,
                     record_count=graph_repo.count_service_records(),
@@ -455,7 +490,7 @@ def diagnose(
     if not in_test and isinstance(cached, dict) and str(cached.get('explanation') or '').strip():
         return annotate_diagnose(cached,context,ranked,settings,configuration=grounding_configuration)
 
-    def degraded(reason):
+    def degraded(reason, *, warning_text: str | None = None):
         if not req.allow_degraded:
             raise HTTPException(status_code=503, detail=reason)
         if not context['asset_history']:
@@ -469,9 +504,18 @@ def diagnose(
             'citation_validation': {'valid_ids': [], 'invalid_ids': [], 'all_valid': True},
             'llm_status': 'unavailable',
             'ranker_mode': mode, 'ranker_version': ranker_version(mode),
-            'warnings': ['Language model unavailable; showing historical ranking and a deterministic explanation.'],
+            'warnings': [
+                warning_text
+                or 'Language model unavailable; showing historical ranking and a deterministic explanation.'
+            ],
         }
         return annotate_diagnose(degraded_result,context,ranked,settings,configuration=grounding_configuration)
+
+    if req.skip_llm and req.allow_degraded:
+        return degraded(
+            'Fast graph-grounded mode: skipped live language-model phrasing to avoid CPU wait.',
+            warning_text='Fast graph-grounded mode: skipped live language-model phrasing; ranking, evidence, and citations are computed live from the graph.',
+        )
 
     if not groq_service.is_live:
         return degraded('Groq LLM is not configured (is_live=False). Cannot produce a diagnostic without a live model.')
@@ -646,7 +690,8 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
 
     warnings: list[str] = []
     llm_status = "available"
-    if not groq_service.is_live:
+    effective_skip = bool(getattr(req, "skip_llm", False))
+    if effective_skip or not groq_service.is_live:
         additions = {
             "symptoms": [req.message],
             "observations": [],
@@ -654,7 +699,11 @@ def _run_copilot_turn(req, graph_repo, groq_service, *, settings=None, write_rep
             "ruled_out": [],
             "open_questions": [],
         }
-        warnings.append("Language model unavailable; raw message retained in case state.")
+        warnings.append(
+            "Fast graph-grounded mode: skipped live language-model phrasing; ranking, evidence, and citations are computed live from the graph."
+            if effective_skip
+            else "Language model unavailable; raw message retained in case state."
+        )
         llm_status = "unavailable"
     else:
         try:

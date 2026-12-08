@@ -1,0 +1,24 @@
+{
+  "suite": "RQ3",
+  "split": "test",
+  "pairs_evaluated": 82,
+  "pairs_skipped": 0,
+  "lambda_aware": 0.3,
+  "unaware": {
+    "y_top1": 0.1098,
+    "y_above_x": 0.9024,
+    "y_top1_ci_95": [
+      0.0488,
+      0.1707
+    ]
+  },
+  "aware": {
+    "y_top1": 0.1098,
+    "y_above_x": 0.9024,
+    "y_top1_ci_95": [
+      0.0488,
+      0.1707
+    ]
+  },
+  "generated_at": "2026-12-01T18:39:05.306125+00:00"
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../../components/ui';
 import ResearchChart from '../../../components/ui/ResearchChart';
 import { dataNote, decimal, stageFor, UNKNOWN_COUNT, withInterval } from './format';
@@ -7,18 +7,16 @@ const pointsOf = (block) => (block?.reliability || [])
   .filter((bin) => bin.n > 0 && typeof bin.mean_p === 'number' && typeof bin.observed_rate === 'number')
   .map((bin) => ({ x: bin.mean_p, y: bin.observed_rate, label: `${decimal(bin.bin_low)} to ${decimal(bin.bin_high)}, ${bin.n} pairs` }));
 
-// The perfect-calibration line: predicted equals observed.
 const DIAGONAL = [{ x: 0, y: 0, label: 'Perfect calibration' }, { x: 1, y: 1, label: 'Perfect calibration' }];
-
 const TOP_LABEL = 'pairs staging would score (top candidate)';
 
-function Metrics({ name, block }) {
+function Metrics({ name, block, tint }) {
   return (
-    <div className="halite-card p-4">
+    <div className={`halite-card ${tint} p-4`}>
       <h3 className="font-brand text-base text-primary">{name}</h3>
       <dl className="mt-2 space-y-1 text-sm text-primary">
-        <div><dt className="inline text-secondary">ECE </dt><dd className="inline">{withInterval(block?.ece)}</dd></div>
-        <div><dt className="inline text-secondary">Brier </dt><dd className="inline">{withInterval(block?.brier)}</dd></div>
+        <div><dt className="inline text-secondary">ECE </dt><dd className="inline font-mono">{withInterval(block?.ece)}</dd></div>
+        <div><dt className="inline text-secondary">Brier </dt><dd className="inline font-mono">{withInterval(block?.brier)}</dd></div>
       </dl>
     </div>
   );
@@ -27,6 +25,11 @@ function Metrics({ name, block }) {
 export default function ReliabilitySection({ calibration }) {
   const staging = calibration.as_staging_scores_them || null;
   const [view, setView] = useState(staging ? 'top' : 'all');
+
+  useEffect(() => {
+    setView(staging ? 'top' : 'all');
+  }, [calibration, staging]);
+
   const showTop = Boolean(staging) && view === 'top';
   const block = showTop ? staging : calibration;
   const n = block.n ?? calibration.n;
@@ -57,8 +60,8 @@ export default function ReliabilitySection({ calibration }) {
         caption={`${scope}; ${dataNote(calibration)}. The fitted confidence is compared with the hand-weighted score, which is a score, not a probability. Bins with no pairs are left out.`}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Metrics name="Fitted confidence" block={block.fitted} />
-        <Metrics name="Hand-weighted score" block={block.handweighted} />
+        <Metrics name="Fitted confidence" block={block.fitted} tint="halite-tint-sky" />
+        <Metrics name="Hand-weighted score" block={block.handweighted} tint="halite-tint-orange" />
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { Bar, BarChart, Legend, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, EmptyState } from '../../../components/ui';
 import { RESEARCH_COLOURS } from '../../../components/ui/ResearchChart';
 import { count, statByLabel } from './format';
@@ -18,16 +18,29 @@ export default function MethodMix({ summary }) {
   }
   const datum = Object.fromEntries([['name', 'Records'], ...rows.map((row) => [row.key, row.value])]);
   return (
-    <Card title="How records were decided (links by citation or engine, and reviewer accepts and rejects)">
+    <Card title="How records were decided (links by citation or engine, and reviewer accepts and rejects)" className="halite-tint-sky">
       <p className="text-sm text-secondary">
         Live counts from the record graph (not a benchmark) · n={count(total)} records
       </p>
       <div className="mt-4 min-w-0" aria-hidden="true">
-        <BarChart responsive data={[datum]} layout="vertical" style={{ width: '100%', height: 120 }} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
+        <BarChart responsive data={[datum]} layout="vertical" style={{ width: '100%', height: 100 }} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
           <XAxis type="number" tick={{ fill: 'currentColor', fontSize: 12 }} />
           <YAxis type="category" dataKey="name" hide />
-          <Tooltip />
-          <Legend />
+          <Tooltip
+            content={({ active, payload }) => {
+              if (!active || !payload?.length) return null;
+              return (
+                <div className="halite-card space-y-1 p-2.5 text-xs text-primary shadow-lg">
+                  {payload.map((entry) => (
+                    <p key={entry.dataKey} className="flex items-center justify-between gap-3">
+                      <span className="text-secondary">{entry.name}</span>
+                      <span className="font-mono font-semibold">{count(entry.value)}</span>
+                    </p>
+                  ))}
+                </div>
+              );
+            }}
+          />
           {rows.map((row) => <Bar key={row.key} dataKey={row.key} name={row.label} stackId="mix" fill={row.colour} isAnimationActive={false} />)}
         </BarChart>
       </div>

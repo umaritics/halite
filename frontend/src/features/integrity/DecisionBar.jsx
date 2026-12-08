@@ -1,7 +1,5 @@
 import { Button } from '../../components/ui';
 
-// Sticky footer with the review note and Accept/Reject. Colours come from the theme
-// tokens so it reads in both light and dark mode.
 export default function DecisionBar({ canAdjudicate, role, decision }) {
   const { note, setNote, pending, submit } = decision;
 
@@ -15,6 +13,7 @@ export default function DecisionBar({ canAdjudicate, role, decision }) {
       ) : (
         <>
           <textarea
+            aria-label="Review note"
             className="halite-input mb-3 w-full text-sm"
             rows={2}
             placeholder="Add a review note (required for rejection)..."

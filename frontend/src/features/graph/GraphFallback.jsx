@@ -31,7 +31,7 @@ function Limited({ shown, total }) {
 function NodesTable({ nodes, roles }) {
   const rows = nodes.slice(0, FALLBACK_ROW_LIMIT);
   return (
-    <div>
+    <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <caption className="mb-2 text-left font-brand text-primary">Nodes</caption>
         <thead className="text-xs uppercase text-secondary">
@@ -64,7 +64,7 @@ function EdgesTable({ edges, names }) {
   const rows = edges.slice(0, FALLBACK_ROW_LIMIT);
   const nameOf = (end) => names.get(endId(end)) || String(endId(end));
   return (
-    <div>
+    <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <caption className="mb-2 text-left font-brand text-primary">Edges</caption>
         <thead className="text-xs uppercase text-secondary">
@@ -94,14 +94,31 @@ function EdgesTable({ edges, names }) {
 }
 
 /**
- * Readable stand-in for the 3D graph, used when WebGL is missing or the viewer throws.
- * It lists the same stored nodes and edges, so it also works as a text alternative.
+ * Readable stand-in for the 3D graph, used when WebGL is missing, the viewer throws,
+ * or the user picks the accessible table view. Respects active search & type filters.
  */
-export default function GraphFallback({ data, tail, reason }) {
-  const nodes = data.nodes || [];
-  const edges = data.edges || [];
+export default function GraphFallback({ data, tail, reason, searchQuery = '', typeFilters = null }) {
+  const rawNodes = data.nodes || [];
+  const rawEdges = data.edges || [];
+
+  const activeTypes = typeFilters
+    ? Object.entries(typeFilters)
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+    : null;
+
+  let nodes = activeTypes ? rawNodes.filter((n) => activeTypes.includes(n.label)) : rawNodes;
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    nodes = nodes.filter((n) => getNodeLabel(n).toLowerCase().includes(q));
+  }
+  const nodeIds = new Set(nodes.map((n) => n.id));
+  const edges = rawEdges.filter(
+    (e) => nodeIds.has(endId(e.source)) && nodeIds.has(endId(e.target)),
+  );
+
   const corrections = edges.filter((edge) => edge.type === CORRECTION_EDGE).length;
-  const names = new Map(nodes.map((node) => [node.id, getNodeLabel(node)]));
+  const names = new Map(rawNodes.map((node) => [node.id, getNodeLabel(node)]));
   const roles = correctionRoles(edges);
 
   return (

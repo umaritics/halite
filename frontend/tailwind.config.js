@@ -8,32 +8,40 @@ export default {
         accent: {
           DEFAULT: '#E8650A',
           hover: '#FF7A1A',
+          ink: 'rgb(var(--halite-accent-ink) / <alpha-value>)',
         },
+        page: 'rgb(var(--halite-page) / <alpha-value>)',
+        theme: 'rgb(var(--halite-border) / <alpha-value>)',
+        primary: 'rgb(var(--halite-text-primary) / <alpha-value>)',
+        secondary: 'rgb(var(--halite-text-secondary) / <alpha-value>)',
         surface: {
+          DEFAULT: 'rgb(var(--halite-surface) / <alpha-value>)',
+          alt: 'rgb(var(--halite-surface-alt) / <alpha-value>)',
           dark: '#0D0D0D',
           'dark-alt': '#111111',
-          light: '#F0F0F0',
-          'light-alt': '#E8E8E8',
+          light: '#F4F7FC',
+          'light-alt': '#E3ECF7',
         },
         border: {
+          theme: 'rgb(var(--halite-border) / <alpha-value>)',
           dark: '#1F1F1F',
-          light: '#CCCCCC',
-          'light-alt': '#DDDDDD',
+          light: '#B8C9DF',
+          'light-alt': '#C6D4E6',
         },
         text: {
           primary: {
             dark: '#F5F5F5',
-            light: '#0A0A0A',
+            light: '#0F172A',
           },
           secondary: {
             dark: '#888888',
-            light: '#555555',
+            light: '#475569',
           },
           muted: '#555555',
         },
         section: {
           dark: '#0A0A0A',
-          light: '#F5F5F5',
+          light: '#E3ECF8',
         },
       },
       fontFamily: {

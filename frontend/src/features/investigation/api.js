@@ -17,7 +17,10 @@ export const sessionsAPI = {
   experimentsSummary: (signal) =>
     api.get('/sessions/experiments', { ...readOptions(signal), params: { view: 'summary' } }),
   summary: (signal) => api.get('/sessions/summary', readOptions(signal)),
-  diagnose: (assetId, symptomText) => api.post('/maintenance/diagnose', {
-    asset_id: assetId, symptom_text: symptomText, allow_degraded: true,
+  diagnose: (assetId, symptomText, options = {}) => api.post('/maintenance/diagnose', {
+    asset_id: assetId,
+    symptom_text: symptomText,
+    allow_degraded: true,
+    ...(options?.skip_llm ? { skip_llm: true } : {}),
   }, { timeout: 300000 }),
 };

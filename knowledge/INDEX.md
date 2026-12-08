@@ -51,6 +51,7 @@ Use Ctrl/Cmd+F. Prefer exact code paths when searching.
 | Usman audit, A1–A4 | decisions/DEC-20261016-usman-baseline.md |
 | V1 completion (WP-U0..U7), Suite A, `faa_text`, live breakdowns | decisions/DEC-20261205-umar-v1-completion.md, backend/common/faa_text.py, backend/evaluation/suite_a.py, backend/retrieval/service.py |
 | Retrieval v2, abbreviation, canonical part, assoc, RESOLVED_BY, hybrid_v2, B7 | decisions/DEC-20261207-retrieval-v2-symptom-part.md, backend/common/{faa_abbreviations,part_canon}.py, backend/evaluation/{bm25_prefix,assoc,rerank,rank_b7,tune_b7}.py, backend/retrieval/resources/assoc_v1.json.gz, docs/work/umar/retrieval_v2/README.md |
+| Light mode, RGB CSS variables, halite-tint cards, skip_llm, Instant Graph Mode, showcase scenarios (`813SK`/`508AE`/`860NW`) | decisions/DEC-20261208-light-mode-scenarios-qa.md, context/modules/frontend.md, context/modules/diagnostics.md, `frontend/src/features/investigation/scenarios.js`, `backend/evaluation/artifacts/` |
 
 ## Code path → docs
 

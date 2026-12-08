@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeLoadError } from '../../lib/errors';
 import { integrityAPI } from './api';
 
-// The workbench list: pages from GET /integrity/queue in the order the server sends them.
-// An item leaves only when remove() is called, which the caller does after the server confirmed.
 export default function useWorkbenchQueue() {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
@@ -14,14 +12,17 @@ export default function useWorkbenchQueue() {
   const [moreError, setMoreError] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const cursorRef = useRef(null);
+  const generation = useRef(0);
   cursorRef.current = nextCursor;
 
   const reload = useCallback(() => {
+    const gen = ++generation.current;
     setLoading(true);
     setError(null);
     setMoreError(null);
     return integrityAPI.queuePage(null)
       .then((res) => {
+        if (generation.current !== gen) return;
         const data = res.data || {};
         const rows = Array.isArray(data.items) ? data.items : [];
         setItems(rows);
@@ -30,22 +31,32 @@ export default function useWorkbenchQueue() {
         setSelectedId(rows[0]?.record_id ?? null);
       })
       .catch((err) => {
+        if (generation.current !== gen) return;
         console.error(err);
         setItems([]);
         setError(describeLoadError(err));
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (generation.current === gen) setLoading(false);
+      });
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    reload();
+    return () => {
+      generation.current += 1;
+    };
+  }, [reload]);
 
   const loadMore = useCallback(() => {
     const cursor = cursorRef.current;
-    if (!cursor) return Promise.resolve();
+    const gen = generation.current;
+    if (!cursor || loadingMore) return Promise.resolve();
     setLoadingMore(true);
     setMoreError(null);
     return integrityAPI.queuePage(cursor)
       .then((res) => {
+        if (generation.current !== gen) return;
         const data = res.data || {};
         const rows = Array.isArray(data.items) ? data.items : [];
         setItems((current) => {
@@ -56,11 +67,14 @@ export default function useWorkbenchQueue() {
         setNextCursor(data.next_cursor || null);
       })
       .catch((err) => {
+        if (generation.current !== gen) return;
         console.error(err);
         setMoreError(describeLoadError(err));
       })
-      .finally(() => setLoadingMore(false));
-  }, []);
+      .finally(() => {
+        if (generation.current === gen) setLoadingMore(false);
+      });
+  }, [loadingMore]);
 
   const selectedIndex = Math.max(0, items.findIndex((row) => row.record_id === selectedId));
   const selected = items[selectedIndex] || null;
@@ -73,16 +87,14 @@ export default function useWorkbenchQueue() {
     });
   }, [items]);
 
-  // The next item takes the place of a removed selected one.
   const remove = useCallback((recordId) => {
-    setItems((current) => {
-      const at = current.findIndex((row) => row.record_id === recordId);
-      const rest = current.filter((row) => row.record_id !== recordId);
-      setSelectedId((sel) => (sel === recordId ? (rest[Math.min(at, rest.length - 1)]?.record_id ?? null) : sel));
-      return rest;
-    });
+    const at = items.findIndex((row) => row.record_id === recordId);
+    const rest = items.filter((row) => row.record_id !== recordId);
+    const nextTarget = rest[Math.min(at, rest.length - 1)]?.record_id ?? null;
+    setItems(rest);
+    setSelectedId((sel) => (sel === recordId ? nextTarget : sel));
     setTotal((count) => Math.max(0, count - 1));
-  }, []);
+  }, [items]);
 
   return {
     items, total, hasMore: Boolean(nextCursor), loading, loadingMore, error, moreError,
