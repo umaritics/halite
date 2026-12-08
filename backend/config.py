@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
-    CHAT_LLM_TIMEOUT_S: float = 45.0
+    CHAT_LLM_TIMEOUT_S: float = 60.0
 
     # Deprecated: self-hosted Gitea was retired after the Nov 2026 VM incident.
     # Compatibility settings only: retired routes are unregistered regardless of this flag.
