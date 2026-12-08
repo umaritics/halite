@@ -17,12 +17,14 @@ class GroqService:
         provider: str = "groq",
         openai_compat_base_url: str = "",
         request_timeout_s: float = 120.0,
+        is_rich_chat: bool = False,
     ):
         self.api_key = api_key
         self.model = model
         self.provider = (provider or "groq").strip().lower()
         self.openai_compat_base_url = (openai_compat_base_url or "").rstrip("/")
         self.request_timeout_s = float(request_timeout_s)
+        self.is_rich_chat = bool(is_rich_chat)
         self.demo_mode = demo_mode
         self.client = None
         self._http_lock = threading.Lock()
@@ -98,9 +100,10 @@ class GroqService:
             "max_tokens": max_tokens,
             "temperature": 0.3,
             "stream": False,
-            # Ollama OpenAI-compat extensions (ignored by Groq); see docs/local-llm-staging.md
-            "reasoning_effort": "none",
         }
+        # Ollama OpenAI-compat extension; Google Gemini's OpenAI-compat endpoint rejects "none".
+        if "googleapis.com" not in self.openai_compat_base_url.lower():
+            payload["reasoning_effort"] = "none"
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
         headers = {

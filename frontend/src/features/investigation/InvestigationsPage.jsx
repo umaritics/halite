@@ -8,6 +8,7 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { Badge, PageHeader, Skeleton } from '../../components/ui';
+import { healthAPI } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { sessionsAPI } from './api';
 import { clearLegacyInvestigations } from './privacy';
@@ -92,7 +93,20 @@ function InvestigationList({ user, status, mine, search }) {
   const [asset, setAsset] = useState('');
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
+  const [chatLlmLive, setChatLlmLive] = useState(false);
   const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(healthAPI?.check?.())
+      .then((res) => {
+        if (active) setChatLlmLive(res?.data?.chat_llm_mode === 'live');
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -181,7 +195,7 @@ function InvestigationList({ user, status, mine, search }) {
       deleteCached(scope, 'sessions:summary');
       if (alive.current) {
         navigate(`/app/investigations/${encodeURIComponent(data.id)}`, {
-          state: { showcaseScenario: scenario, instantMode: true },
+          state: { showcaseScenario: scenario, instantMode: !chatLlmLive },
         });
       }
     } catch (err) {

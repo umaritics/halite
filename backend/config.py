@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     OPENAI_COMPAT_API_KEY: str = ""
     LLM_REQUEST_TIMEOUT_S: float = 120.0
 
+    # Dedicated fast interactive LLM for Investigations & Quick Diagnosis (keeps
+    # background conflict analysis on Ollama/primary LLM without burning API quota).
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    CHAT_LLM_TIMEOUT_S: float = 45.0
+
     # Deprecated: self-hosted Gitea was retired after the Nov 2026 VM incident.
     # Compatibility settings only: retired routes are unregistered regardless of this flag.
     ENABLE_GITEA_INTEGRATION: bool = False
@@ -118,6 +125,11 @@ class Settings(BaseSettings):
     def groq_configured(self) -> bool:
         """Backward-compatible alias used by /api/health and startup logs."""
         return self.llm_configured
+
+    @property
+    def chat_llm_configured(self) -> bool:
+        """True when a dedicated fast Gemini API key is configured for interactive chat."""
+        return bool((self.GEMINI_API_KEY or "").strip())
 
     @property
     def gitea_configured(self) -> bool:

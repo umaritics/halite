@@ -8,6 +8,7 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 import { Badge, PageHeader } from '../../components/ui';
+import { healthAPI } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { describeDiagnosticError, extractExplanation, splitUnverified } from '../../utils/diagnostics';
 import { sessionsAPI } from './api';
@@ -39,7 +40,20 @@ function QuickContents({ user }) {
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [symptom, setSymptom] = useState('');
   const [instantMode, setInstantMode] = useState(false);
+  const [chatLlmLive, setChatLlmLive] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(healthAPI?.check?.())
+      .then((res) => {
+        if (active) setChatLlmLive(res?.data?.chat_llm_mode === 'live');
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [result, setResult] = useState(null);
   const [groundingFocus, setGroundingFocus] = useState(null);
   const [groundingSentence, setGroundingSentence] = useState(null);
@@ -145,17 +159,18 @@ function QuickContents({ user }) {
 
   const runShowcase = (scenario) => {
     if (loading) return;
+    const useInstant = !chatLlmLive;
     setSymptom(scenario.symptom);
-    setInstantMode(true);
+    setInstantMode(useInstant);
     const matched = assets.find(
       (a) => (a.tail_number || '').trim().toUpperCase() === scenario.tail.toUpperCase(),
     );
     if (matched) {
       setSelectedAsset(matched);
       setAssetDropdownOpen(false);
-      runDiagnostic(matched, scenario.symptom, true);
+      runDiagnostic(matched, scenario.symptom, useInstant);
     } else if (selectedAsset) {
-      runDiagnostic(selectedAsset, scenario.symptom, true);
+      runDiagnostic(selectedAsset, scenario.symptom, useInstant);
     } else {
       setAssetDropdownOpen(true);
     }
