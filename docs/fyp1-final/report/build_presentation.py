@@ -15,12 +15,16 @@ Design system (2026 remake):
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Iterable, Sequence
 
 from PIL import Image
 from pptx import Presentation
+from pptx.chart.data import XyChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_MARKER_STYLE
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -38,8 +42,11 @@ LOGO_HALITE = REPO_ROOT / "docs" / "halite_logo_nobg.png"
 LOGO_FAST = REPO_ROOT / "docs" / "fyp1-final" / "latex" / "ThesisFigs" / "FASTLogo.jpg"
 FIG_POSTER = ASSETS_DIR / "fig_fyp_poster.png"
 FIG_V1 = ASSETS_DIR / "fig_v1_suite_b_2025.png"
-FIG_V2_SYS = ASSETS_DIR / "fig_v2_systems_2025.png"
-FIG_V2_REL = ASSETS_DIR / "fig_v2_reliability_2025.png"
+# Slide 7 draws its reliability chart natively from the held-out 2025 result file (same data as fig_v2_reliability_2025).
+V2_HELDOUT_2025 = REPO_ROOT / "backend" / "integrity" / "bench" / "results" / "heldout_2025_M2.json"
+V2_LEARNED_MODEL = REPO_ROOT / "backend" / "integrity" / "bench" / "results" / "integrity-logreg-v1.json"
+# Old hand-set points, copied from WEIGHTS_NO_CITATION in backend/services/conflict_engine.py (the masked case).
+V2_HANDSET_WEIGHTS = {"llm_supersedes": 0.35, "submission_gap_log": 0.25, "same_part": 0.15, "authority": 0.15, "within_30_days": 0.10}
 FIG_V3_P1 = ASSETS_DIR / "fig_v3_frozen_2025_p1.png"
 FIG_V3_P2 = ASSETS_DIR / "fig_v3_frozen_2025_p2.png"
 
@@ -755,12 +762,15 @@ Our Mid-I feedback was given verbally, so we logged every recommendation and res
 # Slide 4: Iteration Plan & Scope Progress (CLO4: 25%)
 # ---------------------------------------------------------------------------
 def build_slide_04_iteration_plan(prs: Presentation) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    fill_slide_04_iteration_plan(prs.slides.add_slide(prs.slide_layouts[6]))
+
+
+def fill_slide_04_iteration_plan(slide) -> None:
     add_chrome(
         slide, 4,
         "3. Iteration Plan & Scope  |  CLO4: Implementation Progress vs Scope (25% Marks)",
         "Four-Iteration Roadmap & Vertical Ownership",
-        "8 of 9 proposal modules delivered live (89%) — well ahead of the 60% FYP-1 milestone",
+        "8 of 9 approved modules delivered: 5 complete, 3 working slices, 1 moved to FYP-2  ·  27 of 35 requirements met",
     )
 
     stages = [
@@ -796,7 +806,7 @@ def build_slide_04_iteration_plan(prs: Presentation) -> None:
     add_pill(slide, 0.78, 3.52, 2.20, 0.40, "8 / 9 MODULES (89%)", C_GREEN, C_WHITE, font_size=10.5)
     add_textbox(
         slide, 3.18, 3.40, 9.50, 0.70,
-        "Full (5):  Asset Graph  ·  Smart Search  ·  AI Investigations  ·  Conflict Guard  ·  Eval Lab\nLive Slices (3):  Document Intake  ·  Fleet Insights  ·  Role Admin    |    FYP-2 (1):  M07 Academy",
+        "Complete (5):  M01 Identity  ·  M02 Assets & History  ·  M03 Knowledge Graph  ·  M04 Investigations  ·  M05 Record Integrity\nSlices (3):  M06 Intake  ·  M08 Fleet Analytics  ·  M09 Admin & Ops    |    FYP-2 (1):  M07 Technician Academy",
         font_name=FONT_BODY, font_size=11.2, color=C_INK, line_spacing=1.32, valign=MSO_ANCHOR.MIDDLE,
     )
 
@@ -832,9 +842,14 @@ def build_slide_04_iteration_plan(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """[TIME: 1:40 - 2:20 | SPEAKER: Shahmeer]
-Here is our four-iteration plan. After proposal approval in September and our Mid-I working baseline in October, Iteration 2 delivers 8 of 9 proposal modules (89%, well above the 60% FYP-1 bar): 5 full core modules plus 3 working slices for Intake, Fleet Insights, and Admin, leaving only M07 Academy for FYP-2.
-Every member owns one full vertical end-to-end — database, backend, UI, tests, and evaluation — so there are zero handoff gaps.""",
+        """[TIME: 1:40 - 2:20 | SPEAKER: Shahmeer]  (CLO4: progress against approved scope)
+Our proposal was approved with 9 modules and 35 requirements. Here's where we stand against that scope.
+(Timeline) We built it in iterations: approved in September, our first working system at Mid-I in October, and now the final build in December.
+(Green bar) Today, 5 modules are complete and 3 are working first versions. One, technician training, moves to FYP-2, because it needs a study with real technicians.
+In requirements: at Mid-I we had met 16 of 35. Now we've met 27. 4 are partial, and the 4 that are left all belong to that training module.
+(Cards) Each of us owns one part from start to finish, from the database to the screens, with its own tests. Umar owns search, I own record integrity and the interface, and Usman owns the AI copilot and deployment.
+Next, here's how it all fits together.
+IF ASKED what's partial: PDF upload, analytics export, AI field extraction, and keeping each organisation's data separate inside the graph.""",
     )
 
 
@@ -842,7 +857,10 @@ Every member owns one full vertical end-to-end — database, backend, UI, tests,
 # Slide 5: Architecture (CLO3: 10%)
 # ---------------------------------------------------------------------------
 def build_slide_05_architecture(prs: Presentation) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    fill_slide_05_architecture(prs.slides.add_slide(prs.slide_layouts[6]))
+
+
+def fill_slide_05_architecture(slide) -> None:
     add_chrome(
         slide, 5,
         "4. Design Evolution & Architecture  |  CLO3: Design Evolution & Artefacts (10% Marks)",
@@ -857,7 +875,7 @@ def build_slide_05_architecture(prs: Presentation) -> None:
 
     ui_boxes = [
         ("AI Investigation Studio", "Multi-turn chat + citations", C_SKY, C_NAVY),
-        ("Review Queue & Intake", "Supervisor conflict checks", C_ACCENT_SOFT, C_ACCENT),
+        ("Review Queue & Intake", "Add reports, review unsure links", C_ACCENT_SOFT, C_ACCENT),
         ("Graph & Eval Lab", "Interactive 3D fleet map", C_GREEN_BG, C_GREEN),
         ("Role-Based Access", "Tech / Supervisor / Admin", C_BG, C_BODY),
     ]
@@ -877,7 +895,7 @@ def build_slide_05_architecture(prs: Presentation) -> None:
 
     core_boxes = [
         ("V1  Smart Search (hybrid_v2)", "Shorthand expansion + Top-50 reranker\nNever delegates ranking to an LLM", ROLE_V1),
-        ("V2  Record Integrity Guard", "Supersede rules + calibrated risk gate\nPartial / contradicts → human review", ROLE_V2),
+        ("V2  Record Integrity Guard", "Direct-reference rule + learned score\nUnsure or contradicts → review queue", ROLE_V2),
         ("V3  Copilot Safety Engine", "Answer / Ask / Abstain + ID verifier\nFlags mistyped citations [UNVERIFIED]", ROLE_V3),
     ]
     for i, (t, s, col) in enumerate(core_boxes):
@@ -901,7 +919,7 @@ def build_slide_05_architecture(prs: Presentation) -> None:
 
     add_rect(slide, c3_x + 0.14, 2.54, c3_w - 0.28, 0.62, fill_color=C_BG, border_color=None, border_pt=0.0, rounded=True, radius=SOFT_RADIUS)
     add_textbox(slide, c3_x + 0.22, 2.60, c3_w - 0.44, 0.24, "Local Ollama (phi4-mini)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_INK, align=PP_ALIGN.CENTER)
-    add_textbox(slide, c3_x + 0.22, 2.84, c3_w - 0.44, 0.24, "Background conflict scans", font_name=FONT_BODY, font_size=8.8, color=C_BODY, align=PP_ALIGN.CENTER)
+    add_textbox(slide, c3_x + 0.22, 2.84, c3_w - 0.44, 0.24, "Checks new vs older reports", font_name=FONT_BODY, font_size=8.8, color=C_BODY, align=PP_ALIGN.CENTER)
 
     add_rect(slide, c3_x, 3.50, c3_w, 2.04, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
     add_rect(slide, c3_x + 0.16, 3.64, 0.55, 0.05, fill_color=C_GREEN, border_color=None, rounded=True, radius=0.5)
@@ -936,9 +954,9 @@ def build_slide_05_architecture(prs: Presentation) -> None:
     add_textbox(slide, 0.78, 5.82, 5.0, 0.24, "KEY DESIGN EVOLUTION (MID-I → FINAL)", font_name=FONT_HEAD, font_size=9.5, bold=True, color=C_ACCENT)
 
     evolutions = [
-        ("1. Single LLM → Dual AI Split", "Fast Gemini for chat; local Ollama for background scans"),
-        ("2. LLM Decisions → Rules + Calibration", "Deterministic policy never delegates safety to AI"),
-        ("3. Flat Logs → Self-Correcting Graph", "SUPERSEDES links hide outdated wrong diagnoses"),
+        ("1. Single LLM → Dual AI Split", "Gemini for live chat; local model checks new vs older reports"),
+        ("2. AI-Weighted → Learned Scores", "Rules and learned scores decide; AI is one input"),
+        ("3. Outdated Reports Marked", "Newer report linked to the one it replaces"),
     ]
     for idx, (eh, eb) in enumerate(evolutions):
         ex = 0.78 + idx * 4.00
@@ -947,13 +965,13 @@ def build_slide_05_architecture(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """[TIME: 2:20 - 3:00 | SPEAKER: Shahmeer]
-Here is our clean four-layer architecture showing how our design evolved from Mid-I to Final.
-Reading left to right:
-1. Users interact through our React web app on Vercel — with dedicated screens for mechanics, supervisors, and admins.
-2. All requests pass through our deterministic FastAPI core across three clean verticals. Crucially, ranking, conflict decisions, and safety gating are 100% deterministic code — we never let an LLM make safety decisions alone.
-3. For AI, we evolved into a smart dual-LLM split: fast Gemini 3.5 Flash-Lite powers interactive chat with automatic failover, while local Ollama phi4-mini handles background conflict checks so we don't burn API quota — plus Instant Graph Mode gives sub-second offline backup.
-4. Finally, we split storage cleanly: Neo4j Aura holds the connected aircraft knowledge graph and SUPERSEDES chains, while PostgreSQL stores accounts, saved investigations, and audit logs. Over to Umar for Vertical 1.""",
+        """[TIME: 2:20 - 3:00 | SPEAKER: Shahmeer]  (CLO3: design evolution and updated artefacts)
+This is our architecture, left to right: the web app, our backend with the three parts, the AI models, and two databases. Neo4j holds the reports and how they connect; PostgreSQL holds users, saved investigations and the review history.
+What matters is how it changed since Mid-I. (Bottom bar) Three changes.
+First, at Mid-I one cloud AI did everything, and it was slow and kept hitting limits. Now Gemini handles live chat, and a small local model checks each new report against older ones - the AI's opinion you'll see in my integrity slide.
+Second, at Mid-I the AI's opinion carried the most weight in decisions. Now our rules and learned scores decide, and the AI is just one input.
+Third, the graph now marks outdated reports: when a newer report replaces an older one, the two are linked and the old one is flagged.
+All our design diagrams are updated in chapter 5 of the report: architecture, class model, database schema and flows. Over to Umar.""",
     )
 
 
@@ -1014,57 +1032,159 @@ Our honest next goal for FYP-2 is pushing Top-5 above 70% by merging duplicate p
 # ---------------------------------------------------------------------------
 # Slide 7: V2 Record Integrity (Shahmeer)
 # ---------------------------------------------------------------------------
+def _v2_reliability_bins(key: str) -> tuple[list[tuple[float, float]], float, int]:
+    """Non-empty reliability bins (mean score, observed rate) of the rank-1 2025 pairs, with ECE and n."""
+    block = json.loads(V2_HELDOUT_2025.read_text())["calibration"][key]["as_staging_scores_them"]
+    pts = [(b["mean_p"], b["observed_rate"]) for b in block["reliability"] if b["n"] and b["mean_p"] is not None]
+    return pts, block["ece"]["value"], block["n"]
+
+
+def add_v2_reliability_chart(slide, left: float, top: float, width: float, height: float):
+    old_pts, _, _ = _v2_reliability_bins("handweighted")
+    new_pts, _, _ = _v2_reliability_bins("logistic")
+    data = XyChartData()
+    # The series with the most points goes first: LibreOffice drops a first XY series shorter than a later one.
+    for name, pts in (("New learned score", new_pts), ("Old hand-set score", old_pts), ("Perfectly honest", [(0.0, 0.0), (1.0, 1.0)])):
+        series = data.add_series(name)
+        for x, y in pts:
+            series.add_data_point(x, y)
+    chart = slide.shapes.add_chart(
+        XL_CHART_TYPE.XY_SCATTER_LINES, Inches(left), Inches(top), Inches(width), Inches(height), data
+    ).chart
+    chart.font.name = FONT_BODY
+    chart.font.size = Pt(12)
+    chart.font.color.rgb = C_BODY
+    chart.has_legend = True
+    chart.legend.position = XL_LEGEND_POSITION.TOP
+    chart.legend.include_in_layout = False
+    chart.legend.font.size = Pt(13)
+    for series, colour, width_pt, marker in zip(
+        chart.plots[0].series, (C_NAVY, C_ACCENT, C_MUTED), (3.0, 3.0, 1.5), (True, True, False)
+    ):
+        series.smooth = False
+        series.format.line.color.rgb = colour
+        series.format.line.width = Pt(width_pt)
+        if marker:
+            series.marker.style = XL_MARKER_STYLE.CIRCLE
+            series.marker.size = 9
+            series.marker.format.fill.solid()
+            series.marker.format.fill.fore_color.rgb = colour
+            series.marker.format.line.color.rgb = colour
+        else:
+            series.marker.style = XL_MARKER_STYLE.NONE
+            series.format.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    for axis, title in (
+        (chart.category_axis, "How sure the score said it was"),
+        (chart.value_axis, "How often it was right"),
+    ):
+        axis.minimum_scale = 0.0
+        axis.maximum_scale = 1.0
+        axis.major_unit = 0.25
+        axis.tick_labels.number_format = "0%"
+        axis.tick_labels.number_format_is_linked = False
+        axis.tick_labels.font.size = Pt(12)
+        axis.has_major_gridlines = True
+        axis.major_gridlines.format.line.color.rgb = C_BORDER
+        axis.format.line.color.rgb = C_BORDER
+        axis.has_title = True
+        axis.axis_title.text_frame.text = title
+        run = axis.axis_title.text_frame.paragraphs[0].runs[0]
+        run.font.size = Pt(13)
+        run.font.bold = True
+        run.font.color.rgb = C_INK
+    return chart
+
+
+def add_v2_weights_table(slide, left: float, top: float, width: float) -> None:
+    """Old hand-set points next to the learned weights for the same kind of signal (selected rows, not all 19)."""
+    model = json.loads(V2_LEARNED_MODEL.read_text())
+    learned = dict(zip(model["feature_names"], model["coef"]))
+    rows_spec = [
+        ("Same incident date", None, "occurrence_gap_zero"),
+        ("Text overlap", None, "containment"),
+        ('AI says "replaces"', "llm_supersedes", "llm_supersedes"),
+        ("Time between reports", "submission_gap_log", "submission_gap_log"),
+        ("Same part", "same_part", "same_part"),
+        ("More trusted source", "authority", None),
+        ("Within 30 days", "within_30_days", None),
+    ]
+    rows = [
+        (label,
+         f"{V2_HANDSET_WEIGHTS[old]:.2f}" if old else "\u2014",
+         f"{learned[new]:+.2f}".replace("-", "\u2212") if new else "\u2014")
+        for label, old, new in rows_spec
+    ]
+    widths = [width * 0.52, width * 0.24, width * 0.24]
+    tbl = slide.shapes.add_table(len(rows) + 1, 3, Inches(left), Inches(top), Inches(width), Inches(0.26 * (len(rows) + 1))).table
+    style_table(tbl, ["Signal", "Hand-set", "Learned"], rows, widths, header_font_size=10.0, body_font_size=10.0)
+    for r in range(len(rows) + 1):
+        tbl.rows[r].height = Inches(0.26)
+        for c in range(3):
+            set_cell_margins(tbl.cell(r, c), 0.08, 0.08, 0.02, 0.02)
+            if c:
+                tbl.cell(r, c).text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+
+
 def build_slide_07_v2_integrity(prs: Presentation) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    fill_slide_07_v2_integrity(prs.slides.add_slide(prs.slide_layouts[6]))
+
+
+def fill_slide_07_v2_integrity(slide) -> None:
+    """Draw slide 7 onto an empty slide (also used by patch_slide_07.py to update the committed deck in place)."""
     add_chrome(
         slide, 7,
         "4. Current Iteration: Vertical 2 (Shahmeer)  |  CLO4: Scope & Record Integrity",
         "V2: Keeping Aircraft History Honest Automatically",
-        "Calibrated conflict guard automates 85% of reports safely and protects human oversight",
+        "A learned confidence score handles 85% of cases on its own and sends only the unsure ones to the review queue",
     )
 
     kpis = [
-        ("85.2%", "Auto-Handled Safely", "Only 14.8% need human review", ROLE_V2),
-        ("0.8%", "False-Link Error Rate", "Under 1% on unseen 2025 data", C_GREEN),
-        ("-81.2%", "Live Queue Workload Cut", "446 → 84 items on staging", ROLE_V1),
+        ("85.2%", "Handled Automatically", "Only 14.8% go to the review queue (2025 test)", ROLE_V2),
+        ("0.8%", "Wrong-Link Rate", "3 of 363 unrelated pairs (2025 test)", C_GREEN),
+        ("446 \u2192 84", "Review Queue on Live System (-81.2%)", "2,079 live reports: old score vs new (trial run)", ROLE_V1),
     ]
     for i, (val, lbl, sub, col) in enumerate(kpis):
         add_kpi_card(slide, 0.45 + i * 4.21, 1.24, 4.01, 1.12, val, lbl, sub, accent=col, value_size=26.0)
 
-    add_rect(slide, 0.45, 2.52, 4.95, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
-    add_textbox(slide, 0.60, 2.58, 4.65, 0.24, "2025 Test (n=520): Rules Beat Local LLM", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V2_SYS, 0.55, 2.86, 4.75, 2.92)
-
-    add_rect(slide, 5.56, 2.52, 3.55, 3.36, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
-    add_textbox(slide, 5.70, 2.58, 3.30, 0.24, "Calibrated Confidence (ECE 4.6%)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=C_NAVY)
-    add_picture_fit(slide, FIG_V2_REL, 5.66, 2.86, 3.35, 2.92)
-
-    add_accent_card(
-        slide, 9.28, 2.52, 3.60, 3.36,
-        "How Safety Works",
-        [
-            ("Rules Beat Raw AI:", "96.6% precision vs. 62.9% for local LLM."),
-            ("Human Safety Lock:", "Partial replacements & contradictions ALWAYS go to supervisors."),
-            ("Audit-Proof:", "Reject decisions lock permanently with full audit log."),
-            ("FYP-2 Goal:", "Cut review load below 10%."),
-        ],
-        accent=ROLE_V2, title_size=12.0, body_size=10.6, space_after=6.5,
+    _, old_ece, n_pairs = _v2_reliability_bins("handweighted")
+    _, new_ece, _ = _v2_reliability_bins("logistic")
+    add_rect(slide, 0.45, 2.52, 7.70, 4.42, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 0.65, 2.60, 7.30, 0.30, "When the score says it's sure, is it right?", font_name=FONT_HEAD, font_size=14.0, bold=True, color=C_NAVY)
+    add_v2_reliability_chart(slide, 0.58, 2.92, 7.45, 3.62)
+    add_textbox(
+        slide, 0.65, 6.56, 7.30, 0.30,
+        f"2025 test data ({n_pairs} reports).  Gap from the honest line: old {old_ece:.1%} \u2192 new {new_ece:.1%}",
+        font_name=FONT_BODY, font_size=11.0, bold=True, color=C_BODY,
     )
 
-    add_callout_bar(
-        slide, 0.45, 6.04, 12.43, 0.86,
-        "LIVE PROOF (2,079)",
-        "Live Staging Re-Triage:  Manual Review Queue dropped 446 → 84 (-81.2%) while auto-linking 139 verified corrections — zero unsafe auto-links in blinded 2025 audit.",
-        accent=C_ACCENT, soft=C_ACCENT_SOFT,
+    add_accent_card(
+        slide, 8.32, 2.52, 4.56, 1.58,
+        "How We Built It",
+        [
+            ("1. Masked data:", "old report numbers hidden."),
+            ("2. Weighted score:", "learned from 2023, not hand-set."),
+            ("3. Cutoffs on 2024:", "unsure \u2192 review queue."),
+            ("4. Tested on 2025:", "kept aside, run once."),
+        ],
+        accent=ROLE_V2, title_size=12.0, body_size=10.0, space_after=1.5,
+    )
+
+    add_rect(slide, 8.32, 4.22, 4.56, 2.72, fill_color=C_WHITE, border_color=C_BORDER_SOFT, border_pt=0.85, rounded=True, radius=CARD_RADIUS, shadow=True)
+    add_textbox(slide, 8.48, 4.28, 4.30, 0.26, "The Weights: Hand-Set vs Learned", font_name=FONT_HEAD, font_size=12.0, bold=True, color=C_NAVY)
+    add_v2_weights_table(slide, 8.48, 4.58, 4.24)
+    add_textbox(
+        slide, 8.48, 6.62, 4.30, 0.26,
+        "Different scales: compare the order. Main inputs shown (19 total).",
+        font_name=FONT_BODY, font_size=8.8, color=C_MUTED,
     )
 
     set_notes(
         slide,
         """[TIME: 3:50 - 4:40 | SPEAKER: Shahmeer]
-In Vertical 2, our job is keeping aircraft maintenance history honest so outdated fixes never mislead mechanics.
-On 520 unseen 2025 candidate pairs, our deterministic rules + calibrated scoring beat raw local AI dramatically: 96.6% precision vs 62.9%, and calibration error dropped from 33.5% down to 4.6%.
-In practice, Halite handles 85.2% of incoming reports automatically with under 1% wrong links (0.8%), cutting our live staging Review Queue by 81% — from 446 down to 84.
-Crucially, anytime a report only partially supersedes or contradicts an old report, Halite never acts alone — it forces it to a human supervisor side-by-side regardless of score. Over to Usman for V3.""",
+PROBLEM: When a newer repair replaces an older one, the mechanic must know the old one is outdated. Vertical 2 makes Halite link the two automatically.
+HOW (point at the right card): First, we masked the data, so Halite can't just read the old report's number. Second, Halite scores each pair with a weighted system - the dates, the wording, and our local AI's opinion each carry a weight. Before, we set those weights by hand, and we gave the AI's opinion the most weight. Now they're learned from past reports, and the data showed the dates and the wording matter most (point at the weights table). Third, we set the cutoffs: if Halite is very sure, it acts alone; if not, the pair goes to the review queue. Finally, we tested it on reports it had never seen.
+CHART (trace the dashed line): This chart shows that test - when the score says it's sure, is it right? The dashed line means perfectly honest. Our old hand-set score, in orange, drops to zero on the right: when it was most confident, it was wrong every time. Our new learned score, in blue, stays close to the line, and at the top it's right almost every time.
+RESULT (point at the top cards, left to right): On the 2025 test data, Halite handles 85% of cases automatically, with under 1% wrong links. Then we tried it on our live system: it holds 2,079 reports, and the old score had left 446 of them in the review queue. Re-running them through the new score, only 84 needed review. Over to Usman.""",
     )
 
 
