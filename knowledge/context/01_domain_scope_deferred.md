@@ -42,6 +42,19 @@ updated: 2026-10-16
 | Re-fit V3 belief temperature / policy for `hybrid_v2-v1` | `investigation/beliefs.py` checks `ranker_version`; `SESSION_QUESTIONS_ENABLED` stays `false` until new calibration parameters are fit and verified for `hybrid_v2-v1` |
 | Build 196k `bge-small` dense `.npy` cache on workstation/VM | Skipped on constrained Windows CPU (~70 min / 1.55 GB ONNX batch buffer); `use_dense` remains wired in `rank_b7.py`, `suite_b.py`, and `scripts/build_embedding_cache.py` |
 
+## FYP-II plan (proposed 2026-12-14)
+
+The FYP-II plan in [`docs/fyp2/`](../../docs/fyp2/README.md) schedules most items above: Technician Academy (M07),
+graph tenancy, reliability analytics, PDF intake, the full-corpus dense cache, and the belief re-fit for
+`hybrid_v2-v1`. See [DEC-20261214](../decisions/DEC-20261214-fyp2-master-plan.md).
+
+| Item | Status in FYP-II |
+| --- | --- |
+| On-site training of airline staff on the Academy | **Not planned.** Replaced by a logged outreach campaign and a learner study with declared proxy participants; RQ5 claim limited to novice learners on held-out FAA cases (proposed; needs the supervisor's agreement in Form 10) |
+| UAT with airline technicians | Planned with the closest declared participants available (licensed engineers if any agree, otherwise aerospace faculty, maintenance instructors, senior aerospace students) |
+| Parts-demand forecasting | Still excluded (SDR data is not a parts-consumption record) |
+| OCR of scanned or photographed reports | Measured and reported, or stated plainly as unsupported; never claimed without measurement |
+
 ## Legacy software domain
 
 The user-authorized retirement branch removes software routers, agents, domain

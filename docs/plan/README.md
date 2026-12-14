@@ -1,5 +1,8 @@
 # Halite plan files
 
+> **FYP-I plan.** It carried the project to the FYP-I Final. The FYP-II plan (Early, Mid / Pre-Job Fair, Final) lives in
+> [`docs/fyp2/`](../fyp2/README.md); the contracts below still hold and `docs/fyp2/CONTRACTS_FYP2.md` adds to them.
+
 These are the agent-facing files of the Halite Master Plan, written on 20 November 2026 against
 `origin/main` at `ac5aa66`. The human-facing plan (state of the project, handbook criteria, ownership,
 timeline, demo script) is the shared document "Halite Master Plan: ownership, CCPs and timeline".
