@@ -37,6 +37,7 @@ When sources conflict: prefer code+tests; record a decision note; get team appro
 
 | If you are working on… | Start with |
 | --- | --- |
+| FYP-II plan, stage work packages, standards | [docs/fyp2/README.md](../docs/fyp2/README.md) + [DEC-20261214](decisions/DEC-20261214-fyp2-master-plan.md) |
 | Project overview / Mid-I goals | [context/00_project_overview.md](context/00_project_overview.md) |
 | Scope, non-goals, deferred features | [context/01_domain_scope_deferred.md](context/01_domain_scope_deferred.md) |
 | Ownership / who may edit what | [context/02_ownership_mid1.md](context/02_ownership_mid1.md) |

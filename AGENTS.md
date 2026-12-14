@@ -8,6 +8,9 @@ This file is the **universal entrypoint** for any AI coding agent or human contr
 2. Open the linked **context** + **flow** for the area you will touch.
 3. Check [`knowledge/decisions/INDEX.md`](knowledge/decisions/INDEX.md) for constraints.
 4. Read [`docs/plan/CONTRACTS.md`](docs/plan/CONTRACTS.md), then your owner's guide `docs/plan/AGENT_GUIDE_<NAME>.md`.
+   During FYP-II, also read [`docs/fyp2/README.md`](docs/fyp2/README.md), `docs/fyp2/CONTRACTS_FYP2.md`,
+   `docs/fyp2/ENGINEERING_STANDARDS.md` (and `FRONTEND_STANDARDS.md` for UI work), then your stage file
+   `docs/fyp2/<stage>/<NAME>.md` (plan proposed in [DEC-20261214](knowledge/decisions/DEC-20261214-fyp2-master-plan.md)).
 5. Respect vertical ownership (do not edit another owner’s files without their review). Each owner holds one
    sub-problem end to end: database, backend, pages, tests and experiment
    ([DEC-20261120](knowledge/decisions/DEC-20261120-vertical-ownership.md)):
@@ -33,7 +36,7 @@ Do not leave the bank stale. Code + knowledge bank ship together.
 
 1. Working code + executed tests  
 2. University rubric (FYP Handbook 2026)  
-3. `docs/plan/CONTRACTS.md` and the owner guides in `docs/plan/` (ownership, interfaces, evaluation rules)  
+3. `docs/plan/CONTRACTS.md` and the owner guides in `docs/plan/` (ownership, interfaces, evaluation rules); for FYP-II, `docs/fyp2/` adds to them  
 3a. `docs/Halite_FYP_Report.pdf`, `docs/halite_timeline.pdf`; `docs/halite_work_division_mid1.pdf` is historical  
 4. `knowledge/**` (durable engineering memory)  
 5. `docs/mid1/**` (dated audit evidence)  
