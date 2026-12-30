@@ -1,0 +1,34 @@
+# Halite Compute Queue
+
+| Version | Date | Author | Status |
+| --- | --- | --- | --- |
+| 1.0 | 30 Dec 2026 | Muhammad Umar | Active (`UM-E1`) |
+
+How to submit a job:
+
+1. Read [`docs/fyp2/COMPUTE_RUNBOOK.md`](../fyp2/COMPUTE_RUNBOOK.md).
+2. Add a job card below via pull request, filling in every required field (`Requester`, `Work package`, `Purpose`,
+   `Commit to run` full 40-char SHA, `Command`, `Inputs`, `Split touched`, `Writes to staging`, `Needs Ollama`,
+   `Expected peak RAM outside Ollama`, `Expected runtime`, `Checkpointing`, `Success check`, `Abort if`, `Outputs`).
+3. Umar runs the card in one command from the VM:
+   ```bash
+   python3 scripts/vm/run_job.py --job-id <JOB_ID>
+   ```
+   Use `--dry-run` first to verify the container command, resource caps (`--cpus 1.5 --memory 2560m`), and receipt preview.
+
+---
+
+## Queued / Executed Job Cards
+
+### J01-20261230-calibration
+- Requester: Umar           Work package: UM-E1
+- Purpose: calibration night measuring 1,000 embeddings, 1 full-corpus PrefixBM25 build, 50 phi4-mini classifications, and 50 B7 rankings on 2024
+- Commit to run: fbac84f46e3d453997fb72a2a80eab4cbed43790
+- Command: python /app/scripts/vm/j01_calibration.py --out /outputs/j01_summary.json
+- Inputs: SDR-2023.csv, SDR-2024.csv, SDR-2025.csv, correction_pairs.csv
+- Split touched: 2024 only for pairs/queries (2025 locked)        Writes to staging: no
+- Needs Ollama: yes            Expected peak RAM outside Ollama: 1400 MB      Expected runtime: 15 to 45 min
+- Checkpointing: writes j01_summary.json after each of the four calibration tasks
+- Success check: j01_summary.json contains timings and rates for all four tasks with 0 crashes
+- Abort if: free disk below 15 GB or container OOM/failure
+- Outputs: j01_summary.json
