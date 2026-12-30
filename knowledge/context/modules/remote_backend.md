@@ -80,7 +80,7 @@ Never use a branch name or arbitrary ref for rollback.
 | Deploy path | `/home/umar/halite` |
 | Container | `halite-api` on `127.0.0.1:8002` (Caddy public `/halite-api`) |
 | API writable data | Docker volume `halite_api_data` → `/app/data` (replaces 64 MB tmpfs; diag cache + uploads survive deploy) |
-| Offline eval (Umar) | Ephemeral `docker run` only — `corpus_data/` + `scripts/vm/run_suite_b_offline.sh`; **do not** rebuild `halite-api` while teammates deploy integrity/copilot work |
+| Offline eval & compute queue (Umar) | Isolated `/home/umar/halite-compute/` workspace (`scripts/vm/run_job.py` + `docs/compute/QUEUE.md` + `docs/compute/receipts/`); runs capped throw-away containers (`--cpus 1.5 --memory 2560m`) with read-only `/src` and `/data` mounts and conditional `halite_halite_app` network for Ollama; **never** mutates `/home/umar/halite` or restarts `halite-api` |
 | Dedicated CD key (local) | `%USERPROFILE%\.ssh\halite_github_deploy` (**not** your personal key) |
 | Ops token (local copy) | `%USERPROFILE%\.ssh\halite_ops_token.txt` (share via password manager only) |
 

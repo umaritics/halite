@@ -1,0 +1,57 @@
+{
+  "job_id": "J01-20261230-calibration",
+  "started_at": "2026-12-30T20:22:13.558517+05:00",
+  "split_used": "2023+2024 only for queries/pairs; full raw corpus for BM25/embed speed",
+  "tasks": {
+    "embeddings_1000": {
+      "n": 1000,
+      "shape": [
+        1000,
+        384
+      ],
+      "model_init_seconds": 4.28,
+      "encode_seconds": 63.68,
+      "docs_per_sec": 15.7,
+      "extrapolated_full_corpus_hours": 3.48,
+      "rss_mb": 562.2
+    },
+    "bm25_full_build": {
+      "n_docs": 196424,
+      "vocab_size": 174221,
+      "build_seconds": 14.0,
+      "rss_mb": 908.73
+    },
+    "phi4_mini_classify_50": {
+      "n_pairs": 50,
+      "total_votes": 136,
+      "parse_failures": 0,
+      "total_seconds": 2281.49,
+      "mean_seconds_per_pair": 45.63,
+      "p95_seconds_per_pair": 77.72,
+      "extrapolated_1000_pairs_hours": 12.68,
+      "rss_mb": 908.73
+    },
+    "b7_rankings_50": {
+      "n_queries": 50,
+      "config": "b7_lite_config_v1",
+      "prep_seconds": 14.93,
+      "query_total_seconds": 0.49,
+      "mean_ms_per_query": 9.8,
+      "p95_ms_per_query": 18.92,
+      "extrapolated_2000_queries_minutes": 0.58,
+      "rss_mb": 699.17
+    },
+    "b7_rerank_20": {
+      "n_queries": 20,
+      "config": "b7_config_v1",
+      "query_total_seconds": 24.7,
+      "mean_ms_per_query": 1235.0,
+      "extrapolated_2000_queries_minutes": 41.42,
+      "rss_mb": 871.07
+    }
+  },
+  "corpus_rows": 196424,
+  "corpus_load_seconds": 116.11,
+  "resumed_at": "2026-12-30T21:13:07.583063+05:00",
+  "finished_at": "2026-12-30T21:15:52.932296+05:00"
+}

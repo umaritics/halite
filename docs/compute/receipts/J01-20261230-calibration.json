@@ -1,0 +1,28 @@
+{
+  "job_id": "J01-20261230-calibration",
+  "requester": "Umar",
+  "steward": "Umar",
+  "commit": "954081cba24bc3b4e03158be80197a61b85d6bfb",
+  "command": "python /src/scripts/vm/j01_calibration.py --raw-dir /data/raw --pairs /data/processed/correction_pairs.csv --out /outputs/j01_summary.json --resume",
+  "inputs": {
+    "SDR-2023.csv": "sha256:a2466692bb193acef8da040adbc1ccd23121c9a2dee4fe16ac37c410b8c86932",
+    "SDR-2024.csv": "sha256:72a560e32d4ee2bae0c3dca9667750b69d7a9c88cd114be7fa7435759c73fc45",
+    "SDR-2025.csv": "sha256:920034faa5525556c86a6fd7bbbdfede38476e93a41e5d15041d15c6d2d2fa64",
+    "correction_pairs.csv": "sha256:6d95a9d2856527f1f78e7a126c93dcb0af555412332e8524de1ac08edadf30cf"
+  },
+  "split": "2024 only for pairs/queries (2025 locked)",
+  "started_at": "2026-12-30T21:13:06.017560+05:00",
+  "finished_at": "2026-12-30T21:15:53.765823+05:00",
+  "duration_seconds": 167.75,
+  "exit_code": 0,
+  "peak_rss_mb": 1094.44,
+  "tasks_1_to_3_commit": "5da70d50fab2d46490d91a7e47adf25166b93fcc",
+  "tasks_1_to_3_duration_seconds": 2512.8,
+  "tasks_1_to_3_peak_rss_mb": 1129.4,
+  "cpu_limit": 1.5,
+  "memory_limit_mb": 2560,
+  "outputs": {
+    "j01_summary.json": "sha256:b55d8683ad60e56a12306f9247a462db6494c881028ae7ba8877543fbdfd9b3b"
+  },
+  "notes": "Tasks 1-3 completed at 5da70d5 (41m57s, peak 1129.4 MB); resumed at 954081c for Task 4 B7 rankings and reranker calibration (2m53s, peak 1094.44 MB). Summary copied to docs/compute/receipts/J01-20261230-calibration.summary.json."
+}
