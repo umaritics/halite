@@ -220,12 +220,12 @@ def build_docker_command(
 
     inner_script = (
         f"set -e; "
-        f"export PYTHONPATH=/app/backend; "
+        f"export PYTHONPATH=/src/backend; "
         f"export FASTEMBED_CACHE_PATH=/cache/fastembed; "
         f"export HF_HOME=/cache/huggingface; "
         f"export PIP_CACHE_DIR=/cache/pip; "
         f"export OLLAMA_BASE_URL=http://halite-ollama:11434/v1; "
-        f"cd /app/backend; "
+        f"cd /src/backend; "
         f"set +e; ({command}); rc=$?; set -e; "
         f"if [ -f /sys/fs/cgroup/memory.peak ]; then "
         f"  cp /sys/fs/cgroup/memory.peak /outputs/.peak_memory_bytes; "
@@ -250,9 +250,9 @@ def build_docker_command(
         "-e",
         "PYTHONUNBUFFERED=1",
         "-v",
-        f"{src_p}:/app:ro",
+        f"{src_p}:/src:ro",
         "-v",
-        f"{corpus_p}:/app/data:ro",
+        f"{corpus_p}:/data:ro",
         "-v",
         f"{out_p}:/outputs:rw",
         "-v",

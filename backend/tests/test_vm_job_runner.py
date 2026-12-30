@@ -102,8 +102,8 @@ def test_build_docker_command_applies_caps_and_conditional_ollama_network():
     joined = " ".join(cmd_with_ollama)
     assert "--cpus 1.5" in joined
     assert "--memory 2560m" in joined
-    assert "/home/umar/halite-compute/src:/app:ro" in joined
-    assert "/home/umar/halite/corpus_data:/app/data:ro" in joined
+    assert "/home/umar/halite-compute/src:/src:ro" in joined
+    assert "/home/umar/halite/corpus_data:/data:ro" in joined
     assert "--network halite_halite_app" in joined
 
     cmd_no_ollama = mod.build_docker_command(

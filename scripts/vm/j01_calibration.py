@@ -128,6 +128,9 @@ def run_calibration(
     }
     _save_summary(out_path, summary)
     print(f"[J01] Task 2 done: {bm25_build_s:.2f}s (vocab={len(bm25_idx.postings)}, rss={_rss_mb():.1f} MB)", flush=True)
+    del bm25_idx, doc_texts_all
+    import gc
+    gc.collect()
 
     # Task 4 (before Ollama or after): let's prepare 2024 pairs for both Task 3 and Task 4
     pairs_df = pd.read_csv(pairs_path, dtype=str).fillna("")
@@ -253,8 +256,8 @@ def run_calibration(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run J01 VM calibration tasks")
-    parser.add_argument("--raw-dir", type=Path, default=Path("/app/data/raw"))
-    parser.add_argument("--pairs", type=Path, default=Path("/app/data/processed/correction_pairs.csv"))
+    parser.add_argument("--raw-dir", type=Path, default=Path("/data/raw"))
+    parser.add_argument("--pairs", type=Path, default=Path("/data/processed/correction_pairs.csv"))
     parser.add_argument("--out", type=Path, default=Path("/outputs/j01_summary.json"))
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_BASE_URL", "http://halite-ollama:11434/v1"))
     parser.add_argument("--n-embed", type=int, default=1000)
