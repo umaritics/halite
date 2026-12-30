@@ -29,8 +29,8 @@ Container paths inside the throw-away container:
 ### J01-20261230-calibration
 - Requester: Umar           Work package: UM-E1
 - Purpose: calibration night measuring 1,000 embeddings, 1 full-corpus PrefixBM25 build, 50 phi4-mini classifications, and 50 B7 rankings on 2024
-- Commit to run: 5da70d50fab2d46490d91a7e47adf25166b93fcc
-- Command: python /src/scripts/vm/j01_calibration.py --raw-dir /data/raw --pairs /data/processed/correction_pairs.csv --out /outputs/j01_summary.json
+- Commit to run: 954081cba24bc3b4e03158be80197a61b85d6bfb
+- Command: python /src/scripts/vm/j01_calibration.py --raw-dir /data/raw --pairs /data/processed/correction_pairs.csv --out /outputs/j01_summary.json --resume
 - Inputs: SDR-2023.csv, SDR-2024.csv, SDR-2025.csv, correction_pairs.csv
 - Split touched: 2024 only for pairs/queries (2025 locked)        Writes to staging: no
 - Needs Ollama: yes            Expected peak RAM outside Ollama: 1400 MB      Expected runtime: 15 to 45 min
