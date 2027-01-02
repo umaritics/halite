@@ -404,12 +404,18 @@ def _rank_v2_docs(
         records = [(prep.record_ids[p], prep.doc_texts[p]) for p in pool]
         ce_map = reranker.score_records(query_text, records)
         if ce_map:
-            bm25_list = [{"part_name": str(p), "score": float(bm25_scores[p])} for p in pool]
+            bm25_list = [
+                {"part_name": str(p), "score": float(bm25_scores[p]), "rank": idx}
+                for idx, p in enumerate(pool, start=1)
+            ]
             ce_order = sorted(
                 [(p, ce_map[prep.record_ids[p]]) for p in pool if prep.record_ids[p] in ce_map],
                 key=lambda x: (-float(x[1]), -x[0]),
             )
-            ce_list = [{"part_name": str(p), "score": float(s)} for p, s in ce_order]
+            ce_list = [
+                {"part_name": str(p), "score": float(s), "rank": idx}
+                for idx, (p, s) in enumerate(ce_order, start=1)
+            ]
             fused = weighted_rrf([bm25_list, ce_list], [v2_cfg.w_bm25, v2_cfg.w_rerank], k=v2_cfg.rrf_k)
             return [int(item["part_name"]) for item in fused[:k]]
     return top_abs[:k]

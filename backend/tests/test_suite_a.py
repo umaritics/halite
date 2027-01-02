@@ -200,3 +200,30 @@ def test_suite_a_50_query_deterministic_fixture(tmp_path: Path):
     )
     actual_clean = [{k: r[k] for k in comparable_keys} for r in runs]
     assert actual_clean == expected["runs"]
+
+
+def test_suite_a_b7_rerank_doc_ranking_nonempty(tmp_path: Path):
+    """Ensure _rank_v2_docs with an active reranker returns ranked doc indices (rank >= 1 for weighted_rrf)."""
+    from evaluation.suite_a import _prepare_corpus, _run_suite_a_with_corpus
+
+    class _FakeReranker:
+        available = True
+
+        def score_records(self, query: str, records):
+            return {rid: float(len(records) - i) for i, (rid, _) in enumerate(records)}
+
+    raw = _build_50_query_corpus(tmp_path)
+    corpus = _prepare_corpus(raw)
+    cfg = SuiteAConfig(
+        raw_dir=raw,
+        split="all",
+        sample_size=10,
+        seed=42,
+        embedding_backend="hashing",
+        rerank_backend="none",
+        bootstrap_samples=50,
+    )
+    res = _run_suite_a_with_corpus(corpus, cfg, "b7", reranker=_FakeReranker())  # type: ignore[arg-type]
+    assert res["queries_evaluated"] == 10
+    assert res["mrr"] > 0.0
+    assert res["ndcg_at_10"] > 0.0
