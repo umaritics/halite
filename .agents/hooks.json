@@ -1,0 +1,16 @@
+{
+  "vm-long-job-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "..\\backend\\venv\\Scripts\\python.exe hooks/vm_long_job_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

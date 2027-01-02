@@ -42,12 +42,12 @@ night `J01` and replace the first estimates in the runbook's job list with measu
 test of the receipt builder (fields present, checksums computed, timestamps timezone-aware).
 
 **Satisfied when.**
-- [ ] Machine facts measured and written into the runbook, with the date.
-- [ ] `J01` receipt committed; runbook job estimates replaced by measured rates.
-- [ ] A teammate can add a job card by pull request and Umar can run it with one command.
-- [ ] Staging health unchanged during and after the calibration night (`/api/health` before and after).
+- [x] Machine facts measured and written into the runbook, with the date (`2026-12-30`).
+- [x] `J01` receipt committed (`docs/compute/receipts/J01-20261230-calibration.json`); runbook job estimates replaced by measured rates.
+- [x] A teammate can add a job card by pull request (`docs/compute/QUEUE.md`) and Umar can run it with one command (`scripts/vm/run_job.py --job-id <ID>`).
+- [x] Staging health unchanged during and after the calibration night (`/api/health` before and after: `status=ok`, `2,085` records, `hybrid_v2`).
 
-**Evidence.** `docs/compute/receipts/J01-*.json`, the updated runbook, the runner script.
+**Evidence.** `docs/compute/receipts/J01-20261230-calibration.json` (and `.summary.json`), `docs/fyp2/COMPUTE_RUNBOOK.md`, `docs/compute/QUEUE.md`, `scripts/vm/run_job.py`, `scripts/vm/j01_calibration.py`, `backend/tests/test_vm_job_runner.py`.
 **Compute.** VM. **Stop and ask.** Before changing any staging container limit.
 
 ## UM-E2 Suite A at full size (RQ1), closes OPEN-001
