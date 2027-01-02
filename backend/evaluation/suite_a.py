@@ -662,36 +662,70 @@ def run_suite_a(config: SuiteAConfig, ranker: SuiteARanker = "b2") -> dict:
     return _run_suite_a_with_corpus(corpus, config, ranker)
 
 
-def run_suite_a_multi(config: SuiteAConfig, rankers: Iterable[SuiteARanker] = ALL_SUITE_A_RANKERS) -> list[dict]:
+def run_suite_a_multi(
+    config: SuiteAConfig,
+    rankers: Iterable[SuiteARanker] = ALL_SUITE_A_RANKERS,
+    *,
+    checkpoint_path: Path | None = None,
+    resume: bool = False,
+) -> list[dict]:
     ranker_list = list(rankers)
+    existing_by_ranker: dict[str, dict] = {}
+    if resume and checkpoint_path is not None and checkpoint_path.is_file():
+        try:
+            saved = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            for row in saved.get("runs") or []:
+                rk = str(row.get("ranker") or "")
+                if rk:
+                    existing_by_ranker[rk] = row
+        except Exception:
+            existing_by_ranker = {}
+
+    pending_rankers = [r for r in ranker_list if r not in existing_by_ranker]
+    if not pending_rankers:
+        return [existing_by_ranker[r] for r in ranker_list]
+
     corpus = _prepare_corpus(config.raw_dir)
 
-    needs_embed = any(r in ("b3", "b5", "b6") for r in ranker_list)
+    needs_embed = any(r in ("b3", "b5", "b6") for r in pending_rankers)
     embed_backend = EmbeddingBackend(kind=config.embedding_backend) if needs_embed else None
     corpus_vectors = None
     if needs_embed and embed_backend is not None:
         cache_dir = config.embedding_cache_dir or Path("data/evaluation")
         corpus_vectors = load_or_build_corpus_matrix(corpus, cache_dir, embed_backend)
 
-    needs_v2 = any(r in ("b7_lite", "b7") for r in ranker_list)
+    needs_v2 = any(r in ("b7_lite", "b7") for r in pending_rankers)
     v2_prep = V2PreparedCorpus(corpus, corpus_vectors, build_raw_bm25=False, build_expanded_bm25=True) if needs_v2 else None
-    reranker = CrossEncoderReranker(backend=config.rerank_backend, cache_dir=config.rerank_cache_dir) if ("b7" in ranker_list) else None
+    reranker = CrossEncoderReranker(backend=config.rerank_backend, cache_dir=config.rerank_cache_dir) if ("b7" in pending_rankers) else None
 
-    results: list[dict] = []
     for r in ranker_list:
+        if r in existing_by_ranker:
+            print(f"[Suite A] skipping {r} (already in checkpoint)", flush=True)
+            continue
         print(f"[Suite A] running {r} (split={config.split}, masked={config.mask_part})...", flush=True)
-        results.append(
-            _run_suite_a_with_corpus(
-                corpus,
-                config,
-                r,
-                corpus_vectors=corpus_vectors,
-                embed_backend=embed_backend,
-                v2_prep=v2_prep,
-                reranker=reranker,
-            )
+        existing_by_ranker[r] = _run_suite_a_with_corpus(
+            corpus,
+            config,
+            r,
+            corpus_vectors=corpus_vectors,
+            embed_backend=embed_backend,
+            v2_prep=v2_prep,
+            reranker=reranker,
         )
-    return results
+        if checkpoint_path is not None:
+            ordered = [existing_by_ranker[k] for k in ranker_list if k in existing_by_ranker]
+            payload = {
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "suite": "A-masked" if config.mask_part else "A",
+                "split": config.split,
+                "seed": config.seed,
+                "sample_size": config.sample_size,
+                "runs": ordered,
+            }
+            checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+            checkpoint_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    return [existing_by_ranker[r] for r in ranker_list if r in existing_by_ranker]
 
 
 def main() -> None:
@@ -712,6 +746,7 @@ def main() -> None:
     parser.add_argument("--rerank-backend", choices=("fastembed", "none"), default="fastembed")
     parser.add_argument("--rerank-cache-dir", type=Path, default=None)
     parser.add_argument("--bootstrap-samples", type=int, default=1000)
+    parser.add_argument("--resume", action="store_true")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--out-masked", type=Path, default=None)
     args = parser.parse_args()
@@ -736,7 +771,7 @@ def main() -> None:
         "split": cfg.split,
         "seed": cfg.seed,
         "sample_size": cfg.sample_size,
-        "runs": run_suite_a_multi(cfg, rankers=rankers),
+        "runs": run_suite_a_multi(cfg, rankers=rankers, checkpoint_path=args.out, resume=args.resume),
     }
     text = json.dumps(payload, indent=2)
     print(text)
@@ -763,7 +798,7 @@ def main() -> None:
             "split": masked_cfg.split,
             "seed": masked_cfg.seed,
             "sample_size": masked_cfg.sample_size,
-            "runs": run_suite_a_multi(masked_cfg, rankers=rankers),
+            "runs": run_suite_a_multi(masked_cfg, rankers=rankers, checkpoint_path=args.out_masked, resume=args.resume),
         }
         masked_text = json.dumps(masked_payload, indent=2)
         args.out_masked.parent.mkdir(parents=True, exist_ok=True)
