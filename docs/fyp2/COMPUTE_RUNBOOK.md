@@ -91,8 +91,12 @@ Umar runs every job in a fresh, capped, throw-away container from a clean checko
    directory `/home/umar/halite`, which staging builds from.
 2. Start the container with limits (`--cpus 1.5 --memory 2.5g`), the source mounted read-only, the inputs mounted
    read-only and one writable output directory. Attach it to the compose network only if it needs Ollama.
-3. Run it under `tmux` or `nohup` with `nice` and `ionice`, logging to a file, wrapped in `/usr/bin/time -v` so the
-   peak memory is recorded.
+3. Run it detached (`--detach` / `nohup` semantics so closing SSH never interrupts the run) for any job expected over ~30 minutes, logging to `/home/umar/halite-compute/logs/<job-id>.log` and recording container peak memory from `/sys/fs/cgroup/memory.peak`:
+   ```bash
+   python3 /home/umar/halite-compute/run_job.py --job-id <JOB_ID> --detach
+   python3 /home/umar/halite-compute/run_job.py --job-id <JOB_ID> --status
+   ```
+   `.agents/hooks.json` enforces this automatically on `run_command` and reminds the agent to report the PKT checkback time and confirm the user can close the session.
 4. Check the first ten minutes: progress lines, memory, no errors. Then leave it.
 5. In the morning: write the receipt, commit the receipt and small outputs to `docs/compute/`, tell the requester.
 

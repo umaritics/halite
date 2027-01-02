@@ -10,9 +10,10 @@ How to submit a job:
 2. Add a job card below via pull request, filling in every required field (`Requester`, `Work package`, `Purpose`,
    `Commit to run` full 40-char SHA, `Command`, `Inputs`, `Split touched`, `Writes to staging`, `Needs Ollama`,
    `Expected peak RAM outside Ollama`, `Expected runtime`, `Checkpointing`, `Success check`, `Abort if`, `Outputs`).
-3. Umar runs the card in one command from the VM:
+3. Umar runs the card in one command from the VM (use `--detach` for any job expected over ~30 minutes, which runs detached with `nohup` semantics and prints the PKT checkback time):
    ```bash
-   python3 scripts/vm/run_job.py --job-id <JOB_ID>
+   python3 scripts/vm/run_job.py --job-id <JOB_ID> --detach
+   python3 scripts/vm/run_job.py --job-id <JOB_ID> --status
    ```
    Use `--dry-run` first to verify the container command, resource caps (`--cpus 1.5 --memory 2560m`), and receipt preview.
 
